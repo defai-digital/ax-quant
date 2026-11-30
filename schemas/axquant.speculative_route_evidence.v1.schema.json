@@ -1,0 +1,414 @@
+{
+  "$defs": {
+    "Dflash2DrafterPin": {
+      "additionalProperties": false,
+      "properties": {
+        "config_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "repo": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*/[A-Za-z0-9][A-Za-z0-9_.-]*$",
+          "type": "string"
+        },
+        "revision": {
+          "pattern": "^[0-9a-f]{40}$",
+          "type": "string"
+        },
+        "weights_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "repo",
+        "revision",
+        "config_sha256",
+        "weights_sha256"
+      ],
+      "type": "object"
+    },
+    "RouteClassMetrics": {
+      "additionalProperties": false,
+      "properties": {
+        "accepted_per_round": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "decode_tps_iqr": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "decode_tps_median": {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        "dflash2_acceptance": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "direct_tps_median": {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        "greedy_match_rate": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "mtp_tps_median": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "dflash2_acceptance",
+        "accepted_per_round",
+        "decode_tps_median",
+        "decode_tps_iqr",
+        "direct_tps_median",
+        "greedy_match_rate"
+      ],
+      "type": "object"
+    },
+    "RouteRegime": {
+      "additionalProperties": false,
+      "properties": {
+        "chip": {
+          "pattern": "^Apple M[2-9]( (Pro|Max|Ultra))?$",
+          "type": "string"
+        },
+        "concurrency": {
+          "enum": [
+            1,
+            4
+          ],
+          "type": "integer"
+        },
+        "engine_binary_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "engine_commit": {
+          "pattern": "^[0-9a-f]{40}$",
+          "type": "string"
+        },
+        "engine_version": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$",
+          "type": "string"
+        },
+        "host_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$",
+          "type": "string"
+        },
+        "macos": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$",
+          "type": "string"
+        },
+        "memory_bytes": {
+          "exclusiveMinimum": 0,
+          "maximum": 9223372036854775807,
+          "type": "integer"
+        },
+        "mlx_build_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "mlx_version": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$",
+          "type": "string"
+        },
+        "switches": {
+          "patternProperties": {
+            "^AX_(MLX|ENGINE)_[A-Z0-9_]+$": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.,+-]{0,95}$",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "engine_version",
+        "engine_commit",
+        "engine_binary_sha256",
+        "mlx_version",
+        "mlx_build_sha256",
+        "host_id",
+        "chip",
+        "memory_bytes",
+        "macos",
+        "concurrency"
+      ],
+      "type": "object"
+    },
+    "RouteSuite": {
+      "additionalProperties": false,
+      "properties": {
+        "greedy": {
+          "const": true,
+          "type": "boolean"
+        },
+        "max_new_tokens": {
+          "enum": [
+            256,
+            512
+          ],
+          "type": "integer"
+        },
+        "prefix_reuse_disabled": {
+          "const": true,
+          "type": "boolean"
+        },
+        "prompt_set_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "prompts_per_class": {
+          "additionalProperties": {
+            "minimum": 16,
+            "type": "integer"
+          },
+          "propertyNames": {
+            "enum": [
+              "code",
+              "math",
+              "chat"
+            ]
+          },
+          "type": "object"
+        },
+        "suite_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "suite_id",
+        "prompt_set_sha256",
+        "max_new_tokens",
+        "greedy",
+        "prefix_reuse_disabled",
+        "prompts_per_class"
+      ],
+      "type": "object"
+    },
+    "RouteTotals": {
+      "additionalProperties": false,
+      "properties": {
+        "declines": {
+          "patternProperties": {
+            "^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$": {
+              "maximum": 9223372036854775807,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "type": "object"
+        },
+        "decode_rounds": {
+          "exclusiveMinimum": 0,
+          "maximum": 9223372036854775807,
+          "type": "integer"
+        },
+        "dflash2_round_share": {
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "type": "number"
+        },
+        "dflash2_rounds": {
+          "exclusiveMinimum": 0,
+          "maximum": 9223372036854775807,
+          "type": "integer"
+        },
+        "handoffs": {
+          "additionalProperties": {
+            "maximum": 9223372036854775807,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "propertyNames": {
+            "enum": [
+              "mtp",
+              "direct"
+            ]
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "dflash2_rounds",
+        "decode_rounds",
+        "dflash2_round_share",
+        "handoffs",
+        "declines"
+      ],
+      "type": "object"
+    },
+    "RouteWindow": {
+      "additionalProperties": false,
+      "properties": {
+        "arm": {
+          "enum": [
+            "direct",
+            "mtp",
+            "dflash2"
+          ],
+          "type": "string"
+        },
+        "ordinal": {
+          "maximum": 9223372036854775807,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "process_dflash2_accepted": {
+          "maximum": 9223372036854775807,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "process_dflash2_drafted": {
+          "maximum": 9223372036854775807,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "repetition": {
+          "exclusiveMinimum": 0,
+          "maximum": 9223372036854775807,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "ordinal",
+        "repetition",
+        "arm",
+        "process_dflash2_drafted",
+        "process_dflash2_accepted"
+      ],
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "created_at": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "drafter": {
+      "$ref": "#/$defs/Dflash2DrafterPin"
+    },
+    "drafter_identity": {
+      "maxLength": 320,
+      "type": "string"
+    },
+    "drafter_precision": {
+      "enum": [
+        "Mxfp4",
+        "Bf16"
+      ],
+      "type": "string"
+    },
+    "evidence_kind": {
+      "const": "development",
+      "default": "development",
+      "type": "string"
+    },
+    "format_lane": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$",
+      "type": "string"
+    },
+    "per_class": {
+      "additionalProperties": {
+        "$ref": "#/$defs/RouteClassMetrics"
+      },
+      "propertyNames": {
+        "enum": [
+          "code",
+          "math",
+          "chat"
+        ]
+      },
+      "type": "object"
+    },
+    "raw_records_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "regime": {
+      "$ref": "#/$defs/RouteRegime"
+    },
+    "repetitions": {
+      "minimum": 5,
+      "type": "integer"
+    },
+    "route": {
+      "const": "dflash2",
+      "default": "dflash2",
+      "type": "string"
+    },
+    "routing": {
+      "$ref": "#/$defs/RouteTotals"
+    },
+    "schema_version": {
+      "const": "axquant.speculative_route_evidence.v1",
+      "default": "axquant.speculative_route_evidence.v1",
+      "type": "string"
+    },
+    "session_id": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "source_revision": {
+      "pattern": "^[0-9a-f]{40}$",
+      "type": "string"
+    },
+    "suite": {
+      "$ref": "#/$defs/RouteSuite"
+    },
+    "target_artifact_manifest_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "target_declaration_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "target_source_model_id": {
+      "type": "string"
+    },
+    "windows": {
+      "items": {
+        "$ref": "#/$defs/RouteWindow"
+      },
+      "minItems": 10,
+      "type": "array"
+    }
+  },
+  "required": [
+    "session_id",
+    "target_artifact_manifest_sha256",
+    "target_declaration_sha256",
+    "raw_records_sha256",
+    "drafter_identity",
+    "drafter_precision",
+    "regime",
+    "suite",
+    "windows",
+    "target_source_model_id",
+    "source_revision",
+    "format_lane",
+    "drafter",
+    "repetitions",
+    "per_class",
+    "routing"
+  ],
+  "type": "object"
+}

@@ -194,6 +194,7 @@ runtime payload file. Required checks:
 | --- | --- |
 | MLX-LM text; AX Engine agreement with MLX-LM on at least 9 of a fixed 10-prompt set | Always |
 | MLX-VLM text and image | The pack ships vision weights |
+| AX Engine agreement with MLX-VLM's language model, replacing both MLX-LM checks | A vision pack whose model type MLX-LM cannot load (`qwen4_exp`) |
 | oMLX with MTP off and on, after `import_mtplx_sidecar` on a private copy | Qwen 3.5-family pack with `mtp.safetensors` |
 
 ```bash
@@ -203,8 +204,9 @@ python scripts/publication_smoke.py --directory /path/to/pack \
 
 `publish` and the catalog publisher refuse a missing, stale, or failing
 receipt. For AX Engine agreement, its greedy tokens (16-token budget) are
-teacher-forced through MLX-LM; a prompt agrees when every token is within
-0.5 nat of MLX-LM's top log-probability. Exact token equality and a single
+teacher-forced through MLX-LM (or MLX-VLM, where it replaces MLX-LM); a
+prompt agrees when every token is within 0.5 nat of the reference runtime's
+top log-probability. Exact token equality and a single
 exact answer are not used: engines break exact ties differently, and a small
 pack can sit on a near tie. Healthy packs measured 0 or 0.125 nat (one BF16
 logit step); tokens from a different model measured up to 14 nat. The gate
@@ -227,3 +229,106 @@ with MTP disabled and enabled on the exact variant. Record file digests,
 runtime/dependency versions, host, commands, and results. Check advertised
 modalities too. Static reports do not establish these measurements, exactness,
 speed, or Tier 1/Tier 2 certification. Existing publication gates still apply.
+
+### DFlash2 development accounting
+
+For an isolated AX Engine serving run, bracket a single test arm with
+process-level metric snapshots and capture the completed request
+observations. Use a fresh process and exclude warmup, failed, and cancelled
+requests from the measurement window. The run summary must bind the serving
+observations by SHA-256, record the target manifest, the admitted drafter pin
+and the server binary hash, and include the DFlash2 process-counter deltas.
+
+Use the AX Engine serving benchmark with `--record-token-ids` and
+`--warmup-requests 0` for `serving.json`. The corresponding summary uses
+`scope: development_smoke` and the following fields:
+
+| Location | Fields |
+| --- | --- |
+| `identity` | `target_manifest_sha256`, `drafter` (the full declaration pin), `corpus_sha256`, and `inference_runtime_files_sha256` with `bin/ax-engine-server` |
+| Selected row in `arms` | `arm`, `concurrency`, `requests`, `ok_requests`, `output_tokens`, and `serving_observations_sha256` |
+| Selected arm's `native_speculative_metrics` | `ax_engine_speculative_draft_tokens_total:dflash2` and `ax_engine_speculative_accepted_tokens_total:dflash2`, each a before-and-after delta for the isolated process |
+
+Run the development check with the target pack and the two capture files:
+
+```bash
+python scripts/check_dflash2_route_accounting.py \
+  --pack /path/to/pack --summary summary.json --serving serving.json \
+  --arm default-c4 --output accounting.json
+```
+
+The check requires request-owned DFlash2 counters. It rejects a request whose
+accepted drafts exceed its emitted tokens or proposed drafts, a mismatch
+between process and request counts, and a window with zero DFlash2 proposals.
+The receipt records counts and input digests. Use it to check telemetry before
+collecting route evidence. Hardware-specific regression and certification
+use their own protocols.
+
+### DF-2 route evidence and DF-3 review
+
+The route recorder reads normalized, request-owned observations from the
+measurement process. Each invocation covers one concurrency and one token
+budget. Capture lengths of 256 and 512 tokens and concurrency levels 1 and
+4 as separate records. A suite must have at least 16 prompts in each of
+`code`, `math`, and `chat`. Use greedy decoding with prefix reuse disabled,
+and balance arm positions across five or more complete repetitions.
+
+```bash
+python scripts/record_dflash2_route.py record \
+  --pack /path/to/pack --capture capture.json --raw requests.jsonl \
+  --output route-evidence.json
+
+python scripts/record_dflash2_route.py compare \
+  --pack /path/to/candidate --capture candidate.json --raw candidate.jsonl \
+  --predecessor-pack /path/to/predecessor \
+  --predecessor-capture predecessor.json --predecessor-raw predecessor.jsonl \
+  --output comparison.json
+```
+
+The [capture and request models](../../src/axquant/schema/dflash2_evidence.py)
+define the input fields. In the capture, use the exact manifest and declaration
+file hashes and the actual drafter identity reported by AX Engine. An ordinal
+identifies one isolated measurement window in the full session, across both
+revisions if paired. In the JSONL, record one row per prompt in each window.
+Hash input and output token ID arrays with canonical compact JSON and retain
+only their hashes. Compute the suite digest with `stable_sha256` over the map
+from prompt digest to class. Supply observed decode timing, rounds, proposals,
+accepted drafts, handoffs, and declines from the measurement process.
+
+The recorder rejects a capture with stale pack files, missing arms, unpaired
+prompts or inconsistent DFlash2 counters. The comparator keeps each pair in
+the same session and regime and resamples matched prompts together. Undefined
+intervals and deviations from the proposed thresholds are review findings.
+The [DF-2 evidence schema](../../schemas/axquant.speculative_route_evidence.v1.schema.json)
+records development evidence. Release enforcement requires a registered
+M5 regime and approved thresholds. The recorder consumes captures, so the
+measurement process must supply request-owned round and fallback telemetry.
+
+### Capture directly from AX Engine
+
+Use a native AX Engine build with request-owned route telemetry and a local,
+pinned DFlash2 drafter. Provide the server executable and its MLX library
+directory from the same build. The recorder probes the executable version,
+hashes the files, and binds the build commit and MLX version you supply.
+
+The input corpus is JSONL. Each line contains `prompt_class` (one of
+`code`, `math`, or `chat`) and `input_tokens` (the already formatted prompt
+as a nonempty array of token IDs). The collector runs each arm in a fresh
+loopback server, uses a fixed generation length, and saves only request
+hashes, counters, and timings. It checks the platform's process counters
+against completed requests before recording a window.
+
+```bash
+python scripts/record_dflash2_route.py capture \
+  --server /path/to/ax-engine-server --mlx-lib /path/to/libexec \
+  --engine-commit <engine-source-commit> --mlx-version 0.32.4 \
+  --drafter /path/to/local/drafter --pack /path/to/local/pack \
+  --corpus suite.jsonl --host-id <public-host-id> --suite-id qwen27b \
+  --concurrency 4 --max-new-tokens 256 --output route-capture
+```
+
+Add `--predecessor-pack` to capture both revisions in one interleaved
+session. This writes the raw records, capture description, and evidence
+for each pack, plus a paired review. Use `--smoke` for one development pass
+with at most eight prompts and an 8-64-token budget. Smoke output uses a
+separate envelope and gives you the counters for checking the setup.
