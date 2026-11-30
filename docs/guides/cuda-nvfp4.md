@@ -292,7 +292,11 @@ printf '[[1, 17, 23, 31]]\n' > work/benchmark-prompts.json
 ```
 
 Repeat with the BF16 checkpoint for each runtime and the same AX Quant
-NVFP4 checkpoint where supported. Use `--triton-attention` for vLLM and both
+NVFP4 checkpoint where supported. For a synthetic fixture shared with
+TensorRT-LLM, create the source with
+`scripts/smoke_cuda_nvfp4.py --create-source work/source-bf16 --head-dim 128`.
+TensorRT-LLM 1.3.0 rejects the default 32-dimensional fixture's fused
+QK normalization and RoPE. Use `--triton-attention` for vLLM and both
 SGLang cases if the tiny smoke fixture's attention shape is rejected by the
 default backend. The TensorRT-LLM 1.3.0 compressed-tensors parser expects
 activation quantization for its NVFP4 branch. AX Quant's W4A16 export has
