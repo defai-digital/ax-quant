@@ -15,10 +15,10 @@ source, plan and output checksums so you can reproduce and verify a pack.
 
 ## Install
 
-Use Python 3.12 or later for the quick start. The published release is
-[3.0.1](https://pypi.org/project/axquant/3.0.1/) and uses the `axquant`
-package and CLI name. On Apple Silicon, install the MLX extra in a virtual
-environment:
+Use Python 3.12 or later for the quick start. The official toolkit release
+[`3.0.1`](https://pypi.org/project/axquant/3.0.1/) is stable (not a prerelease)
+and uses the `axquant` package and CLI name. On Apple Silicon, install the
+MLX extra in a virtual environment:
 
 ```bash
 python3 --version
@@ -76,8 +76,10 @@ and MTP handling. For older affine packs and retired formats, see the
 
 ## Validation and benchmarks
 
-- **Model validation.** Conversion produces a development pack. Generation,
-  quality and speed claims require evidence for its exact revision. The
+- **Model validation.** Conversion produces development evidence. Generation,
+  quality and speed claims require evidence for the exact pack revision.
+  Publishing the toolkit does not extend this frozen certification contract.
+  See the [certification spec](docs/contracts/certification-spec-v1.0.md). The
   [certification index](docs/certifications/README.md) and
   [complete inventory](docs/certifications/full-list.md) track pack-level
   verdicts. Tier 1 covers the checkpoint. Tier 2 covers scoped MTP acceleration.
