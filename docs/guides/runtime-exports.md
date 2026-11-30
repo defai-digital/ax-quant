@@ -303,3 +303,32 @@ The [DF-2 evidence schema](../../schemas/axquant.speculative_route_evidence.v1.s
 records development evidence. Release enforcement requires a registered
 M5 regime and approved thresholds. The recorder consumes captures, so the
 measurement process must supply request-owned round and fallback telemetry.
+
+### Capture directly from AX Engine
+
+Use a native AX Engine build with request-owned route telemetry and a local,
+pinned DFlash2 drafter. Provide the server executable and its MLX library
+directory from the same build. The recorder probes the executable version,
+hashes the files, and binds the build commit and MLX version you supply.
+
+The input corpus is JSONL. Each line contains `prompt_class` (one of
+`code`, `math`, or `chat`) and `input_tokens` (the already formatted prompt
+as a nonempty array of token IDs). The collector runs each arm in a fresh
+loopback server, uses a fixed generation length, and saves only request
+hashes, counters, and timings. It checks the platform's process counters
+against completed requests before recording a window.
+
+```bash
+python scripts/record_dflash2_route.py capture \
+  --server /path/to/ax-engine-server --mlx-lib /path/to/libexec \
+  --engine-commit <engine-source-commit> --mlx-version 0.32.4 \
+  --drafter /path/to/local/drafter --pack /path/to/local/pack \
+  --corpus suite.jsonl --host-id <public-host-id> --suite-id qwen27b \
+  --concurrency 4 --max-new-tokens 256 --output route-capture
+```
+
+Add `--predecessor-pack` to capture both revisions in one interleaved
+session. This writes the raw records, capture description, and evidence
+for each pack, plus a paired review. Use `--smoke` for one development pass
+with at most eight prompts and an 8-64-token budget. Smoke output uses a
+separate envelope and gives you the counters for checking the setup.

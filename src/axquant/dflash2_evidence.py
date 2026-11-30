@@ -166,6 +166,9 @@ def _class_metrics(
 
 
 def _verify_pack_files(pack: Path, manifest: ArtifactManifest) -> None:
+    if pack.is_symlink():
+        raise ValidationGateError("the target pack root is a symlink")
+    pack = pack.resolve()
     seen: set[str] = set()
     for item in manifest.files:
         path = artifact_member_path(pack, item.path)

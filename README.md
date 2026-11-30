@@ -6,11 +6,6 @@
 
 **The MXFP / NVFP toolkit: reproducible MXFP4, MXFP8 and NVFP4 model packs for MLX and CUDA.**
 
-AX Engine runtimes:
-
-- **MLX (Apple Silicon):** [AX Engine](https://github.com/defai-digital/ax-engine)
-- **CUDA (NVIDIA):** [AX Engine for SGLang](https://github.com/defai-digital/ax-engine-sglang)
-
 AX Quant is an independent, [Apache-2.0-licensed](LICENSE) product from **AutomatosX /
 DEFAI Digital**. It allocates per-tensor precision, preserves sensitive model
 components, and binds the source, plan and output bytes to reproducible
@@ -67,6 +62,12 @@ peer profiles fail closed; static format checks do not establish generation
 or certification. See the [installation instructions](#install) for the released toolkit.
 
 Use the PyPI package for the published release. You do not need to clone this repository.
+
+## Related projects
+
+- [AX Engine](https://github.com/defai-digital/ax-engine) — Runs models on Apple Silicon with MLX.
+- [AX Engine for SGLang](https://github.com/defai-digital/ax-engine-sglang) — Runs CUDA inference and speculative verification through SGLang.
+- [AX Tendem](https://github.com/defai-digital/ax-tendem) — Develops speculative draft models and integrations for MLX and SGLang.
 
 ## Who it is for
 
