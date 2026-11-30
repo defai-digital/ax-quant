@@ -53,6 +53,11 @@ certificate records were withdrawn on 2026-10-03 pending re-certification, so
 there is currently **no** certified pack revision on the live catalog; the
 certification index is the source of truth for what is certified today.
 
+The [CUDA benchmark guide](docs/guides/cuda-nvfp4.md#compare-cuda-runtimes)
+compares vLLM, stock SGLang, AX Engine for SGLang and TensorRT-LLM using
+matched token inputs. The RTX PRO 6000 Blackwell Workstation Edition
+(96 GB) is the reference GPU for these development comparisons.
+
 AXDocLayout RT-DETRv2 has a separate [development storage exporter](docs/guides/doclayout.md)
 for NVFP4, MXFP4 and MXFP8, with FP32 reference execution.
 

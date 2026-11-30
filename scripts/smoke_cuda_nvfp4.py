@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Any
 
 
-def create_source(destination: Path) -> None:
+def create_source(destination: Path, head_dim: int = 32) -> None:
     import torch
     from tokenizers import Tokenizer
     from tokenizers.models import WordLevel
@@ -28,12 +28,12 @@ def create_source(destination: Path) -> None:
     torch.manual_seed(17)
     config = Qwen3Config(
         vocab_size=256,
-        hidden_size=128,
-        intermediate_size=256,
+        hidden_size=4 * head_dim,
+        intermediate_size=8 * head_dim,
         num_hidden_layers=2,
         num_attention_heads=4,
         num_key_value_heads=2,
-        head_dim=32,
+        head_dim=head_dim,
         max_position_embeddings=256,
         tie_word_embeddings=False,
         bos_token_id=1,
@@ -93,13 +93,18 @@ def infer(model: Path, result: Path, memory_fraction: float) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--create-source", type=Path)
+    parser.add_argument(
+        "--head-dim", type=int, default=32, help="attention head dimension for --create-source"
+    )
     parser.add_argument("--source", type=Path)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--infer-only", action="store_true")
     parser.add_argument("--gpu-memory-fraction", type=float, default=0.02)
     args = parser.parse_args()
     if args.create_source is not None:
-        create_source(args.create_source)
+        if args.head_dim < 32 or args.head_dim % 32:
+            parser.error("--head-dim must be a positive multiple of 32")
+        create_source(args.create_source, args.head_dim)
         return 0
     if args.source is None or args.output is None:
         parser.error("--source and --output are required")
