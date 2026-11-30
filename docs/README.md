@@ -9,6 +9,7 @@
 | Convert a model on NVIDIA | [CUDA NVFP4](guides/cuda-nvfp4.md), [embedding packs](guides/cuda-nvfp4-embeddings.md), [Nemotron MTP packs](guides/nemotron-mtp-packs.md) |
 | Check model and runtime coverage | [CLI reference](cli-reference.md), [runtime coverage](guides/axq-ecosystem.md#runtime-coverage), [runtime exports](guides/runtime-exports.md), [known issues](guides/known-issues.md) |
 | Compare CUDA runtimes | [Benchmark procedure](guides/cuda-nvfp4.md#compare-cuda-runtimes), [RTX PRO 6000 results](guides/cuda-nvfp4.md#workstation-edition-development-run) |
+| Measure target sensitivity with Tendem | [Fixed-drafter CUDA study](guides/tendem-target-sensitivity.md) |
 | Work with speculative decoding | [DFlash2 target identity](guides/dflash2-targets.md), [MTP model packs](guides/mtp-hub-models.md), [route evidence](guides/runtime-exports.md#capture-directly-from-ax-engine) |
 | Verify an AXQ pack | [Schema catalog](guides/schema-catalog.md), [microscaling formats](guides/microscaling.md), [affine-U32 interchange v1](contracts/axq-pack-interchange-v1.md) |
 | Check certification | [Current certificate index](certifications/README.md), [frozen contract](contracts/certification-spec-v1.0.md), [historical campaign procedures](guides/flagship-certification.md) |

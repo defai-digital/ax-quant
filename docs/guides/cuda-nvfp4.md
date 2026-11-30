@@ -261,6 +261,9 @@ python scripts/smoke_cuda_nvfp4.py --source work/Qwen3-NVFP4-Smoke \
 
 ## Compare CUDA runtimes
 
+For layer-level target ablations with a fixed Tendem drafter, use the
+[fixed-drafter CUDA study](tendem-target-sensitivity.md).
+
 `scripts/benchmark_cuda.py` runs one checkpoint per process through the
 offline APIs of vLLM, stock SGLang, AX Engine for SGLang, or TensorRT-LLM's
 PyTorch backend. Install AX Quant and each selected runtime in a compatible
