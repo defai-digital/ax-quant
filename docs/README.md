@@ -16,9 +16,9 @@
 
 ## Project name and identifiers
 
-AX Quant source installs the `ax-quant` distribution and CLI, with
-`axquant` as a CLI alias. The published 3.0.1 release uses the `axquant`
-distribution and CLI. Python imports remain `axquant`.
+AX Quant 3.1 and later use the `ax-quant` distribution and CLI, with
+`axquant` as a CLI alias. Releases through 3.0.1 used the `axquant`
+distribution. Python imports remain `axquant`.
 
 AXQ names the model-pack format family. Artifacts keep their established
 filenames and schema IDs, including `axquant_manifest.json` and

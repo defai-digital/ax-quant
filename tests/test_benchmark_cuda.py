@@ -117,12 +117,23 @@ def test_report_uses_only_timed_batches_and_records_failures(
     assert len(set(result["metrics"]["output_token_sha256_per_batch"])) == 1
 
 
+@pytest.mark.parametrize("bad_checkpoint", [None, "missing", "invalid_config", "malformed_json"])
 def test_failed_runtime_writes_cli_report(
-    benchmark_args: argparse.Namespace, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    benchmark_args: argparse.Namespace,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    bad_checkpoint: str | None,
 ) -> None:
     prompts = tmp_path / "prompts.json"
     prompts.write_text("[[10, 11]]")
     output = tmp_path / "result.json"
+    checkpoint = benchmark_args.checkpoint
+    if bad_checkpoint == "missing":
+        checkpoint = tmp_path / "missing"
+    elif bad_checkpoint == "invalid_config":
+        (checkpoint / "config.json").write_text("[]")
+    elif bad_checkpoint == "malformed_json":
+        (checkpoint / "config.json").write_text("{")
     monkeypatch.setenv("HF_HUB_OFFLINE", "1")
     monkeypatch.setattr(
         sys,
@@ -132,7 +143,7 @@ def test_failed_runtime_writes_cli_report(
             "--runtime",
             "tensorrt-llm",
             "--checkpoint",
-            str(benchmark_args.checkpoint),
+            str(checkpoint),
             "--prompts",
             str(prompts),
             "--output",
@@ -148,7 +159,12 @@ def test_failed_runtime_writes_cli_report(
     result = json.loads(output.read_text())
     assert result["runtime"] == "tensorrt-llm"
     assert result["status"] == "failed"
-    assert result["phase"] == "environment"
+    if bad_checkpoint:
+        assert result["phase"] == "checkpoint"
+        assert "checkpoint" not in result
+    else:
+        assert result["phase"] == "environment"
+        assert "checkpoint" in result
     assert "metrics" not in result
 
 

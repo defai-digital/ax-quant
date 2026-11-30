@@ -8,8 +8,8 @@ described below or promote RT-DETR into the language-model architecture
 registry.
 
 Run conversion on the designated factory with the pinned local Hub snapshot.
-The example uses the renamed checkout. For the published 3.0.1 release,
-install `axquant[doclayout]==3.0.1` and use `axquant quantize-doclayout`.
+For the published toolkit, install `ax-quant[doclayout]==3.1.0`. The
+examples use the `ax-quant` CLI.
 
 ```bash
 python -m pip install '.[doclayout]'

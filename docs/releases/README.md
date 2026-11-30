@@ -2,8 +2,8 @@
 
 Releases through 3.0.1 were published under the original `axquant` name.
 Their notes use the installation commands and version identifiers from those
-releases. See [Install AX Quant](../../README.md#install) for the renamed
-checkout.
+releases. Starting in 3.1, the distribution is `ax-quant`.
+[Install AX Quant](../../README.md#install)
 
 Curated, user-facing notes for each toolkit version live here as one file per
 version. The release workflow uses the file that matches the package version /

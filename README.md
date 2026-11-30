@@ -1,7 +1,7 @@
 # AX Quant
 
 [![CI](https://github.com/defai-digital/ax-quant/actions/workflows/ci.yml/badge.svg)](https://github.com/defai-digital/ax-quant/actions/workflows/ci.yml)
-[![Published release](https://img.shields.io/pypi/v/axquant.svg?label=published%20release)](https://pypi.org/project/axquant/)
+[![Published release](https://img.shields.io/pypi/v/ax-quant.svg?label=published%20release)](https://pypi.org/project/ax-quant/)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
 **Build reproducible MXFP and NVFP model packs for Apple Silicon and NVIDIA GPUs.**
@@ -16,22 +16,22 @@ source, plan and output checksums so you can reproduce and verify a pack.
 ## Install
 
 Use Python 3.12 or later for the quick start. The official toolkit release
-[`3.0.1`](https://pypi.org/project/axquant/3.0.1/) is stable (not a prerelease)
-and uses the `axquant` package and CLI name. On Apple Silicon, install the
-MLX extra in a virtual environment:
+[`3.1.0`](https://github.com/defai-digital/ax-quant/releases/tag/v3.1.0) is stable
+(not a prerelease) and uses the `ax-quant` package and CLI name. On Apple
+Silicon, install the MLX extra in a virtual environment:
 
 ```bash
 python3 --version
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install 'axquant[mlx]==3.0.1'
-axquant --version
+python -m pip install 'ax-quant[mlx]==3.1.0'
+ax-quant --version
 ```
 
 For NVIDIA GPUs, follow the [CUDA installation guide](docs/guides/cuda-nvfp4.md#install-and-convert).
-To inspect checkpoints or create plans on CPU, install `axquant==3.0.1`.
-The [source checkout guide](docs/guides/axq-ecosystem.md#install-from-source)
-covers the renamed `ax-quant` distribution and command.
+To inspect checkpoints or create plans on CPU, install `ax-quant==3.1.0`.
+For an editable or source installation, see the
+[source checkout guide](docs/guides/axq-ecosystem.md#install-from-source).
 
 ## Convert
 
@@ -40,13 +40,13 @@ covers the renamed `ax-quant` distribution and command.
 Pass a local BF16 Safetensors checkpoint and an output path:
 
 ```bash
-axquant quantize /path/to/model-bf16 --format mxfp4 --output ./model-mxfp4
+ax-quant quantize /path/to/model-bf16 --format mxfp4 --output ./model-mxfp4
 ```
 
 Choose `--format mxfp8` for an MXFP8 trunk. With no format preset, the
 planner targets 4.8 bits per weight while enforcing the model's protection
-floors. Hub IDs require `--allow-download`. The source checkout also checks
-the identity of [DFlash2 targets](docs/guides/dflash2-targets.md).
+floors. Hub IDs require `--allow-download`. Conversion also checks the
+identity of [DFlash2 targets](docs/guides/dflash2-targets.md).
 
 ### NVIDIA with CUDA
 
@@ -54,7 +54,7 @@ After installing the CUDA extra with a compatible CUDA-enabled PyTorch
 build, convert a local unquantized checkpoint:
 
 ```bash
-axquant quantize-cuda /path/to/model-bf16 \
+ax-quant quantize-cuda /path/to/model-bf16 \
   --device cuda:0 --allow-unmeasured --output ./model-nvfp4
 ```
 
@@ -95,7 +95,7 @@ and MTP handling. For older affine packs and retired formats, see the
 
 ## CLI workflow
 
-Run `axquant support-matrix` and `axquant support-policy` to check a model family
+Run `ax-quant support-matrix` and `ax-quant support-policy` to check a model family
 before converting. Use `inspect`, `plan` and `convert` for a reviewed MLX
 allocation, or `plan-cuda` and `convert-cuda` for CUDA. The
 [CLI reference](docs/cli-reference.md) lists the commands and their scope.

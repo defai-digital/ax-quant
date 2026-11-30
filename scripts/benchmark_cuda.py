@@ -22,6 +22,9 @@ Shutdown = Callable[[], None]
 
 
 def checkpoint_identity(checkpoint: Path) -> dict[str, Any]:
+    config = read_data(checkpoint / "config.json")
+    if not isinstance(config, dict):
+        raise ValueError("checkpoint config.json must be a JSON object")
     config_sha256, index_sha256, members = source_binding_fingerprint(checkpoint)
     files = {path: file_sha256(checkpoint / path) for path, _ in members}
     files["config.json"] = config_sha256
@@ -30,7 +33,6 @@ def checkpoint_identity(checkpoint: Path) -> dict[str, Any]:
     for name in ("generation_config.json", "hf_quant_config.json"):
         if (checkpoint / name).is_file():
             files[name] = file_sha256(checkpoint / name)
-    config = read_data(checkpoint / "config.json")
     quantization = config.get("quantization_config")
     if (checkpoint / "hf_quant_config.json").is_file():
         quantization = read_data(checkpoint / "hf_quant_config.json")
@@ -161,7 +163,6 @@ def benchmark(args: argparse.Namespace, prompts: list[list[int]]) -> dict[str, A
     report: dict[str, Any] = {
         "scope": "CUDA text-generation development benchmark",
         "runtime": args.runtime,
-        "checkpoint": checkpoint_identity(args.checkpoint),
         "workload": {
             "prompt_sha256": stable_sha256(prompts),
             "prompt_lengths": [len(prompt) for prompt in prompts],
@@ -176,9 +177,11 @@ def benchmark(args: argparse.Namespace, prompts: list[list[int]]) -> dict[str, A
             "attention_backend": "triton" if args.triton_attention else "runtime_default",
         },
     }
-    phase = "environment"
+    phase = "checkpoint"
     shutdown = None
     try:
+        report["checkpoint"] = checkpoint_identity(args.checkpoint)
+        phase = "environment"
         loader, packages = RUNTIMES[args.runtime]
         report["versions"] = {name: importlib.metadata.version(name) for name in packages}
         if args.runtime == "tensorrt-llm":

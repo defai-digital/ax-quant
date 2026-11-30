@@ -4,6 +4,7 @@ import argparse
 import json
 import re
 import subprocess
+import tomllib
 from pathlib import Path
 
 from _cert_fixtures import write_cert_pair
@@ -96,8 +97,9 @@ def test_readme_product_path_is_install_then_convert() -> None:
     readme = _read("README.md")
     install = readme.index("## Install\n")
     convert = readme.index("## Convert\n")
-    pip = readme.index("python -m pip install 'axquant[mlx]==3.0.1'")
-    quantize = readme.index("axquant quantize /path/to/model-bf16")
+    project = tomllib.loads(_read("pyproject.toml"))["project"]
+    pip = readme.index(f"python -m pip install '{project['name']}[mlx]=={project['version']}'")
+    quantize = readme.index("ax-quant quantize /path/to/model-bf16")
     clone = readme.find("git clone https://github.com/defai-digital/ax-quant.git")
 
     assert install < convert

@@ -4,7 +4,7 @@ Every `ax-quant` subcommand in one table. Run `ax-quant COMMAND --help` for the 
 options of any command. The six entry points most users need are `quantize`,
 `inspect`, `analyze`, `plan`, `convert`, and `verify-cert`.
 
-The published 3.0.1 release provides these commands through `axquant`. See the
+The `axquant` spelling remains a CLI alias. See the
 [installation guide](../README.md#install) for both distributions.
 
 | Command | Purpose | Current maturity |

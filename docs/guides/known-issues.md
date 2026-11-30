@@ -191,8 +191,8 @@ between published versions.
   shard-path contracts must pass with `.[dev]` only. Run `./scripts/ci-local.sh` before
   pushing; see [ci-root-causes.md](ci-root-causes.md) for the historical red-run analysis.
 - **Distribution names.** Releases through 3.0.1 are under the original
-  [`axquant` PyPI project](https://pypi.org/project/axquant/). The renamed
-  checkout builds `ax-quant`. See the [installation guide](../../README.md#install)
+  [`axquant` PyPI project](https://pypi.org/project/axquant/). Starting in 3.1,
+  the distribution is `ax-quant`. See the [installation guide](../../README.md#install)
   and [GitHub Releases](https://github.com/defai-digital/ax-quant/releases).
 - **PyPI publishing uses a per-project Trusted Publisher.** The Release `pypi` job runs only
   when repository variable `ENABLE_PYPI_PUBLISH` is `true` and a Trusted Publisher exists

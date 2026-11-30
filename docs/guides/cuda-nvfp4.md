@@ -36,12 +36,12 @@ NVIDIA environment. Python 3.12 matches
 See [PyTorch installation](https://pytorch.org/get-started/locally/) for the
 appropriate PyTorch wheel. A CPU-only PyTorch build cannot execute CUDA.
 
-From the renamed checkout, install the `cuda` extra and use `ax-quant`. For
-the published release, install `axquant[cuda]==3.0.1` and run the examples
-with `axquant`. See [Install](../../README.md#install).
+Install the `cuda` extra of the published package in your virtual
+environment. To use a source checkout, substitute `'.[cuda]'` in the
+install command. [Install](../../README.md#install)
 
 ```bash
-python -m pip install '.[cuda]'
+python -m pip install 'ax-quant[cuda]==3.1.0'
 ax-quant quantize-cuda /path/to/source-bf16 \
   --device cuda:0 --q-mode nvfp4 --allow-unmeasured \
   --output /path/to/output-nvfp4
@@ -310,7 +310,8 @@ comparison and gets its own result.
 Each report binds the runtime versions, GPU, checkpoint weights and
 config, and prompt IDs to the measured result. It records startup time
 and warm batch median and p95 latency and output throughput. A failed
-runtime writes the failure phase and exits nonzero. Compare generated
+runtime or invalid checkpoint writes the failure phase and exits nonzero.
+Compare generated
 token digests within the same checkpoint and workload. These are offline
 autoregressive measurements with cache reuse disabled. Serving latency,
 GPU kernel selection and model quality require separate evidence.

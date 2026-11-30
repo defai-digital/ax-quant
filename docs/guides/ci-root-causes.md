@@ -109,8 +109,8 @@ PATH-isolated non-MLX pytest** the way CI does.
 **Distribution names**
 
 - Releases through 3.0.1 are available under the original
-  [`axquant` PyPI project](https://pypi.org/project/axquant/). The renamed
-  source builds `ax-quant`. See [Install](../../README.md#install).
+  [`axquant` PyPI project](https://pypi.org/project/axquant/). Starting in
+  3.1, the distribution is `ax-quant`. [Install](../../README.md#install)
 - **GitHub Releases** carry the same wheel/sdist (+ SHA256SUMS) for each tag.
 - **GitHub Packages tab is empty on purpose.** That UI is for npm, containers,
   Maven, NuGet, RubyGems — not the public Python index. Install Python packages
