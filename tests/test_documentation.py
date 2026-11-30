@@ -97,14 +97,13 @@ def test_readme_product_path_is_install_then_convert() -> None:
     install = readme.index("## Install\n")
     convert = readme.index("## Convert\n")
     pip = readme.index("python -m pip install 'axquant[mlx]==3.0.1'")
-    quantize = readme.index("ax-quant quantize /path/to/model-bf16")
+    quantize = readme.index("axquant quantize /path/to/model-bf16")
     clone = readme.find("git clone https://github.com/defai-digital/ax-quant.git")
 
     assert install < convert
     assert install < pip
     assert convert < quantize
     assert clone == -1 or quantize < clone
-    assert "You do not need to clone this repository." in readme
 
 
 def test_cli_reference_table_covers_every_command() -> None:

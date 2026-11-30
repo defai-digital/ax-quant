@@ -33,7 +33,8 @@ hidden size, layer count, vocabulary and expert count) needs an identity:
 | `--not-dflash2-target "reason"` | Declared non-target; the reason is recorded |
 
 A DFlash2 target must also use a format lane AX Engine loads for it. For
-`Qwen/Qwen3.8-27B` these are MXFP4, MXFP8 and affine 6-bit at group size 64.
+`Qwen/Qwen3.8-27B`, AX Quant 3.x produces MXFP4 and MXFP8 target packs.
+The engine's affine 6-bit group-64 lane applies to existing checkpoints.
 
 Example for a local copy of the admitted 27B checkpoint:
 

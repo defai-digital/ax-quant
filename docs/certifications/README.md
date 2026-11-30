@@ -17,13 +17,15 @@ via `tests/test_documentation.py`.
 > are empty until records are re-issued; nothing on this page is a live
 > quality or speed claim.
 
-**Host policy:** factory conversion, **all Tier 1**, and **all Tier 2**
-certificates **must** be measured on one factory host class: **Mac Studio,
-M2 Ultra, 192 GB unified memory**. Records name the hardware spec, never a
-machine identity. Historical records keep the host they were measured on;
-do not rewrite those files to the new host. The flagship M0–M8 campaign
-schema stays frozen to its historical formal host until that contract is
-versioned separately.
+Factory conversion continues on **Mac Studio, M2 Ultra, 192 GB unified
+memory**. That hardware also remains the formal host of the frozen M0–M8
+certification campaign. Historical records retain their original host
+bindings.
+
+For new Tier 1 and Tier 2 certificates, the planned measurement host is a
+**Mac mini M5 Pro with 64 GB unified memory**. Issuance is pending host
+registration and an updated audit contract. See the
+[historical campaign procedure](../guides/flagship-certification.md#factory-host).
 
 **Multimodal (1.8.0):** Tier 1 text quality never implies vision/audio quality. Each
 certificate may carry a capability-gated `modalities` block: unsupported modalities are

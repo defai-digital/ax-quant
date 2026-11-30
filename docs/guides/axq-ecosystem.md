@@ -5,15 +5,26 @@ AXQ is the model-pack ecosystem: physical weights plus versioned, checksum-bound
 metadata and evidence. It is not a single new tensor datatype. Producers and
 readers can adopt the published contracts without depending on AX Engine.
 
-## Install and convert
+## Install from source
 
-Follow the [installation guide](../../README.md#install) for the released
-toolkit or the renamed checkout. On Apple Silicon, run
-`ax-quant quantize /path/to/model-bf16`. For CUDA, use
-[quantize-cuda](cuda-nvfp4.md) with a compatible CUDA-enabled PyTorch build.
+Start with the [PyPI quick start](../../README.md#install) for the published
+`axquant` release. To run the current source with Python 3.12 or later,
+create a virtual environment at the root of an AX Quant checkout:
 
-AX Quant 3.0 writes only MLX MXFP4, MXFP8 and BF16 (and CUDA NVFP4 and BF16).
-Storage follows allocation bits: 4-bit is MXFP4, 8-bit is MXFP8, both group 32.
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install '.[mlx]'
+ax-quant --version
+```
+
+Use `python -m pip install .` for CPU-only inspection and planning. On
+NVIDIA, select the CUDA extra and a matching CUDA-enabled PyTorch build.
+[CUDA installation and conversion](cuda-nvfp4.md#install-and-convert)
+
+## Choose an MLX format
+
+AX Quant 3.0 writes MLX MXFP4, MXFP8 and BF16, and CUDA NVFP4 and BF16.
 
 | MLX preset | Base representation | Default target BPW | Qualification limits |
 | --- | --- | --- | --- |
@@ -27,6 +38,20 @@ budget; an explicit preset fails if no base-bit allocation survives planning.
 `--format` cannot combine with a recipe or measured ladder. Without it, the
 prior planner targets 4.8 BPW over the same three formats. All presets
 produce development evidence. Conversion does not prove quality or speed.
+
+Check the family with `ax-quant support-matrix` and inspect the source before
+running a conversion. For a model supported by MLX-LM, you can also run a
+text-generation smoke on the output:
+
+```bash
+ax-quant inspect --model /path/to/model-bf16 --output inventory.json
+ax-quant quantize /path/to/model-bf16 --format mxfp4 --output ./model-mxfp4
+mlx_lm.generate --model ./model-mxfp4 --prompt "Hello" --max-tokens 64 --temp 0.0
+```
+
+Pin the exact source revision for measured studies. Local copies of
+admitted DFlash2 targets also need the model identity and immutable source
+revision when using the source checkout. [DFlash2 target identity](dflash2-targets.md)
 
 ## Runtime coverage
 
@@ -43,6 +68,12 @@ peer profiles fail closed. A static compatibility receipt does not prove
 execution. A runtime supporting the source model does not automatically mean
 it supports every AXQ format, modality or MTP layout. Existing certificates
 retain their original runtime scope; no cross-runtime certification is implied.
+
+The [CUDA benchmark guide](cuda-nvfp4.md#compare-cuda-runtimes) compares vLLM,
+stock SGLang, AX Engine for SGLang and TensorRT-LLM with matched token inputs.
+Results cover the checkpoint, hardware and runtime settings named in each
+run. The [Workstation Edition run](cuda-nvfp4.md#workstation-edition-development-run)
+includes a TensorRT-LLM 1.3.0 load failure for the AX Quant W4A16 pack.
 
 ## Build an integration
 

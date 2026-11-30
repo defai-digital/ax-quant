@@ -24,14 +24,14 @@ certified today.
 
 ## Factory host
 
-Factory **conversion**, **all Tier 1**, and **all Tier 2** certifications
-**must** run on one factory host class: **Mac Studio, M2 Ultra, 192 GB
-unified memory**. Records name the hardware spec, never a machine identity.
+The frozen Qwen 3.6 M0–M8 campaign uses a **Mac Studio, M2 Ultra, 192 GB
+unified memory** for conversion and Tier 1 and Tier 2 measurements. The
+campaign schema and `PublicClaimManifest` performance scope retain this
+binding, as do historical certificates. This machine class continues to
+host factory conversion.
 
-Historical certificates remain bound to the host they were measured on. The
-flagship M0–M8 campaign schema and `PublicClaimManifest` performance-scope
-literal stay frozen to the historical formal host (the literal lives in
-`src/axquant/factory.py`) until that contract is versioned separately.
+See the [certification index](../certifications/README.md) for the planned
+measurement host and issuance status for new certificates.
 
 ## Two-tier claim policy
 
