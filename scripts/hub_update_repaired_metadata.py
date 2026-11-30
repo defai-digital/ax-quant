@@ -69,7 +69,7 @@ COMMIT_BODY = (
     "MTP heads where it was missing (oMLX sidecar import, MTPLX), "
     "mtplx_runtime.json declares the qwen3-next-mtp arch_id oMLX requires "
     "where it was missing, and the "
-    "AXQuant manifest and runtime compatibility record are refreshed to match. "
+    "AX Quant manifest and runtime compatibility record are refreshed to match. "
     "axquant_publication_smoke.json records load-and-generate checks on AX "
     "Engine, MLX-LM, MLX-VLM and oMLX where applicable, run on this repository "
     "content; for packs with a decision head, oMLX served the chat backbone "

@@ -112,7 +112,7 @@ def build_release_validation_index(
         if reference is None or not same_model_identity(reference, validation.reference_model):
             issues.append(f"{requested.profile.value} uniform-6 evidence model differs")
         if direct is None or mtp is None or not same_model_identity(direct, mtp):
-            issues.append(f"{requested.profile.value} AXQuant MTP pair is not identical")
+            issues.append(f"{requested.profile.value} AX Quant MTP pair is not identical")
         elif not same_model_identity(direct, validation.candidate_model):
             issues.append(f"{requested.profile.value} candidate evidence model differs")
         if not is_immutable_revision(validation.candidate_model.revision):

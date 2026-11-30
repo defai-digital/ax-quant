@@ -26,8 +26,8 @@ OUT="${KIMI_K3_AXQ2_OUT:-/Volumes/Ext16TR0/models/AX-Kimi-K3-MLX-AXQ-2bit}"
 REPO="${KIMI_K3_AXQ2_REPO:-AutomatosX/AX-Kimi-K3-MLX-AXQ-2bit}"
 CARD="$ROOT/docs/hub-cards/AX-Kimi-K3-MLX-AXQ-2bit.md"
 WORK="${KIMI_K3_AXQ2_WORK:-/Volumes/Ext16TR0/axquant/work/kimi-k3-axq2}"
-PY="${AXQUANT_PYTHON:-/Users/devop/code/axquant/.venv/bin/python}"
-HF="${AXQUANT_HF:-/Users/devop/code/axquant/.venv/bin/hf}"
+PY="${AXQUANT_PYTHON:-/Users/devop/code/ax-quant/.venv/bin/python}"
+HF="${AXQUANT_HF:-/Users/devop/code/ax-quant/.venv/bin/hf}"
 export PYTHONPATH="$ROOT/src${PYTHONPATH:+:$PYTHONPATH}"
 if [[ ! -f "$OUT/axquant_manifest.json" || ! -f "$OUT/ax_expert_stream.json" ]]; then
   echo "convert output incomplete: $OUT" >&2

@@ -1,4 +1,4 @@
-"""AXQuant-owned NVFP4 RTN codec; optional CUDA execution is imported lazily.
+"""AX Quant-owned NVFP4 RTN codec; optional CUDA execution is imported lazily.
 
 Checkpoint scales use the compressed-tensors inverse global-scale convention:
 weight = E2M1 * E4M3_block_scale / FP32_global_scale. Blocks contain 16 values.
@@ -32,7 +32,7 @@ def _numpy() -> Any:
     try:
         import numpy as np
     except ImportError as exc:
-        raise ArtifactError("NVFP4 numerical execution requires axquant[cuda]") from exc
+        raise ArtifactError("NVFP4 numerical execution requires ax-quant[cuda]") from exc
     return np
 
 
@@ -117,7 +117,7 @@ def quantize_nvfp4_cuda(
         import torch
     except ImportError as exc:
         raise ArtifactError(
-            "CUDA execution requires axquant[cuda] and a CUDA-enabled PyTorch"
+            "CUDA execution requires ax-quant[cuda] and a CUDA-enabled PyTorch"
         ) from exc
     try:
         target = torch.device(device)

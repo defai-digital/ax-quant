@@ -1,4 +1,4 @@
-"""Capability-gated vision/audio certification policy (AXQuant 1.8.0).
+"""Capability-gated vision/audio certification policy (AX Quant 1.8.0).
 
 Best practice:
 

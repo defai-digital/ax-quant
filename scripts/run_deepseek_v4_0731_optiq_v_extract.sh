@@ -12,9 +12,9 @@ unset HF_HUB_ENABLE_HF_TRANSFER
 export DSV4_QA_PROTOCOL=v-extract
 export DSV4_FORCE_EVAL=1
 export DSV4_OPTIQ_VS_AXQ_WORK=/Volumes/Ext16TR0/axquant-certification/deepseek-v4-0731-optiq-v-extract
-export PYTHONPATH=/Users/devop/code/axquant/src
+export PYTHONPATH=/Users/devop/code/ax-quant/src
 
-ROOT=/Users/devop/code/axquant
+ROOT=/Users/devop/code/ax-quant
 PY=$ROOT/.venv/bin/python
 
 host=$(hostname -s)

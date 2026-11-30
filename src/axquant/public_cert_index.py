@@ -34,7 +34,7 @@ END_MARKER = "<!-- END:AXQUANT_CERTIFICATION_MATRIX -->"
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 _DEFAULT_CERT_DIR = _REPO_ROOT / "docs" / "certifications"
 
-_GITHUB_CERT_BASE = "https://github.com/defai-digital/axquant/blob/main/docs/certifications"
+_GITHUB_CERT_BASE = "https://github.com/defai-digital/ax-quant/blob/main/docs/certifications"
 
 Tier1Label = Literal["Certified", "Not Certified"]
 Tier2Label = Literal["Certified", "Not Certified", "N/A (no MTP)"]
@@ -352,7 +352,7 @@ _MTP_GATE_MAPPING_DOC = "adr033-mapping.md"
 def _tier2_scope_note(rows: list[PublicCertRow], *, link_prefix: str) -> list[str]:
     """Scope and engine-binding disclosure rendered under a Tier 2 matrix.
 
-    Keeps two things apart: what an AXQuant Tier 2 certificate does evidence
+    Keeps two things apart: what an AX Quant Tier 2 certificate does evidence
     (scoped decode speedup bound to a host and an AX Engine build) and the AX
     Engine gates it is not evidence for (MTP-S in-path safety, MTP-D default
     promotion).
@@ -453,7 +453,7 @@ def render_full_cert_list(rows: list[PublicCertRow] | None = None) -> str:
         "",
         "# Full AXQ certification list",
         "",
-        "Every public AXQuant certificate record under",
+        "Every public AX Quant certificate record under",
         "[`docs/certifications/`](./), including packs omitted from the headline",
         "matrices (`public_index.listed = false`).",
         "",
@@ -512,7 +512,7 @@ def render_model_card_certification_section(row: PublicCertRow) -> str:
     cert_url = f"{_GITHUB_CERT_BASE}/{row.tier1_stem}.md"
     if row.tier1_status != "certified":
         return (
-            f"> **Not certified** for AXQuant checkpoint Tier 1 on `{row.host_id}`.\n"
+            f"> **Not certified** for AX Quant checkpoint Tier 1 on `{row.host_id}`.\n"
             f"> This Hub pack is development evidence only. See the evaluation record:\n"
             f"> [{row.display_name}]({cert_url}).\n"
         )

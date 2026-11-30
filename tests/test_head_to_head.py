@@ -118,7 +118,7 @@ def _index(tmp_path: Path) -> Path:
 def test_head_to_head_renders_all_entries_with_equal_prominence(tmp_path: Path) -> None:
     page = render_head_to_head(_index(tmp_path), title="AX-Qwen3.6-27B head-to-head")
     assert page.startswith("# AX-Qwen3.6-27B head-to-head")
-    # AXQuant's worse-than-uniform-6 perplexity is rendered plainly.
+    # AX Quant's worse-than-uniform-6 perplexity is rendered plainly.
     assert "5.3000" in page and "5.1000" in page
     assert "mixed-precision (external, attributed)" in page
     assert "`external/mixed-precision`" in page
@@ -206,4 +206,4 @@ def test_head_to_head_cli_writes_page(tmp_path: Path) -> None:
         )
         == 0
     )
-    assert output.read_text(encoding="utf-8").startswith("# AXQuant head-to-head comparison")
+    assert output.read_text(encoding="utf-8").startswith("# AX Quant head-to-head comparison")

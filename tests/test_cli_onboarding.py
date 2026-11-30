@@ -25,7 +25,7 @@ def test_installed_version(capsys: pytest.CaptureFixture[str]) -> None:
     with pytest.raises(SystemExit) as caught:
         main(["--version"])
     assert caught.value.code == 0
-    assert capsys.readouterr().out.strip() == f"axquant {__version__}"
+    assert capsys.readouterr().out.strip() == f"ax-quant {__version__}"
 
 
 @pytest.mark.parametrize("backend", ["all", "mlx", "cuda"])

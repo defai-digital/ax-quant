@@ -8,7 +8,7 @@ Best practices:
 
 Example (factory)::
 
-    export PYTHONPATH=/Users/devop/code/axquant/src
+    export PYTHONPATH=/Users/devop/code/ax-quant/src
     export PATH=/Users/devop/code/ax-engine-v6150-bin:$PATH
     python scripts/run_holo3_mtp_align_campaign.py \\
       --model-dir .../AX-Holo3-35B-A3B-MLX-AXQ-6bit-MTP \\

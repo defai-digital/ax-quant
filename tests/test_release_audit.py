@@ -198,7 +198,7 @@ def _sensitivity(
 def _historical_plan_quantization(*args: Any, **kwargs: Any) -> QuantizationPlan:
     """Reproduce a 1.x/2.x DWQ plan: the frozen M0-M8 audit reads historical evidence.
 
-    AXQuant 3.0 (AXQ-070) no longer plans DWQ, 6-bit or group-64 storage; this
+    AX Quant 3.0 (AXQ-070) no longer plans DWQ, 6-bit or group-64 storage; this
     fixture lifts only that candidate filter so the audit contract stays tested.
     """
     with patch("axquant.planner.mlx_candidate_allowed", lambda *_args: True):
@@ -2128,7 +2128,7 @@ def test_release_audit_rejects_artifact_from_another_toolkit_version(tmp_path: P
 
     assert not audit.release_ready
     assert any(
-        "artifact manifest AXQuant version '0.9.0' differs from toolkit '1.0.0'" in issue
+        "artifact manifest AX Quant version '0.9.0' differs from toolkit '1.0.0'" in issue
         for issue in audit.blockers
     )
 

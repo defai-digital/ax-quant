@@ -455,7 +455,7 @@ class KvCachePlan(StrictModel):
 # `manual.py` apply it while building a plan; `QuantizationPlan`'s own
 # validator below re-derives it from role plus the plan's own `mtp` policy
 # and `constraints.lm_head_min_bits` so a plan loaded from disk -- e.g. a
-# hand-edited JSON fed to `axquant convert` -- cannot smuggle an
+# hand-edited JSON fed to `ax-quant convert` -- cannot smuggle an
 # under-floor allocation past load time. It intentionally does not reproduce
 # the `quantizable`-tensor exception (some tensors are 16-bit-only for shape
 # reasons unrelated to role), which is not recoverable from a persisted

@@ -1,13 +1,13 @@
-# AXQuant Certification Specification v1.0
+# AX Quant Certification Specification v1.0
 
 - **Status:** normative
 - **Version:** 1.0
-- **Applies to:** AXQuant checkpoint and scoped MTP-acceleration certificates
-- **Verification command:** `axquant verify-cert`
+- **Applies to:** AX Quant checkpoint and scoped MTP-acceleration certificates
+- **Verification command:** `ax-quant verify-cert`
 
-This specification defines what an AXQuant public certificate means and how a third party can
+This specification defines what an AX Quant public certificate means and how a third party can
 check a local certificate bundle without network access. It standardizes evidence and claims; it
-does not introduce a quantizer or broaden AXQuant beyond Apple Silicon.
+does not introduce a quantizer or broaden AX Quant beyond Apple Silicon.
 
 ## 1. Certification tiers
 
@@ -108,7 +108,7 @@ certificate scope.
 Outsiders verify a bundle with:
 
 ```bash
-axquant verify-cert \
+ax-quant verify-cert \
   --certificate path/to/checkpoint-tier1.json \
   --artifact path/to/artifact \
   --output certification-verification.json
@@ -137,7 +137,7 @@ not authorize CUDA, GGUF, NVFP4, AutoRound, another physical pack format, anothe
 context, vision-tower quality, or an unrecorded MTP speed claim unless a capability-gated
 multimodal claim in §8 explicitly authorizes it.
 
-## 8. Multimodal modalities (capability-gated, AXQuant 1.8.0)
+## 8. Multimodal modalities (capability-gated, AX Quant 1.8.0)
 
 Tier 1 text dual-suite quality (**agent-coding** and **general**) never implies vision-tower or
 audio quality. Multimodal claims are **capability-gated**:

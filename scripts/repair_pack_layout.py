@@ -137,7 +137,7 @@ def plan_repair(pack: Path) -> dict[str, Any]:
 
 
 def _refresh_derived(pack: Path, ax_engine_bench: str) -> None:
-    """Regenerate derived records, then bind them in the AXQuant manifest.
+    """Regenerate derived records, then bind them in the AX Quant manifest.
 
     The compatibility record is (re)written from current headers, including on
     older packs that never had one; the AX Engine manifest is regenerated before

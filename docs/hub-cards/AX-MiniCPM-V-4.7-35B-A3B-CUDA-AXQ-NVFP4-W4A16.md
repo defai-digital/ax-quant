@@ -12,7 +12,7 @@ tags:
 
 # AX-MiniCPM-V-4.7-35B-A3B-CUDA-AXQ-NVFP4-W4A16
 
-> **Development format reference; not a certified AXQuant release.** This repository records an
+> **Development format reference; not a certified AX Quant release.** This repository records an
 > unmeasured CPU reference export. It does not establish CUDA inference, model quality, speed, or
 > compatibility with any inference engine.
 

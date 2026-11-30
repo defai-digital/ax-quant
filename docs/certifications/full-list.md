@@ -2,7 +2,7 @@
 
 # Full AXQ certification list
 
-Every public AXQuant certificate record under
+Every public AX Quant certificate record under
 [`docs/certifications/`](./), including packs omitted from the headline
 matrices (`public_index.listed = false`).
 

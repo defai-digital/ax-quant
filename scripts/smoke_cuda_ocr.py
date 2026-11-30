@@ -31,7 +31,7 @@ def write_result(path: Path, payload: dict[str, Any]) -> None:
 
 
 def require_smoke_text(text: str) -> None:
-    expected = ["AXQuant NVFP4", "Invoice 12345", "Total USD 42.50"]
+    expected = ["AX Quant NVFP4", "Invoice 12345", "Total USD 42.50"]
     if not all(line in text for line in expected):
         raise RuntimeError(f"OCR smoke did not recognize every expected line: {text!r}")
     lines = [line.strip() for line in text.splitlines() if line.strip()]
@@ -56,7 +56,7 @@ def require_kernel_coverage(plan: dict[str, Any], record: dict[str, Any]) -> Non
     import re
 
     if plan.get("schema_version") != "axquant.cuda-w4a4-plan.v1":
-        raise ValueError("Native verification requires an AXQuant W4A4 plan")
+        raise ValueError("Native verification requires an AX Quant W4A4 plan")
     linear: set[str] = set()
     experts: set[str] = set()
     for item in plan["weight_plan"]["allocations"]:

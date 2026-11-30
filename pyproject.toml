@@ -1,18 +1,18 @@
 [build-system]
-requires = ["hatchling>=1.25"]
+requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
-name = "axquant"
+name = "ax-quant"
 version = "3.0.1"
 description = "Reproducible quantization and verifiable AXQ model packs for MLX and CUDA"
 readme = "README.md"
 requires-python = ">=3.12"
-license = { text = "MIT" }
+license = "Apache-2.0"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
 authors = [{ name = "AutomatosX" }]
 keywords = ["mlx", "quantization", "apple-silicon", "multimodal", "mtp", "ptq"]
 classifiers = [
-    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
@@ -53,16 +53,17 @@ dev = [
 ]
 
 [project.scripts]
+ax-quant = "axquant.cli:entrypoint"
 axquant = "axquant.cli:entrypoint"
 
 [project.urls]
 # Canonical install is PyPI; GitHub Releases mirror wheels. The repo Packages
 # tab is for npm/container/etc. registries — not pip — so it stays empty by design.
-Homepage = "https://pypi.org/project/axquant/"
-Documentation = "https://github.com/defai-digital/axquant#readme"
-Repository = "https://github.com/defai-digital/axquant"
-Issues = "https://github.com/defai-digital/axquant/issues"
-Changelog = "https://github.com/defai-digital/axquant/releases"
+Homepage = "https://github.com/defai-digital/ax-quant"
+Documentation = "https://github.com/defai-digital/ax-quant#readme"
+Repository = "https://github.com/defai-digital/ax-quant"
+Issues = "https://github.com/defai-digital/ax-quant/issues"
+Changelog = "https://github.com/defai-digital/ax-quant/releases"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/axquant"]

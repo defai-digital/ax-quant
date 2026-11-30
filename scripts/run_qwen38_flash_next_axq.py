@@ -139,7 +139,7 @@ def find_inflight_flash_next_converts(*, pid_self: int | None = None) -> list[tu
             continue
         if pid == pid_self:
             continue
-        if "-m axquant convert" not in command and "axquant convert" not in command:
+        if "ax-quant convert" not in command and "axquant convert" not in command:
             continue
         if any(token in command for token in tokens):
             found.append((pid, command))
@@ -395,10 +395,10 @@ tags:
 
 # {item["hub_name"]}
 
-An **AXQuant (AXQ)** mixed-precision MLX checkpoint for Apple Silicon, converted from
+An **AX Quant (AXQ)** mixed-precision MLX checkpoint for Apple Silicon, converted from
 [`{SOURCE_ID}`](https://huggingface.co/{SOURCE_ID}/tree/{SOURCE_REV}) (`qwen4_exp`).
 
-> **Development evidence — not a certified AXQuant release.** Conversion and
+> **Development evidence — not a certified AX Quant release.** Conversion and
 > artifact-integrity records only. No quality, long-context, or MTP-speed claim.
 
 | Property | Value |
@@ -420,7 +420,7 @@ Load with a mlx-vlm build that includes `models.qwen4_exp`.
 Use `axquant export-runtime --target omlx|mtplx` for a distinct runtime variant.
 The MTPLX Flash-Next profile supports affine/MXFP4 trunks and preserves precision.
 Honor its recorded launch settings. Static export checks do not establish successful generation,
-MTP exactness, or runtime certification. See the AXQuant runtime export guide.
+MTP exactness, or runtime certification. See the AX Quant runtime export guide.
 """
     (pack / "README.md").write_text(text, encoding="utf-8")
 

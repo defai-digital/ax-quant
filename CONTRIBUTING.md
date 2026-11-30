@@ -1,6 +1,6 @@
-# Contributing to AXQuant
+# Contributing to AX Quant
 
-AXQuant is an independent MIT-licensed AutomatosX / DEFAI Digital product.
+AX Quant is an independent Apache-2.0-licensed AutomatosX / DEFAI Digital product.
 We welcome developers, forks, independent AXQ integrations and pull requests.
 Our priorities are easy pip installation and CLI conversion, MLX 2/3/6-bit,
 MXFP4 and MXFP8, and CUDA NVFP4. MLX-LM, MTPLX, oMLX and AX Engine are MLX
@@ -13,17 +13,17 @@ adapters, conformance fixtures and reproducible quantization research are also
 welcome. AX Engine is not required to contribute or to use portable AXQ packs.
 
 First-time contributors are welcome too. If you are unsure where a change belongs, open a
-[GitHub issue](https://github.com/defai-digital/axquant/issues) and describe what you want to
+[GitHub issue](https://github.com/defai-digital/ax-quant/issues) and describe what you want to
 improve.
 
 ## Fork and submit a pull request
 
-1. Fork [AXQuant](https://github.com/defai-digital/axquant) on GitHub.
+1. Fork [AX Quant](https://github.com/defai-digital/ax-quant) on GitHub.
 2. Create a focused branch in your fork.
 3. Set up the development environment and make your change.
 4. Add or update tests and documentation where appropriate.
 5. Run the checks below.
-6. Push your branch and open a pull request against `defai-digital/axquant`.
+6. Push your branch and open a pull request against `defai-digital/ax-quant`.
 
 Small, well-scoped fixes can go directly to a pull request. For a substantial design change or a
 new model family, please open an issue first so contributors can agree on scope, runtime support,
@@ -33,8 +33,8 @@ and the evidence needed for promotion.
 
 ```bash
 # Clone your own fork; end users install the released package with pip.
-git clone https://github.com/YOUR_USERNAME/axquant.git
-cd axquant
+git clone https://github.com/YOUR_USERNAME/ax-quant.git
+cd ax-quant
 git switch -c improve-cli-format-help
 python3.13 -m venv .venv  # Python 3.12 or later
 source .venv/bin/activate
@@ -129,7 +129,7 @@ checkpoint compatibility, quality claims, or release gates.
 
 ## Clean-room and evidence boundary
 
-AXQuant is independently implemented against public MLX, MLX-LM, MLX-Audio, and MLX-VLM
+AX Quant is independently implemented against public MLX, MLX-LM, MLX-Audio, and MLX-VLM
 interfaces. Contributions must not import, vendor, translate, or copy mlx-optiq implementation
 code, tests, documentation, calibration data, or generated metadata.
 
@@ -141,4 +141,4 @@ presented as quality certification.
 ## License
 
 By submitting a contribution, you agree that it may be distributed under the project's
-[MIT License](LICENSE).
+[Apache License 2.0](LICENSE).

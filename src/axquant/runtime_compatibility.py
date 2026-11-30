@@ -341,7 +341,7 @@ def require_runtime_compatibility_record(directory: str | Path) -> dict[str, Any
     path = pack / COMPATIBILITY_FILENAME
     if not path.is_file():
         raise ArtifactError(
-            "pack has no runtime compatibility record; rebuild with current AXQuant"
+            "pack has no runtime compatibility record; rebuild with current AX Quant"
         )
     saved = _read_json_object(path, COMPATIBILITY_FILENAME)
     RuntimeCompatibilityReport.model_validate(saved)

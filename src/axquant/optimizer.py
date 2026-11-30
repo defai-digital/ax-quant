@@ -220,7 +220,7 @@ def deployment_plan_markdown(deployment: DeploymentPlan) -> str:
         else f"{deployment.estimated_main_bpw:.6f} estimated BPW"
     )
     notes = "\n".join(f"- {note}" for note in deployment.notes) or "- None."
-    return f"""# AXQuant deployment plan
+    return f"""# AX Quant deployment plan
 
 {deployment.explanation}
 

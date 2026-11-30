@@ -21,7 +21,7 @@ tags:
 
 # AX-Qwen3.8-27B-MLX-AXQ-4bit-MTP
 
-An **AXQuant (AXQ)** mixed-precision MLX checkpoint for Apple Silicon, converted directly from
+An **AX Quant (AXQ)** mixed-precision MLX checkpoint for Apple Silicon, converted directly from
 the BF16 source model. The language path is quantized while the multi-token-prediction (MTP) head and vision tower are preserved at BF16 in the checkpoint (or a bound sidecar when present).
 
 > **Checkpoint Tier 1 (historical record, withdrawn 2026-10-03)** issued on MacBook Pro (M3) (2026-08-14) at Hub commit
@@ -30,7 +30,7 @@ the BF16 source model. The language path is quantized while the multi-token-pred
 > payloads while allowing metadata-only compatibility fixes. Tier 1 is a checkpoint claim,
 > **not** a general speed claim: MTP acceleration is certified for the certificate's
 > authorizing profiles only; outside that scope there is no speedup claim.
-> See the [checkpoint Tier 1 certificate](https://github.com/defai-digital/axquant/blob/main/docs/certifications/qwen38-27b-axq4-mtp-tier1.md) and [Tier 2 MTP acceleration certificate](https://github.com/defai-digital/axquant/blob/main/docs/certifications/qwen38-27b-axq4-mtp-tier2.md) for the bound evidence and thresholds.
+> See the [checkpoint Tier 1 certificate](https://github.com/defai-digital/ax-quant/blob/main/docs/certifications/qwen38-27b-axq4-mtp-tier1.md) and [Tier 2 MTP acceleration certificate](https://github.com/defai-digital/ax-quant/blob/main/docs/certifications/qwen38-27b-axq4-mtp-tier2.md) for the bound evidence and thresholds.
 
 
 ## Model details
@@ -42,9 +42,9 @@ the BF16 source model. The language path is quantized while the multi-token-pred
 | Product family | `qwen3.8` |
 | Source architecture | `Qwen3_5ForConditionalGeneration` (dense); text path optimized |
 | Main-model parameters | 27.36B logical parameters |
-| Quantizer | AXQuant `1.6.2` |
+| Quantizer | AX Quant `1.6.2` |
 | Hub budget class | `4bit` |
-| AXQuant base precision class | `5p5bpw` |
+| AX Quant base precision class | `5p5bpw` |
 | Planned storage-adjusted BPW | 5.2337 |
 | Measured main-model BPW | 5.0667 |
 | Measured total BPW, including MTP | **5.2338** |
@@ -99,7 +99,7 @@ mlx_lm.generate \
   --temp 0.0
 ```
 
-MLX-LM compatibility covers standard **text/backbone inference**. It may ignore AXQuant runtime
+MLX-LM compatibility covers standard **text/backbone inference**. It may ignore AX Quant runtime
 metadata and optional sidecars (`vision.safetensors`, `mtp.safetensors`); this command therefore
 does not establish MTP acceleration or vision-language quality. The artifact records MLX
 `0.32.0` and MLX-LM `0.31.3` from conversion.
@@ -107,7 +107,7 @@ does not establish MTP acceleration or vision-language quality. The artifact rec
 ## Serve with AX Engine and MTP
 
 After installing AX Engine, download the complete repository (see
-[AXQuant](https://github.com/defai-digital/axquant) for conversion, certificates, and
+[AX Quant](https://github.com/defai-digital/ax-quant) for conversion, certificates, and
 model-card tooling) and serve the local directory:
 
 ```bash
@@ -172,8 +172,8 @@ establish MTP acceleration or vision-language quality.
 | Vision-language quality | Not evaluated or claimed; vision tensors are preserved at BF16 |
 | Speech-recognition quality | Not applicable |
 | Long-context quality | 262,144-token capacity is config metadata, not a validated claim |
-| Release certification | **Checkpoint Tier 1 (historical record, withdrawn 2026-10-03)** issued on MacBook Pro (M3) (2026-08-14), Hub commit `32f448461caf`; the formal AXQuant M0-M8 release campaign is a separate process and is not implied |
-| Studio recert (factory Mac Studio, 2026-08-15) | **Not certified** as a replacement T1. Candidate means on prepare-suite v2: agent-coding 0.965 (52), general 0.875 (16). BF16 is not on factory external storage so 0.98 retention was not computed. Historical M3 record is unchanged. See [studio evaluation](https://github.com/defai-digital/axquant/blob/main/docs/certifications/qwen38-27b-axq4-mtp-studio-tier1.md). |
+| Release certification | **Checkpoint Tier 1 (historical record, withdrawn 2026-10-03)** issued on MacBook Pro (M3) (2026-08-14), Hub commit `32f448461caf`; the formal AX Quant M0-M8 release campaign is a separate process and is not implied |
+| Studio recert (factory Mac Studio, 2026-08-15) | **Not certified** as a replacement T1. Candidate means on prepare-suite v2: agent-coding 0.965 (52), general 0.875 (16). BF16 is not on factory external storage so 0.98 retention was not computed. Historical M3 record is unchanged. See [studio evaluation](https://github.com/defai-digital/ax-quant/blob/main/docs/certifications/qwen38-27b-axq4-mtp-studio-tier1.md). |
 
 ## Intended use and limitations
 

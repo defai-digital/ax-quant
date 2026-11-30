@@ -32,11 +32,11 @@ published** for this base.
 This card is convert evidence, not a quality or speed claim. Quality vs
 BF16 / FP8 was not measured.
 
-This is an **AXQuant** pack (`deepseek-v4-v1`), not mlx-optiq. Do not load
+This is an **AX Quant** pack (`deepseek-v4-v1`), not mlx-optiq. Do not load
 OptiQ DeepSeek repos in AX Engine.
 
 Full convert notes:
-[docs/reports/deepseek-v4-pro-0813-axq-2bit.md](https://github.com/defai-digital/axquant/blob/main/docs/reports/deepseek-v4-pro-0813-axq-2bit.md).
+[docs/reports/deepseek-v4-pro-0813-axq-2bit.md](https://github.com/defai-digital/ax-quant/blob/main/docs/reports/deepseek-v4-pro-0813-axq-2bit.md).
 
 ## Why it is slow
 
@@ -52,7 +52,7 @@ Do not `mlx_lm.load` this pack as a fully resident model.
 ## Recipe
 
 Affine, group size 32
-([`deepseek-v4-pro-0813-experimental-2bit-v0.1.yaml`](https://github.com/defai-digital/axquant/blob/main/examples/deepseek-v4-pro-0813-experimental-2bit-v0.1.yaml)):
+([`deepseek-v4-pro-0813-experimental-2bit-v0.1.yaml`](https://github.com/defai-digital/ax-quant/blob/main/examples/deepseek-v4-pro-0813-experimental-2bit-v0.1.yaml)):
 
 | Role | Bits |
 | --- | --- |
@@ -62,7 +62,7 @@ Affine, group size 32
 | DSpark / MTP | 16, byte-preserved into `mtp.safetensors` |
 
 Source: official mixed FP4+FP8 revision `72e1d3230f6c080a530b0a1d46f8eb4602340597`.
-Convert uses the AXQuant stream backend because `mlx_lm.load` cannot ingest
+Convert uses the AX Quant stream backend because `mlx_lm.load` cannot ingest
 that snapshot. DSpark speculative decode is packaged, not enabled. Stock
 MLX-LM can see the text backbone; AX Engine keeps uncertified MTP on direct
 decode.

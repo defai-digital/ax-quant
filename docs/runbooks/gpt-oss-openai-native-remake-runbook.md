@@ -3,8 +3,12 @@
 **Host:** factory Mac Studio (M2 Ultra, 192 GB) (recommended; 120B needs large free disk + long CPU convert).
 Historical GPT-OSS Tier 1 records were measured on a MacBook Pro (M5, 128 GB) host.
 
-**Toolkit:** AXQuant ≥ 1.6.2 (current release **1.7.0**) with `mlx-lm` that implements `model_type=gpt_oss`  
-**Goal:** Rebuild four AutomatosX packs from **official OpenAI native weights**, then overwrite the public Hub repos.
+This runbook records a historical campaign using the original `axquant` CLI
+as of release 1.7.0. The 4/6-bit formats used here predate the
+[3.0 format policy](../migrations/migration-v3.0.md).
+
+The campaign targeted four AutomatosX packs from **official OpenAI native
+weights** using `mlx-lm` with `model_type=gpt_oss` support.
 
 | Pack | Hub repo | Product class | Default plan |
 | --- | --- | --- | --- |
@@ -454,7 +458,7 @@ Edit each `README.md` front-matter / body so claims match reality:
 
 - Source: `openai/gpt-oss-*@<sha>`
 - Path: `--allow-quantized` dequant (experts MXFP4) → affine re-pack
-- Quality measured vs OpenAI native (state suite sizes, seed, host, AXQuant version)
+- Quality measured vs OpenAI native (state suite sizes, seed, host, AX Quant version)
 - Size vs mlx-community MXFP4-Q4 (optional continuity)
 - Explicit: **not** BF16 experts; **not** AX Engine Tier 2 / MTP
 
@@ -518,7 +522,7 @@ Download the published revision into a clean directory and re-run a short `mlx_l
 
 ---
 
-## 10. Update AXQuant certificates (after Hub commits exist)
+## 10. Update AX Quant certificates (after Hub commits exist)
 
 For each pack that passes gates:
 

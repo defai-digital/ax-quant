@@ -128,7 +128,7 @@ class Qwen36Adapter:
         )
         vision_present = isinstance(config.get("vision_config"), dict)
         notes = [
-            "AXQuant optimizes the Qwen 3.6 language path only.",
+            "AX Quant optimizes the Qwen 3.6 language path only.",
             "Vision tensors are preserved at BF16 and VLM quality is not claimed.",
         ]
         if supported and not dense:
@@ -204,7 +204,7 @@ class Qwen35MoeAdapter:
         )
         vision_present = isinstance(config.get("vision_config"), dict)
         notes = [
-            "AXQuant optimizes the Qwen3.5-class MoE language path only "
+            "AX Quant optimizes the Qwen3.5-class MoE language path only "
             + "(development convert; not the Qwen 3.6 certification track).",
             "Vision tensors are preserved at BF16 and VLM quality is not claimed.",
             "Validated sizes: 35B-A3B (Ornith-1.0-35B, Ornith-1.5-35B-A3B, "

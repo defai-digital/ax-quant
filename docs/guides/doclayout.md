@@ -7,14 +7,16 @@ inference. This command does not create the separate native MLX bundles
 described below or promote RT-DETR into the language-model architecture
 registry.
 
-Run conversion on the designated factory with the pinned local Hub snapshot:
+Run conversion on the designated factory with the pinned local Hub snapshot.
+The example uses the renamed checkout. For the published 3.0.1 release,
+install `axquant[doclayout]==3.0.1` and use `axquant quantize-doclayout`.
 
 ```bash
-python -m pip install 'axquant[doclayout]==2.2.0'
+python -m pip install '.[doclayout]'
 # MXFP4/MXFP8 additionally require Apple Silicon MLX.
 python -m pip install 'mlx==0.32.3'
 
-axquant quantize-doclayout \
+ax-quant quantize-doclayout \
   --model /path/to/AXDocLayout-M-v1.0 \
   --revision 69ddc0da17a7fc35dfde29b06adbb83a75284ae1 \
   --q-mode mxfp4 \
@@ -42,15 +44,15 @@ source positive infinities; other nonfinite decoded values are rejected.
 Outputs carry the frozen `axq-doclayout.development/1` manifest, per-tensor
 layout and padding, file digests, a runtime compatibility report, source
 licenses and a reference loader. This is a custom storage schema, separate
-from the standard AXQuant language-model manifest. Neither existing model
+from the standard AX Quant language-model manifest. Neither existing model
 certificates nor the source's FP32 trusted receipt transfer to these packs.
 
 The reference loader reconstructs FP32 weights and runs the bundled PyTorch
-architecture on CPU. NVFP4 decoding uses the AXQuant CPU reference codec.
+architecture on CPU. NVFP4 decoding uses the AX Quant CPU reference codec.
 MXFP4/MXFP8 decoding additionally requires Apple Silicon MLX. NVFP4 export
 and decoding do not import MLX. Install NumPy and safetensors for packing;
 PyTorch and Pillow are needed for page inference. The bundled schema uses
-Pydantic and the AXQuant base model provided by the package.
+Pydantic and the AX Quant base model provided by the package.
 
 After downloading a pinned published pack, add its directory to `sys.path`:
 

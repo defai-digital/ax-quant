@@ -52,7 +52,7 @@ These six checkpoints package an exact-paired drafter under `assistant/`, govern
 default, and caps the default draft depth at two. Set `AX_MLX_GEMMA4_ASSISTANT_MTP=0` to force
 direct decode or `AX_MLX_GEMMA4_ASSISTANT_MTP_MAX_DEPTH=1` to cap drafting at one token.
 
-The same bundle can use oMLX's **VLM MTP** path when the target was built with AXQuant's
+The same bundle can use oMLX's **VLM MTP** path when the target was built with AX Quant's
 `mlx-vlm-gemma4-v1` protected-vision layout. That layout removes the source-only `model.` prefix
 from `vision_tower.*` and `embed_vision.*` tensors. For the 12B `gemma4_unified` source it also
 normalizes `vision_embedder.*` and `embed_audio.*`, then restores `model_type=gemma4_unified` and
@@ -114,7 +114,7 @@ New Flash-Next conversions use the dedicated native `qwen4-exp-mtp` contract.
 MTPLX additionally rejects the language-model load itself: these packs keep the hashed n-gram
 PLE table as `ngram_embedding.shards.*` keys inside `model.safetensors.index.json`, while MTPLX
 expects a standalone table with canonical concatenated keys and actual bit/group metadata.
-Table location alone is insufficient. Use `axquant export-runtime --directory SOURCE
+Table location alone is insufficient. Use `ax-quant export-runtime --directory SOURCE
 --output NEW_DIRECTORY --target mtplx` for an affine or MXFP4 trunk, or `--target omlx` for
 the native indexed oMLX variant. The measured MTPLX profile preserves MXFP4 and rejects
 unverified MXFP8. `relayout-ngram-table` performs only table relayout and does not

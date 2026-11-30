@@ -45,7 +45,7 @@ hf download mlx-community/DeepSeek-OCR-2-bf16 \
   --local-dir $WORK/src-deepseek-ocr2-bf16
 
 # 4-bit language trunk (product class 4bit)
-axquant quantize --model $WORK/src-deepseek-ocr2-bf16 \
+ax-quant quantize --model $WORK/src-deepseek-ocr2-bf16 \
   --model-id deepseek-ai/DeepSeek-OCR-2 \
   --revision aaa02f3811945a91062062994c5c4a3f4c0af2b0 \
   --target-bpw 4.0 --ladder prior --profile general \
@@ -61,13 +61,13 @@ axquant quantize --model $WORK/src-deepseek-ocr2-bf16 \
 # directory because axquant_source_binding.json sits beside the plan.
 # MXFP4 recipe: trunk method mxfp4 (AXQ-047: no affine4 + remap), gs32,
 # hardware supported_methods [affine, mxfp4, bf16].
-axquant convert --model $WORK/src-deepseek-ocr2-bf16 \
+ax-quant convert --model $WORK/src-deepseek-ocr2-bf16 \
   --plan $WORK/work-dsocr2/mxfp4/plan.json --q-mode mxfp4 \
   --allow-unmeasured --ax-engine-manifest skip \
   --output $WORK/AX-DeepSeek-OCR-2-MLX-AXQ-MXFP4
 # MXFP8 recipe: trunk + embedding affine8 gs32 (every 8-bit allocation is
 # remapped, so floors must also be group32).
-axquant convert --model $WORK/src-deepseek-ocr2-bf16 \
+ax-quant convert --model $WORK/src-deepseek-ocr2-bf16 \
   --plan $WORK/work-dsocr2/mxfp8/plan.json --q-mode mxfp8 \
   --allow-unmeasured --ax-engine-manifest skip \
   --output $WORK/AX-DeepSeek-OCR-2-MLX-AXQ-MXFP8

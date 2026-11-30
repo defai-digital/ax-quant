@@ -6,7 +6,7 @@ already normalized head a second time can reduce speculative acceptance and
 make MTP slower than direct decoding.
 
 When extracting MTP tensors from an already quantized source, or copying an
-external MTP bundle that includes a quantized `config.json`, AXQuant now requires
+external MTP bundle that includes a quantized `config.json`, AX Quant now requires
 an explicit `mtp_norm_layout` in the source `mtplx_runtime.json`:
 
 - `raw_hf_delta`: the runtime must add one to each MTP norm.

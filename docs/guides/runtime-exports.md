@@ -19,7 +19,7 @@ all runtime verification and certification fields remain false.
 | `static-compatible` | Structural requirements pass; loading and generation remain unverified |
 
 Unknown future architectures fail closed when explicitly exported to a peer.
-They can still use ordinary AXQuant conversion, with an explicit unsupported
+They can still use ordinary AX Quant conversion, with an explicit unsupported
 export profile in their report. An architecture adapter does not automatically
 confer oMLX or MTPLX compatibility.
 
@@ -28,18 +28,18 @@ confer oMLX or MTPLX compatibility.
 Inspect an existing pack without changing it:
 
 ```bash
-axquant check-runtime-compatibility \
+ax-quant check-runtime-compatibility \
   --directory /path/to/flash-next-pack --output compatibility.json
 ```
 
 Build a distinct runtime variant:
 
 ```bash
-axquant export-runtime --directory /path/to/flash-next-pack \
+ax-quant export-runtime --directory /path/to/flash-next-pack \
   --output /path/to/flash-next-omlx --target omlx --dry-run
-axquant export-runtime --directory /path/to/flash-next-pack \
+ax-quant export-runtime --directory /path/to/flash-next-pack \
   --output /path/to/flash-next-omlx --target omlx
-axquant export-runtime --directory /path/to/flash-next-pack \
+ax-quant export-runtime --directory /path/to/flash-next-pack \
   --output /path/to/flash-next-mtplx --target mtplx
 ```
 

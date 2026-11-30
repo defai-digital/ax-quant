@@ -8,7 +8,7 @@ Qwen3.8-27B has no n-gram table. Its MTPLX pack points only at
 ``mtp.safetensors`` and keeps the quantization container's ``mode`` equal to
 the tensors on disk.
 
-AXQuant's MLX-LM convert path used to leave the container ``mode`` at the
+AX Quant's MLX-LM convert path used to leave the container ``mode`` at the
 library default ``affine`` while per-module entries said ``mxfp8``. Loaders
 that trust the container then ask for affine biases that MXFP8 does not store.
 This module rewrites that contract in place. It does not invent an n-gram

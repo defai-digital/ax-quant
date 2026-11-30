@@ -1,7 +1,22 @@
-# AXQuant public documentation
+# AX Quant public documentation
 
 Operator and user docs. Product PRDs, ADRs, and internal tech specs are not
 published here.
+
+## Project name and identifiers
+
+AX Quant is the toolkit formerly called AXQuant. The
+[GitHub repository](https://github.com/defai-digital/ax-quant), Python
+distribution and primary CLI use `ax-quant`. The
+[installation guide](../README.md#install) covers the renamed checkout and
+the published `axquant` releases.
+
+Python imports still use `axquant`, and the renamed package also includes
+the original CLI spelling. AXQ is the pack name used in model IDs, and pack
+files and schema IDs use their existing spellings, such as
+`axquant_manifest.json` and `axquant.artifact.v3`.
+
+## Documentation map
 
 | Folder | What belongs here |
 | --- | --- |
@@ -14,7 +29,7 @@ published here.
 | [`hub-cards/`](hub-cards/) | Hub model-card drafts |
 | [`releases/`](releases/README.md) | Curated GitHub Release notes |
 | [`eval/`](eval/) | Raw eval dumps bound by reports |
-| [`cli-reference.md`](cli-reference.md) | Every `axquant` subcommand in one table |
+| [`cli-reference.md`](cli-reference.md) | Every `ax-quant` subcommand in one table |
 
 ## Start here
 
@@ -53,4 +68,4 @@ Do not add PRDs, ADRs, or product-planning tech specs under `docs/`.
 ## AXQ ecosystem and contributions
 
 - [Formats, runtime targets and independent integrations](guides/axq-ecosystem.md)
-- [Fork AXQuant and contribute](../CONTRIBUTING.md)
+- [Fork AX Quant and contribute](../CONTRIBUTING.md)

@@ -44,7 +44,7 @@ hf download tokimoa/unlimited-ocr-mlx-bf16 \
   --local-dir $WORK/src-unlimited-ocr-bf16
 
 # Inspect (adapter unlimited-ocr-v1, thin convertible, no cert track)
-axquant inspect --model $WORK/src-unlimited-ocr-bf16 \
+ax-quant inspect --model $WORK/src-unlimited-ocr-bf16 \
   --model-id baidu/Unlimited-OCR \
   --revision 07dea832e22aefee32ad281d4b80551282e1c168 \
   --output $WORK/work-uocr/inventory.json
@@ -56,11 +56,11 @@ axquant inspect --model $WORK/src-unlimited-ocr-bf16 \
 # MXFP8 recipe: trunk + embedding affine8 gs32 (every 8-bit allocation is
 # remapped, so floors must also be group32).
 # MXFP4 / MXFP8 converts
-axquant convert --model $WORK/src-unlimited-ocr-bf16 \
+ax-quant convert --model $WORK/src-unlimited-ocr-bf16 \
   --plan $WORK/work-uocr/mxfp4/plan.json --q-mode mxfp4 \
   --allow-unmeasured --ax-engine-manifest skip \
   --output $WORK/AX-Unlimited-OCR-3B-MoE-MLX-AXQ-MXFP4
-axquant convert --model $WORK/src-unlimited-ocr-bf16 \
+ax-quant convert --model $WORK/src-unlimited-ocr-bf16 \
   --plan $WORK/work-uocr/mxfp8/plan.json --q-mode mxfp8 \
   --allow-unmeasured --ax-engine-manifest skip \
   --output $WORK/AX-Unlimited-OCR-3B-MoE-MLX-AXQ-MXFP8

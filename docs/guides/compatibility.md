@@ -6,7 +6,7 @@ This matrix covers **runtime environments**. For the model-family support matrix
 ## Withdrawn model support
 
 Ornith 397B support was withdrawn on 2026-10-24. It is inspection-only:
-AXQuant rejects planning, conversion, runtime checks, model-card preparation
+AX Quant rejects planning, conversion, runtime checks, model-card preparation
 and publication for the known source ID and its local/config/pack aliases.
 Saved convertible plans and development opt-ins do not override this withdrawal.
 AutomatosX does not offer Ornith 397B Hub models or collection entries.

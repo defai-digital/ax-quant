@@ -252,7 +252,7 @@ def test_plan_manual_cli_emits_plan_and_report(
     assert result == 0
     plan = load_model(plan_path, QuantizationPlan)
     assert plan.evidence_kind == EvidenceKind.ARCHITECTURE_PRIOR
-    assert "# AXQuant Plan Report" in markdown_path.read_text(encoding="utf-8")
+    assert "# AX Quant Plan Report" in markdown_path.read_text(encoding="utf-8")
 
 
 def test_manual_axq026_lm_head_floor_requires_explicit_opt_in(

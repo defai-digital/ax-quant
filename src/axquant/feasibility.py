@@ -549,7 +549,7 @@ def feasibility_markdown(report: FeasibilityReport) -> str:
         "| Kind | Model | Revision | Logical parameters | Weight GiB | Effective BPW "
         "| MTP parameters | Integrity |"
     )
-    return f"""# AXQuant Feasibility Report
+    return f"""# AX Quant Feasibility Report
 
 | Property | Value |
 | --- | --- |

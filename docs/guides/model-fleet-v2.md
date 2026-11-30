@@ -48,7 +48,7 @@ do not promote other fleet entries by association.
 
 The live Hub audit found:
 
-- all 28 packs were produced by AXQuant 1.0.0 or 1.0.1, before the v1.1/v1.2 calibration,
+- all 28 packs were produced by AX Quant 1.0.0 or 1.0.1, before the v1.1/v1.2 calibration,
   packed-expert, quantization-numerics, source-provenance, and runtime hardening;
 - all 28 plans use `architecture_prior`, all 28 have no calibration binding, and none has a
   release audit; the cards correctly classify them as development evidence;
@@ -63,11 +63,11 @@ The live Hub audit found:
 - both Nemotron manifests identify a source repository that does not exist. The v2 source is
   `nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16` at an immutable revision.
 - the unpinned Ministral 3 source names now resolve to FP8 checkpoints. V2 uses Mistral's
-  dedicated `-BF16` repositories so AXQuant never re-quantizes an already quantized source.
+  dedicated `-BF16` repositories so AX Quant never re-quantizes an already quantized source.
 - the pinned Ministral, Devstral, and Mistral Small source repositories contain both an
   authoritative indexed checkpoint and a redundant `consolidated.safetensors`. The v2 source
   preparation records the immutable Hub identity and materializes only the shards named by
-  `model.safetensors.index.json`; AXQuant's ambiguity check remains fail-closed.
+  `model.safetensors.index.json`; AX Quant's ambiguity check remains fail-closed.
 
 Architecture-prior allocation remains development evidence in v2. Rebuilding with a newer
 toolkit does not turn it into measured sensitivity or certification. Certified releases still
@@ -77,7 +77,7 @@ require the family-specific measured pipeline and release audit.
 
 | Code | Meaning |
 | --- | --- |
-| `V` | Built with AXQuant 1.0.x; predates v1.2 hardening |
+| `V` | Built with AX Quant 1.0.x; predates v1.2 hardening |
 | `U` | Source revision is unpinned |
 | `P` | Architecture-prior plan, no calibration, no release audit |
 | `T` | Manifest target class conflicts with the 6-bit/8-bit Hub product class |
@@ -91,7 +91,7 @@ require the family-specific measured pipeline and release audit.
 The abbreviated Hub revisions below identify the exact historical `main` state inspected on the
 audit date. BPW is `measured_main_bpw` from that revision's `axquant_manifest.json`.
 
-| Stable repository | Legacy Hub rev | AXQuant | Source pinned | BPW | Issues |
+| Stable repository | Legacy Hub rev | AX Quant | Source pinned | BPW | Issues |
 | --- | --- | ---: | --- | ---: | --- |
 | `AX-Devstral-Small-2505-MLX-AXQ-4bit` | `6d04a0c65dbb` | 1.0.0 | no | 4.949963 | V,U,P |
 | `AX-Devstral-Small-2505-MLX-AXQ-6bit` | `7086f12e3b3b` | 1.0.0 | no | 5.999989 | V,U,P,T |
@@ -127,7 +127,7 @@ audit date. BPW is `measured_main_bpw` from that revision's `axquant_manifest.js
 Each v2 variant must satisfy all of the following:
 
 1. Build from the source repository and immutable revision listed below.
-2. Use AXQuant 1.2.0 from base revision
+2. Use AX Quant 1.2.0 from base revision
    `fc48b59f13cfbddcf472a2656b5f10a3c39bd5a3` plus the narrowly scoped v2 migration fixes in
    this change (versioned naming/cards and strict MLX-LM output-name/shape verification).
 3. Complete the fail-closed plan-predicate conversion with no recorded quantizer fallback.

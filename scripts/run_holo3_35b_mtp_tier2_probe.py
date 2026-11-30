@@ -13,7 +13,7 @@ decide whether a full authorizing scoreboard is worth running. Pass
 Usage (factory)::
 
     export PATH=/Users/devop/code/ax-engine-v6150-bin:$PATH
-    export PYTHONPATH=/Users/devop/code/axquant/src  # tree with grafted tooling
+    export PYTHONPATH=/Users/devop/code/ax-quant/src  # tree with grafted tooling
     python scripts/run_holo3_35b_mtp_tier2_probe.py \\
       --model-dir \\
         /Volumes/Ext16TR0/axquant/work/holo3-35b-mtp-axq/AX-Holo3-35B-A3B-MLX-AXQ-6bit-MTP \\

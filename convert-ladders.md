@@ -1,4 +1,4 @@
-# AXQuant convert ladders
+# AX Quant convert ladders
 
 Progress from fast architecture-prior development converts to measured, refined release candidates. Evidence labels never upgrade automatically.
 

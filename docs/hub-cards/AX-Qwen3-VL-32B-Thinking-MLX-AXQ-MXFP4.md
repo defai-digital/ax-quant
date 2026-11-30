@@ -20,10 +20,10 @@ tags:
 
 # AX-Qwen3-VL-32B-Thinking-MLX-AXQ-MXFP4 — 4.83 BPW measured main
 
-An **AXQuant (AXQ)** mixed-precision MLX checkpoint for Apple Silicon, converted directly from
+An **AX Quant (AXQ)** mixed-precision MLX checkpoint for Apple Silicon, converted directly from
 the BF16 source model. The language path is quantized while the vision tower are preserved at BF16 in the checkpoint (or a bound sidecar when present).
 
-> **Development evidence — not a certified AXQuant release.** This package has conversion and
+> **Development evidence — not a certified AX Quant release.** This package has conversion and
 > artifact-integrity records, but it does not publish measured quality, long-context, kernel-speed,
 > or MTP-speed evidence. Do not interpret the AXQ product label as a benchmark claim.
 
@@ -37,9 +37,9 @@ the BF16 source model. The language path is quantized while the vision tower are
 | Product family | `qwen3-vl` |
 | Source architecture | `Qwen3VLForConditionalGeneration` (dense); text path optimized |
 | Main-model parameters | 33.36B logical parameters |
-| Quantizer | AXQuant `1.8.1` |
+| Quantizer | AX Quant `1.8.1` |
 | Hub budget class | `MXFP4` |
-| AXQuant base precision class | `8bit` |
+| AX Quant base precision class | `8bit` |
 | Planned storage-adjusted BPW | 5.5347 |
 | Measured main-model BPW | 4.8331 |
 | Measured total BPW | **4.8331** |
@@ -139,7 +139,7 @@ establish MTP acceleration or vision-language quality.
 | Vision-language quality | Present, not certified; text Tier 1 does not imply VLM quality |
 | Speech-recognition quality | Not applicable (audio disabled for this pack) |
 | Long-context quality | 262,144-token capacity is config metadata, not a validated claim |
-| Release certification | **Not certified**; formal AXQuant M0-M8 gates are not closed |
+| Release certification | **Not certified**; formal AX Quant M0-M8 gates are not closed |
 
 ## Modalities (capability-gated)
 

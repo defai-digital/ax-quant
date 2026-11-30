@@ -627,7 +627,7 @@ def cmd_write_certs(bits: str | None = None) -> None:
                 [
                     f"# Ornith-1.0-35B AXQ {key} — checkpoint Tier 1 certification",
                     "",
-                    f"**Verdict:** certified for AXQuant checkpoint Tier 1 on `{HOST_ID}`.",
+                    f"**Verdict:** certified for AX Quant checkpoint Tier 1 on `{HOST_ID}`.",
                     "**MTP acceleration Tier 2 is not applicable** (no MTP weights).",
                     "",
                     "| Field | Value |",

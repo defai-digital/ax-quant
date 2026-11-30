@@ -1,7 +1,7 @@
 # AX Coder
 
 Development campaign for the product **AX Coder**. The naming decision is
-AXQ-061 in the internal decision register. This is an axquant MLX pack
+AXQ-061 in the internal decision register. This is an AX Quant MLX pack
 of pinned `Qwen/Qwen3.8-27B` revision
 `1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0`. AX Coder Flash remains the separate
 Flash Next policy experiment. A score does not grant a public release.
@@ -54,7 +54,7 @@ PYTHONPATH=src .venv/bin/python scripts/run_qwen38_27b_code_sensitivity.py measu
   --bf16 /path/to/models/Qwen3.8-27B-bf16
 ```
 
-`measure` prints the axquant command sequence and returns 2 when the BF16
+`measure` prints the `ax-quant` command sequence and returns 2 when the BF16
 directory is missing. It does not launch conversion. Do not add
 `--allow-unmeasured` or `--allow-mtp-unmeasured` for a product claim.
 

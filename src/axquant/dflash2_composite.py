@@ -43,9 +43,9 @@ _LICENSE_LINE = re.compile(r"^license:\s*([A-Za-z0-9_.+-]+)\s*$", re.MULTILINE)
 
 def _composer_version() -> str:
     try:
-        return f"axquant {version('axquant')}"
+        return f"ax-quant {version('ax-quant')}"
     except PackageNotFoundError:
-        return "axquant unknown"
+        return "ax-quant unknown"
 
 
 def _target_manifest_issues(target: Path) -> list[str]:
@@ -106,7 +106,7 @@ def _notice(pin: Dflash2DrafterPin, license_id: str) -> str:
     return (
         f"The files in this directory are the DFlash2 drafter {pin.repo} at revision\n"
         f"{pin.revision}, redistributed unmodified under its upstream license\n"
-        f"({license_id}). README.md is the upstream model card. AXQuant did not train,\n"
+        f"({license_id}). README.md is the upstream model card. AX Quant did not train,\n"
         "fine-tune or requantize these files; AX Engine quantizes the drafter at load.\n"
     )
 

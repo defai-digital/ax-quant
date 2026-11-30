@@ -3,8 +3,9 @@
 The current development flagship is [Qwen3.8-27B MXFP4 with default-on MTP](../runbooks/qwen38-27b-mxfp4-flagship.md).
 The Qwen 3.6 policy below remains the frozen historical certification contract;
 the new development study does not inherit its certificates.
+Examples for that campaign use the original `axquant` CLI spelling.
 
-AXQuant’s first flagship policy is `qwen36-mtp-v2`. It applies to one exact source:
+AX Quant’s first flagship policy is `qwen36-mtp-v2`. It applies to one exact source:
 
 ```text
 Qwen/Qwen3.6-27B@6a9e13bd6fc8f0983b9b99948120bc37f49c13e9
@@ -34,7 +35,7 @@ literal stay frozen to the historical formal host (the literal lives in
 
 ## Two-tier claim policy
 
-AXQuant checkpoint certification is the first tier: it proves the bound artifact's size,
+AX Quant checkpoint certification is the first tier: it proves the bound artifact's size,
 quality, conversion integrity, and standard-runtime compatibility. An MTP sidecar may be part of
 that artifact, but its presence is not a performance claim.
 
@@ -219,7 +220,7 @@ axquant validate \
 ```
 
 For an MTP speed claim, `--mtp-ab` binds the matched AX Engine direct/MTP comparison used for
-token-weighted decode speedup, prompt-median speedup, and greedy-output exactness. AXQuant rejects
+token-weighted decode speedup, prompt-median speedup, and greedy-output exactness. AX Quant rejects
 the bundle when its model identity, workload, software, hardware, controls, or environment do not
 match the candidate evidence.
 
@@ -321,7 +322,7 @@ validation exit `1` as measured failed-gate evidence, merges complete measuremen
 `refine-select` plus `pareto`.
 
 Every release benchmark must name its power mode and quantizer/version. `refine-run` reads
-`benchmark_power_mode` from its request, derives the AXQuant identity from each plan, and includes
+`benchmark_power_mode` from its request, derives the AX Quant identity from each plan, and includes
 both raw A/B logs in the resumable output contract. Standalone baseline runs use
 `--power-mode`, `--quantizer`, and `--quantizer-version`. `benchmark-ab` derives adjacent-token
 repetition directly from emitted token IDs, records depth-one proposal accuracy, and derives
@@ -334,7 +335,7 @@ typical-prompt regression. Release MTP evidence therefore requires token-weighte
 `--speedup-metric prompt-median-tps` only when reproducing the
 legacy protocol. For a uniform-6 reference A/B, use
 `--direct-baseline-kind uniform-6bit --mtp-baseline-kind uniform-6bit`; the default kinds remain
-the AXQuant MTP-off/on release pair. Use `--record-failed-speedup` for an evidence sweep that must
+the AX Quant MTP-off/on release pair. Use `--record-failed-speedup` for an evidence sweep that must
 retain both evaluation bundles when only the speed floor fails: the command writes the complete
 evidence, returns status `1`, and leaves exactness and matched-control invariants fail-closed.
 Build the M7 hardware registry only from the resulting raw
@@ -430,7 +431,7 @@ measurement set. The
 compatibility matrix must bind that same candidate manifest, runtime checks, and validation. The
 audit also reloads every checkpoint from the original compatibility request and re-hashes its
 manifest, plan, runtime checks, and validation. The wheel must declare Python 3.11+, MIT, and all
-runtime dependencies; the artifact, plan, recipe, and wheel must identify the same AXQuant
+runtime dependencies; the artifact, plan, recipe, and wheel must identify the same AX Quant
 version. It reports M0 through M8 separately and returns `0` only when all nine milestones pass;
 an alpha or pre-1.0 wheel, including one still carrying an Alpha distribution classifier, cannot
 pass M8. An executed publication packages that exact authorizing result as `release_audit.json`
@@ -452,7 +453,7 @@ axquant publish \
 ```
 
 Before publication, build the complete comparison index. BF16, uniform 4-bit, uniform 6-bit,
-and the identical AXQuant MTP-off/on pair are mandatory. Mixed-precision, AWQ, and DWQ entries
+and the identical AX Quant MTP-off/on pair are mandatory. Mixed-precision, AWQ, and DWQ entries
 may be unavailable, but they cannot be omitted and must state why:
 
 ```bash

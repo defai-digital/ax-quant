@@ -68,7 +68,7 @@ def run_cuda_command(args: argparse.Namespace) -> int:
         elif version == "axquant.cuda-mix-plan.v1":
             raise PlanningError(
                 "the CUDA NVFP4/FP8 six-bit lane is retired (AXQ-070); "
-                "AXQuant writes only CUDA NVFP4 and BF16"
+                "AX Quant writes only CUDA NVFP4 and BF16"
             )
         else:
             plan = load_model(args.plan, CudaQuantizationPlan)

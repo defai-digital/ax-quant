@@ -298,7 +298,7 @@ def test_model_card_states_tier_1_without_implying_an_acceleration_claim(
     assert "df-macbookpro-m5" in card
     assert "2026-08-08" in card
     assert "cdd13bf81cf2" in card
-    assert "Development evidence — not a certified AXQuant release" not in card
+    assert "Development evidence — not a certified AX Quant release" not in card
     # Tier 1 must never read as a speed claim.
     assert "not certified**; no MTP speedup claim" in card
     assert "M0-M8 release" in card
@@ -547,7 +547,7 @@ def test_mx_only_pack_card_names_storage_formats(
 
     card = render()
     assert "| Storage formats |" in card
-    assert "AXQuant base precision class" not in card
+    assert "AX Quant base precision class" not in card
     assert "Quantization methods:" not in card
     assert "| Storage formats | `MXFP4, BF16` |" in card
     assert "| `MXFP4` |" in card
@@ -556,7 +556,7 @@ def test_mx_only_pack_card_names_storage_formats(
     config["quantization"]["model.embed_tokens"] = {"bits": 8, "group_size": 64}
     config_path.write_text(json.dumps(config), encoding="utf-8")
     legacy = render()
-    assert "AXQuant base precision class" in legacy
+    assert "AX Quant base precision class" in legacy
     assert "Quantization methods:" in legacy
 
 
@@ -1023,7 +1023,7 @@ def test_prepare_binds_public_certificate_when_manifest_matches(
     readme = (directory / "README.md").read_text(encoding="utf-8")
     assert "Checkpoint Tier 1 certified" in readme
     assert "df-macbookpro-m5" in readme
-    assert "Development evidence — not a certified AXQuant release" not in readme
+    assert "Development evidence — not a certified AX Quant release" not in readme
     assert file_sha256(manifest_path) == certified_digest
 
     # The exact same public preparation must be idempotent.
@@ -1072,7 +1072,7 @@ def test_prepare_stays_development_without_public_certificate(
         certifications_dir=cert_dir,
     )
     readme = (directory / "README.md").read_text(encoding="utf-8")
-    assert "Development evidence — not a certified AXQuant release" in readme
+    assert "Development evidence — not a certified AX Quant release" in readme
     assert (
         public_row_for_repo(
             "AutomatosX/AX-Qwen3.6-27B-MLX-AXQ-6bit-MTP",

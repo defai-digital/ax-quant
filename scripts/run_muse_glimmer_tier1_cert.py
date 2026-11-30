@@ -423,7 +423,8 @@ def cmd_write_certs(bits: str | None = None) -> None:
                 [
                     f"# {item['display_name']} — checkpoint Tier 1 certification",
                     "",
-                    f"**Verdict:** {verdict} for AXQuant checkpoint Tier 1 on `{FACTORY_HOST_ID}`.",
+                    f"**Verdict:** {verdict} for AX Quant checkpoint Tier 1 "
+                    f"on `{FACTORY_HOST_ID}`.",
                     "",
                     "| Field | Value |",
                     "| --- | --- |",

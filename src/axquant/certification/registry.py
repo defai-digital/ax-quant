@@ -19,7 +19,7 @@ from axquant.schema.loading import load_artifact_manifest
 from axquant.serde import file_sha256, load_model, write_data
 
 DIRECT_CERTIFICATION_ALLOWED_CLAIMS: Final[tuple[str, ...]] = (
-    "AXQuant exact-checkpoint certified non-MTP direct-decode artifact",
+    "AX Quant exact-checkpoint certified non-MTP direct-decode artifact",
     "Measured metrics limited to the audit hardware scope",
 )
 

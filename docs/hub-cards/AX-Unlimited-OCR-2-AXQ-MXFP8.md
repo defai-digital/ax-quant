@@ -19,7 +19,7 @@ tags:
 Original source: [baidu/Unlimited-OCR-2](https://huggingface.co/baidu/Unlimited-OCR-2/tree/9cf077c4b206e0e2a31879df937b0b0bcba3661c)
 at revision `9cf077c4b206e0e2a31879df937b0b0bcba3661c`.
 Original BF16 weights were checked against pinned Hub LFS SHA-256 objects.
-This pack was exported using the AXQuant development workspace for research
+This pack was exported using the AX Quant development workspace for research
 and format development.
 
 ## Storage

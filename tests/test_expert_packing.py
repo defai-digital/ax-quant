@@ -1,6 +1,6 @@
 """End-to-end microscaling expert-packing evidence on real MLX hardware.
 
-These tests execute the exact AXQuant convert path for fused/packed expert
+These tests execute the exact AX Quant convert path for fused/packed expert
 stacks: ``quantize_model`` with per-module ``allocation_quant_params`` dicts,
 then safetensors save, fresh-module load, and ``gather_qmm`` forward. They
 are the validation evidence behind fused-stack MXFP4-method and MXFP8

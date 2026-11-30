@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Measured Qwen3.8-27B MXFP4 study with protected MTP and required-MTP serving.
 
-Runs existing AXQuant calibration, probing, allocation, and conversion stages.
+Runs existing AX Quant calibration, probing, allocation, and conversion stages.
 This development study does not change historical certification policies or
 authorize a release. Coding/general holdouts stay outside calibration.
 """

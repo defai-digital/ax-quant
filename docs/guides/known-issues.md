@@ -1,14 +1,14 @@
 # Known issues
 
-As of AXQuant **v2.0.0**. Items here are documented limitations, not silent failures — each
+As of AX Quant **v2.0.0**. Items here are documented limitations, not silent failures — each
 fails closed or is gated behind an explicit flag. See
-[GitHub Releases](https://github.com/defai-digital/axquant/releases) for what changed
+[GitHub Releases](https://github.com/defai-digital/ax-quant/releases) for what changed
 between published versions.
 
 ## Quantization algorithms
 
 - **GPTQ factorization cost is superlinear in the input dimension.** The damped Cholesky is
-  O(in³) and peak memory is dominated by LAPACK internals (~3×in² fp32 of AXQuant buffers plus
+  O(in³) and peak memory is dominated by LAPACK internals (~3×in² fp32 of AX Quant buffers plus
   Accelerate scratch; measured 4.7 GB peak at in = 8192 on an M-series machine). Large
   `down_proj` modules (in = intermediate size) can take tens of seconds and GB-scale memory per
   module. This is inherent to second-order methods; plan for it on 27B-class checkpoints.
@@ -92,7 +92,7 @@ between published versions.
   current `main` revision unless reproducibility requires the older, AX Engine-only metadata.
 - **New Qwen 3.8 Flash-Next conversions need an AX Engine build that reads `axquant.artifact.v3`.**
   AX Engine 8.0.6 admits a `qwen4_exp` pack only when `axquant_manifest.json` matches the audited
-  AXQuant 1.9.0 exporter or declares its weight layout. Starting with this branch, AXQuant writes
+  AX Quant 1.9.0 exporter or declares its weight layout. Starting with this branch, AX Quant writes
   Flash-Next packs as `axquant.artifact.v3` with `axquant.runtime.v2`, which declare
   `runtime.ax_engine.weight_sanitize` and `runtime.ax_engine.weight_layout` after the converter
   checks raw-delta trunk norms and MLX-order conv1d kernels. AX Engine 8.0.6 does not read v3 and
@@ -106,7 +106,7 @@ between published versions.
   the hashed n-gram PLE table as `ngram_embedding.shards.*` keys inside
   `model.safetensors.index.json`; MTPLX expects a standalone `ngram-table.safetensors` and treats
   the in-index keys as extraneous parameters. Run
-  `axquant relayout-ngram-table --directory <pack> --output <variant>` to build a byte-preserving
+  `ax-quant relayout-ngram-table --directory <pack> --output <variant>` to build a byte-preserving
   variant pack for MTPLX (`--dry-run` previews the plan). The variant is layout compatibility
   only: the MTPLX Forge exactness baseline stays unverified, and the source pack is unchanged.
 - **Gemma 4 MTP is a paired assistant bundle, not embedded MTP heads.** The Gemma repositories
@@ -147,7 +147,7 @@ between published versions.
   hidden-state metrics.
 - **Local sources need a Hub model ID.** `inspect` and `quantize` record
   `source_model.model_id` in the pack manifest. For a Hugging Face cache snapshot path
-  (`.../models--ORG--NAME/snapshots/COMMIT`) AXQuant records `ORG/NAME` and the commit. For
+  (`.../models--ORG--NAME/snapshots/COMMIT`) AX Quant records `ORG/NAME` and the commit. For
   any other local directory it records the path and emits a warning; pass
   `--model-id ORG/NAME` (and `--revision`) instead. Runtimes that select companion artifacts by
   the recorded model ID, such as AX Engine DFlash2 drafters, do not match a path-shaped ID.
@@ -190,15 +190,15 @@ between published versions.
 - **Ubuntu non-MLX jobs are the hard gate, not macOS MLX.** Generation-smoke and gemma4
   shard-path contracts must pass with `.[dev]` only. Run `./scripts/ci-local.sh` before
   pushing; see [ci-root-causes.md](ci-root-causes.md) for the historical red-run analysis.
-- **Install from PyPI, not the Packages tab.** Canonical install is
-  [pypi.org/project/axquant](https://pypi.org/project/axquant/) (`pip install axquant`).
-  The repo [Packages](https://github.com/defai-digital/axquant/packages) page is for
-  npm/container/Maven-style registries and stays empty for this Python project; wheels
-  also appear under [Releases](https://github.com/defai-digital/axquant/releases).
-- **PyPI publish is gated and enabled for this project.** The Release `pypi` job runs only
+- **Distribution names.** Releases through 3.0.1 are under the original
+  [`axquant` PyPI project](https://pypi.org/project/axquant/). The renamed
+  checkout builds `ax-quant`. See the [installation guide](../../README.md#install)
+  and [GitHub Releases](https://github.com/defai-digital/ax-quant/releases).
+- **PyPI publishing uses a per-project Trusted Publisher.** The Release `pypi` job runs only
   when repository variable `ENABLE_PYPI_PUBLISH` is `true` and a Trusted Publisher exists
-  on pypi.org for `defai-digital/axquant` / `release.yml`. For axquant both are configured,
-  so tagged releases publish to PyPI. Details: [ci-root-causes.md](ci-root-causes.md).
+  on pypi.org for `defai-digital/ax-quant` / `release.yml`. Configure the
+  publisher for `ax-quant` before its first release. See the
+  [Trusted Publishing setup](ci-root-causes.md#5-release-pypi-trusted-publishing-operator-config).
 
 ## Validated scope
 

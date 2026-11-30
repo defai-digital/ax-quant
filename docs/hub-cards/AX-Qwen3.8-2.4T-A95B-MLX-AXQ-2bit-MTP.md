@@ -32,11 +32,11 @@ published** for this base.
 This card is convert evidence, not a quality or speed claim. Quality vs
 BF16 / FP8 was not measured.
 
-This is an **AXQuant** pack (`qwen38-moe-v1`), not mlx-optiq. Do not load
+This is an **AX Quant** pack (`qwen38-moe-v1`), not mlx-optiq. Do not load
 the OptiQ Qwen 3.8 repos in AX Engine.
 
 Full convert notes:
-[docs/reports/qwen38-axq-2bit.md](https://github.com/defai-digital/axquant/blob/main/docs/reports/qwen38-axq-2bit.md).
+[docs/reports/qwen38-axq-2bit.md](https://github.com/defai-digital/ax-quant/blob/main/docs/reports/qwen38-axq-2bit.md).
 
 ## Why it is slow
 
@@ -55,7 +55,7 @@ Do not `mlx_lm.load` this pack as a fully resident model.
 ## Recipe
 
 Affine, group size 32
-([`qwen38-experimental-2bit-v0.1.yaml`](https://github.com/defai-digital/axquant/blob/main/examples/qwen38-experimental-2bit-v0.1.yaml)):
+([`qwen38-experimental-2bit-v0.1.yaml`](https://github.com/defai-digital/ax-quant/blob/main/examples/qwen38-experimental-2bit-v0.1.yaml)):
 
 | Role | Bits |
 | --- | --- |
@@ -66,7 +66,7 @@ Affine, group size 32
 
 Source: official FP8 revision `d2dc35658bcf77e66643428cb52e774cc3b5bd29`
 (128×128 `weight_scale_inv`, unfused per-expert tensors). Convert uses the
-AXQuant stream backend because `mlx_lm.load` cannot ingest that snapshot.
+AX Quant stream backend because `mlx_lm.load` cannot ingest that snapshot.
 
 ## Measured artifact
 

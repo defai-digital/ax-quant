@@ -55,7 +55,7 @@ from axquant.source_binding import binding_path_beside, build_source_plan_bindin
 
 _LAYER_INDEX = re.compile(r"\.layers\.(\d+)\.")
 _BETA_NOTE = (
-    "axquant diagnose-joint is a 1.9.0 development diagnostic. "
+    "ax-quant diagnose-joint is a 1.9.0 development diagnostic. "
     "It is not a certification claim and cannot authorize a Hub pack."
 )
 
@@ -382,7 +382,7 @@ def joint_interaction_markdown(report: JointInteractionReport) -> str:
             f"{winner.feasible_count}/{winner.rankable_count} |"
         )
     notes = "\n".join(f"- {note}" for note in report.notes) or "- None."
-    return f"""# AXQuant joint interaction diagnostic (beta)
+    return f"""# AX Quant joint interaction diagnostic (beta)
 
 {_BETA_NOTE}
 
@@ -786,10 +786,10 @@ def joint_selection_markdown(selection: JointSelectionReport) -> str:
         )
     scored_table = "\n".join(rows) or "| (none) | | | | |"
     notes = "\n".join(f"- {note}" for note in selection.notes) or "- None."
-    return f"""# AXQuant joint plan selection (beta)
+    return f"""# AX Quant joint plan selection (beta)
 
 I-gated WeightPlan x KVPlan search. This writes a development plan for
-`axquant convert`. It is not a certificate.
+`ax-quant convert`. It is not a certificate.
 
 - Selection basis: `{selection.selection_basis}`
 - Differs from 1.8 independent optimize: `{selection.differs_from_independent}`

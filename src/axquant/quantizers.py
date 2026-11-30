@@ -11,7 +11,7 @@ through MLX-LM's `quant_predicate` (`predicate.py`/`converter.py`), and real
 AWQ/DWQ refinement lives in `awq.py`/`dwq.py`. Nothing outside this module
 and its test imports `AffinePlugin`/`AwqPlugin`/`DwqPlugin`/`GptqPlugin` or the plugin
 registry; do not assume registering a plugin here makes it reachable from
-`axquant convert`.
+`ax-quant convert`.
 """
 
 from __future__ import annotations

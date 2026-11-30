@@ -244,7 +244,7 @@ def test_prepare_qwen36_mtp_sidecar_rejects_unrecognized_transform(
     manifest["transform"]["mode"] = "legacy-shift"
     write_data(manifest_path, manifest)
 
-    with pytest.raises(ArtifactError, match="byte-preserved or AXQuant-prepared"):
+    with pytest.raises(ArtifactError, match="byte-preserved or AX Quant-prepared"):
         prepare_qwen36_mtp_sidecar(
             source,
             tmp_path / "prepared",

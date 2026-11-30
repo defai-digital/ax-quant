@@ -20,7 +20,7 @@ source revision is `cf15549a78fc52598ddd1951f321c58372bbd64f`.
 | vLLM System One endpoint | Upstream-documented for the source model; upstream says it requires current main/nightly builds | Not tested with the converted AXQ artifacts |
 | MLX-VLM 0.7.0rc0 | No D3 `system_one` adapter | MXFP4 and MXFP8 each loaded and emitted two generic text tokens. Neither used the D3 readout or returned a D3 decision; the short `READY` prompt smoke did not follow the prompt. NVFP4 failed to load because its CUDA tensor names do not match the MLX model |
 | AX Engine 7.6.4 | No D3 `system_one` path | MXFP4 and MXFP8 were rejected before inference because the generated model manifest has no `lm_head` tensor role. NVFP4 was rejected because it has no `token_embedding` role in the layout AX Engine expects |
-| oMLX / MTPLX | No D3 support claim | The manifest-bound AXQuant compatibility report marks both unsupported: there is no audited `qwen3_5` export profile |
+| oMLX / MTPLX | No D3 support claim | The manifest-bound AX Quant compatibility report marks both unsupported: there is no audited `qwen3_5` export profile |
 
 The MLX smoke only establishes that MLX-VLM can execute a short generic
 backbone-generation path on the two MLX-format files. It does not establish

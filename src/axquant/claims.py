@@ -148,7 +148,7 @@ tags:
 
 # {expected_repository_leaf} — {format_measured_bpw(claim.measured_main_bpw)} BPW measured main
 
-This is an AXQuant-certified **mixed-precision** MTP checkpoint. Its measured main-weight
+This is an AX Quant-certified **mixed-precision** MTP checkpoint. Its measured main-weight
 precision is **{claim.measured_main_bpw:.4f} BPW** and its measured total precision is
 **{claim.measured_total_bpw:.4f} BPW**. The `{claim.target_class}` value is a planning class,
 not a fixed storage claim.
@@ -192,7 +192,7 @@ The `df-macbookpro-m5` results authorize only the recorded hardware and software
 
 ## Verification
 
-Run `axquant release-audit --request flagship-release-audit-request.json` from the package root,
+Run `ax-quant release-audit --request flagship-release-audit-request.json` from the package root,
 then verify all files against `public-claim.json` and the packaged evidence indexes. A later
 `superseded` or `revoked` lifecycle event terminates this certified status without rewriting the
 historical audit.

@@ -1,6 +1,6 @@
 # CUDA NVFP4 embedding development previews
 
-AXQuant exports the original Qwen3-Embedding and Nemotron-3-Embed BF16
+AX Quant exports the original Qwen3-Embedding and Nemotron-3-Embed BF16
 retrieval checkpoints as CUDA compressed-tensors NVFP4 W4A4 packs, without
 AWQ. This experimental CUDA path is separate from the MLX product and is
 not available in the certified `axquant[mlx]==1.8.1` wheel.
@@ -25,7 +25,7 @@ For the factory development build, Qwen3's tested mixed precision policy is
 available through `--embedding-protection`:
 
 ```bash
-axquant plan-cuda /path/to/original-bf16 \
+ax-quant plan-cuda /path/to/original-bf16 \
   --model-id Qwen/Qwen3-Embedding-4B --revision SOURCE_COMMIT \
   --embedding-protection --allow-unmeasured --output weight-plan.json
 ```

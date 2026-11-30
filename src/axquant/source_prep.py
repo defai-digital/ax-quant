@@ -1,7 +1,7 @@
 """Convert-time source preparation for MLX-LM architecture gaps.
 
 Some public checkpoints (notably Gemma-4 ``gemma4_unified``) are fully
-classifiable by AXQuant but cannot be loaded by the pinned MLX-LM until the
+classifiable by AX Quant but cannot be loaded by the pinned MLX-LM until the
 config type is remapped and multimodal tensors that the text convert path
 rejects are filtered. Preparation is deterministic and writes beside the
 staging root so system temp disks are not required for multi-GB models.
@@ -1186,7 +1186,7 @@ def _mlx_core() -> Any:
         return __import__("mlx.core", fromlist=["*"])
     except ModuleNotFoundError as exc:
         raise ArtifactError(
-            "gemma4 source preparation requires the MLX backend (axquant[mlx])"
+            "gemma4 source preparation requires the MLX backend (ax-quant[mlx])"
         ) from exc
 
 

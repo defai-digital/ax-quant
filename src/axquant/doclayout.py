@@ -92,7 +92,7 @@ def convert_doclayout(
         import numpy as np
     except ImportError as exc:
         raise BackendUnavailableError(
-            "DocLayout packing requires NumPy; install axquant[doclayout]"
+            "DocLayout packing requires NumPy; install ax-quant[doclayout]"
         ) from exc
 
     if q_mode != "nvfp4":

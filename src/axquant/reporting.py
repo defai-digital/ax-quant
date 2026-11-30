@@ -298,7 +298,7 @@ def _benchmark_evidence_sources(
     if not same_model_identity(direct_model, validation.candidate_model) or not same_model_identity(
         mtp_model, validation.candidate_model
     ):
-        raise ValidationGateError("AXQuant benchmark evidence does not match validation")
+        raise ValidationGateError("AX Quant benchmark evidence does not match validation")
 
     sources: list[tuple[BenchmarkEvidenceEntry, Path]] = []
     for entry in index.entries:
@@ -361,7 +361,7 @@ def plan_markdown(plan: QuantizationPlan) -> str:
     )
     if not mtp_distribution:
         mtp_distribution = "| none | 0 | 0.00% |"
-    return f"""# AXQuant Plan Report
+    return f"""# AX Quant Plan Report
 
 | Property | Value |
 | --- | --- |
@@ -421,7 +421,7 @@ def validation_markdown(report: ValidationReport) -> str:
     )
     if not exceptions:
         exceptions = "- None."
-    return f"""# AXQuant Benchmark Report
+    return f"""# AX Quant Benchmark Report
 
 | Property | Value |
 | --- | --- |
@@ -896,7 +896,7 @@ def prepare_publication(
         ),
         ReproductionCommand(
             step_id="convert",
-            description="Regenerate the AXQuant checkpoint from the bound plan and evidence.",
+            description="Regenerate the AX Quant checkpoint from the bound plan and evidence.",
             argv=convert_command,
             expected_outputs=["regenerated-model/axquant_manifest.json"],
         ),
@@ -1009,14 +1009,14 @@ tags:
 
 # {repo_id.split("/", 1)[-1]}
 
-This is an MLX checkpoint produced by AXQuant for Apple Silicon. It is optimized for AX Engine
+This is an MLX checkpoint produced by AX Quant for Apple Silicon. It is optimized for AX Engine
 and retains a standard MLX weight layout for MLX-LM compatibility.
 
 | Property | Value |
 | --- | --- |
 | Base model | `{manifest.source_model.model_id}` |
 | Source revision | `{manifest.source_model.revision or "unrecorded"}` |
-| Quantizer | AXQuant {manifest.axquant_version} |
+| Quantizer | AX Quant {manifest.axquant_version} |
 | Target class | `{manifest.target_class}` |
 | Planned storage-adjusted BPW | {manifest.effective_bpw:.4f} |
 | Measured main-model BPW | {manifest.measured_main_bpw:.4f} |
@@ -1029,10 +1029,10 @@ and retains a standard MLX weight layout for MLX-LM compatibility.
 | MTP | {mtp_status} |
 | Validation | PASS |
 
-AXQuant validates the checkpoint's size, quality, conversion, and standard-runtime compatibility.
+AX Quant validates the checkpoint's size, quality, conversion, and standard-runtime compatibility.
 AX Engine is separately responsible for MTP acceleration claims: a present MTP sidecar does **not**
 by itself certify speedup or speculative-decode exactness. MLX-LM compatibility covers standard
-backbone inference; MTP support is runtime-dependent and AXQuant metadata may be ignored.
+backbone inference; MTP support is runtime-dependent and AX Quant metadata may be ignored.
 
 See `model-manifest.json`, `axquant_runtime.json`, `axquant_manifest.json`,
 `axquant_conversion_manifest.json`, `quantization_plan.json`, `release_validation_index.json`,

@@ -119,7 +119,7 @@ def _mlx_api() -> tuple[Any, Any]:
         mlx_lm = importlib.import_module("mlx_lm")
     except ModuleNotFoundError as exc:
         raise BackendUnavailableError(
-            "the MLX backend is not installed; install axquant[mlx]"
+            "the MLX backend is not installed; install ax-quant[mlx]"
         ) from exc
     from axquant.mlx_models.hy_v3 import register_hy_v3_model
 
@@ -512,7 +512,7 @@ def _require_bound_source(
     if binding is None:
         raise PlanningError(
             "a local conversion source requires a plan-bound source binding: "
-            f"re-plan with {BINDING_NAME} beside the plan (axquant plan writes it), "
+            f"re-plan with {BINDING_NAME} beside the plan (ax-quant plan writes it), "
             "or convert the source by hub id"
         )
     issues = source_binding_issues(binding=binding, plan=plan, source_dir=source_dir)
@@ -643,7 +643,7 @@ def _declare_raw_mtp_runtime_contract(
     contract used by strict importers such as oMLX; the dense 15-tensor
     ``layout`` label stays restricted to heads that exactly match the Qwen 3.6
     tensor set. Only the sidecar tensor payloads are byte-preserved; the runtime
-    contract is AXQuant metadata, so adding these declarations does not touch
+    contract is AX Quant metadata, so adding these declarations does not touch
     preserved bytes. Known legacy Qwen identifiers are normalized; an unknown
     explicit identifier fails closed.
     """
@@ -723,7 +723,7 @@ def _declare_raw_mtp_runtime_contract(
         names = sorted(name for name in header if name != "__metadata__")
         if not names or not all(name.startswith("mtp.") for name in names):
             raise ArtifactError("Flash-Next sidecar must contain native mtp.* tensors")
-        # Historical AXQuant exports incorrectly reused the dense Qwen importer
+        # Historical AX Quant exports incorrectly reused the dense Qwen importer
         # identity. Correct new outputs; never mutate the source bundle.
         if contract.get("arch_id") not in (None, "", QWEN_NEXT_MTP_ARCH_ID, QWEN4_MTP_ARCH_ID):
             raise ArtifactError("Flash-Next sidecar declares a foreign MTP architecture")
@@ -803,7 +803,7 @@ def _declare_raw_mtp_runtime_contract(
             "verified_on": {
                 "host_id": None,
                 "notes": (
-                    "Compatibility smoke tests are not AXQuant Tier 1 or Tier 2 certification."
+                    "Compatibility smoke tests are not AX Quant Tier 1 or Tier 2 certification."
                 ),
                 "status": "not-certified",
             },
@@ -850,7 +850,7 @@ def _validated_calibration_source(
     if not isinstance(expected_sha256, str) or expected_sha256 in {"", "unknown"}:
         raise PlanningError("plan calibration evidence has no manifest checksum")
     manifest = load_model(source, CalibrationManifest)
-    # Current calibration evidence uses AXQuant's canonical artifact identity,
+    # Current calibration evidence uses AX Quant's canonical artifact identity,
     # while early development artifacts stored the byte-level file checksum.
     # Accept the latter for backwards compatibility, but always recognize the
     # canonical hash emitted by the probe so a measured plan can bind its
@@ -965,7 +965,7 @@ def _restore_protected_vision_config(model_dir: Path, output_dir: Path) -> None:
     """Restore upstream multimodal metadata removed by text-weight MLX conversion.
 
     MLX-LM converts the language trunk and may omit ``vision_config`` even when
-    AXQuant subsequently restores the protected vision tensors into their own
+    AX Quant subsequently restores the protected vision tensors into their own
     sidecar.  AX Engine 6.12+ indexes that sidecar and therefore needs the
     original multimodal contract to interpret it. Gemma 4 unified preparation
     also remaps ``model_type`` to the MLX-LM text implementation; restore that

@@ -157,7 +157,7 @@ def _card(pack_key: str) -> str:
         "- axquant\n- mlx\n- mxfp\n- mtp\n"
         "---\n\n"
         f"# {spec['repo']}\n\n"
-        "This repository contains an AXQuant development conversion of the pinned NVIDIA BF16 "
+        "This repository contains an AX Quant development conversion of the pinned NVIDIA BF16 "
         "source. The main checkpoint uses standard MLX-LM config, tokenizer, index, "
         "and safetensors "
         "files. MXFP quantization is applied to eligible backbone weights; protected tensors keep "
@@ -165,13 +165,13 @@ def _card(pack_key: str) -> str:
         "## Source and format\n\n"
         f"- Source: [{source['id']}](https://huggingface.co/{source['id']})\n"
         f"- Immutable source revision: `{source['revision']}`\n"
-        f"- AXQuant physical format: `{precision.upper()}`\n"
-        "- AXQuant plan and file hashes are included in this repository.\n"
+        f"- AX Quant physical format: `{precision.upper()}`\n"
+        "- AX Quant plan and file hashes are included in this repository.\n"
         "- This is a development artifact; no quality certificate is claimed.\n\n"
         "## MTP payload\n\n"
-        "The source integrates Nemotron-H MTP tensors into its original checkpoint shards. AXQuant "
-        "preserves those tensor payloads byte-for-byte in `mtp.safetensors` and records the source "
-        "and payload digests in `ax_nemotron_mtp_manifest.json`. Runtime compatibility "
+        "The source integrates Nemotron-H MTP tensors into its original checkpoint shards. "
+        "AX Quant preserves those tensor payloads byte-for-byte in `mtp.safetensors` and records "
+        "the source and payload digests in `ax_nemotron_mtp_manifest.json`. Runtime compatibility "
         "is unverified. "
         "This package does not claim MTP execution support in MLX-LM, AX Engine, MTPLX, "
         "or oMLX; each runtime owns that support.\n\n"
@@ -237,12 +237,12 @@ def build(pack_key: str) -> None:
     plan_payload = json.loads(plan.read_text(encoding="utf-8"))
     source_identity = plan_payload.get("source_model")
     if not isinstance(source_identity, dict):
-        raise SystemExit(f"AXQuant plan source identity is missing in {plan}")
+        raise SystemExit(f"AX Quant plan source identity is missing in {plan}")
     source_identity["local_path"] = None
     write_data(plan, plan_payload)
     portable_plan = load_model(plan, QuantizationPlan)
     if portable_plan.source_model.local_path is not None:
-        raise SystemExit(f"AXQuant plan contains a local source path: {plan.name}")
+        raise SystemExit(f"AX Quant plan contains a local source path: {plan.name}")
     if not (output / "axquant_manifest.json").is_file():
         if output.exists():
             raise SystemExit(f"incomplete output directory exists: {output}")
@@ -275,14 +275,14 @@ def build(pack_key: str) -> None:
         manifest_payload = json.loads(path.read_text(encoding="utf-8"))
         source_identity = manifest_payload.get("source_model")
         if not isinstance(source_identity, dict):
-            raise SystemExit(f"AXQuant source identity is missing in {path.name}")
+            raise SystemExit(f"AX Quant source identity is missing in {path.name}")
         source_identity["local_path"] = None
         write_data(path, manifest_payload)
     manifest_payload = json.loads(manifest_path.read_text(encoding="utf-8"))
     manifest_payload["plan_sha256"] = stable_sha256(portable_plan)
     files = manifest_payload.get("files")
     if not isinstance(files, list):
-        raise SystemExit(f"AXQuant file inventory is missing in {manifest_path.name}")
+        raise SystemExit(f"AX Quant file inventory is missing in {manifest_path.name}")
     for member in files:
         if isinstance(member, dict) and member.get("path") in {
             "axquant_plan.json",
@@ -302,7 +302,7 @@ def build(pack_key: str) -> None:
         or mtp_manifest.source_model.revision != source_spec["revision"]
         or mtp_manifest.source_model.local_path is not None
     ):
-        raise SystemExit(f"AXQuant public manifest source identity is invalid in {output}")
+        raise SystemExit(f"AX Quant public manifest source identity is invalid in {output}")
     sidecar = output / "mtp.safetensors"
     mtp_manifest = output / "ax_nemotron_mtp_manifest.json"
     if not sidecar.is_file() or not mtp_manifest.is_file():

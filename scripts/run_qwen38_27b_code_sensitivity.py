@@ -253,9 +253,9 @@ def axquant_commands(bf16: Path, work: Path) -> list[list[str]]:
         PROFILE,
     ]
     return [
-        ["axquant", "validate-calibration-dataset", "--path", dataset],
+        ["ax-quant", "validate-calibration-dataset", "--path", dataset],
         [
-            "axquant",
+            "ax-quant",
             "calibrate",
             *common,
             "--dataset",
@@ -269,7 +269,7 @@ def axquant_commands(bf16: Path, work: Path) -> list[list[str]]:
             cache,
         ],
         [
-            "axquant",
+            "ax-quant",
             "analyze",
             *common,
             "--bits",
@@ -286,7 +286,7 @@ def axquant_commands(bf16: Path, work: Path) -> list[list[str]]:
             sensitivity,
         ],
         [
-            "axquant",
+            "ax-quant",
             "plan",
             "--sensitivity",
             sensitivity,
@@ -317,7 +317,7 @@ def axquant_commands(bf16: Path, work: Path) -> list[list[str]]:
             str(work / "quantization-plans"),
         ],
         [
-            "axquant",
+            "ax-quant",
             "convert",
             "--model",
             str(bf16),

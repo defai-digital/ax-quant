@@ -1,6 +1,6 @@
-# AXQuant checkpoint certifications
+# AX Quant checkpoint certifications
 
-This directory records public, revision-bound AXQuant certificates. A checkpoint-tier certificate
+This directory records public, revision-bound AX Quant certificates. A checkpoint-tier certificate
 covers the exact artifact named by its record; it does not promote sibling models, other
 revisions, or unscoped runtime claims.
 

@@ -999,7 +999,7 @@ def finish_card(job: dict[str, Any], directory: Path, smoke: dict[str, Any]) -> 
         if job["task"] == "embedding"
         else "Use the included `clef_mlx.load` and `model.systemone` API for decision heads."
         if job["task"] == "decision"
-        else "Hy-MT2 requires the included MIT-licensed `hy_v3_mlx.py` adapter. "
+        else "Hy-MT2 requires the included `hy_v3_mlx.py` adapter. "
         "After downloading, import that module and call `register_hy_v3_model()` before "
         "`mlx_lm.load`; unmodified upstream MLX-LM/VLM does not provide hy_v3. "
         "The adapter license is retained in `AXQuant-Adapter-LICENSE`."

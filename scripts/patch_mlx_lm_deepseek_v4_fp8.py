@@ -18,7 +18,7 @@ Idempotent. Does not replace the whole utils module.
 
 Usage (Studio venv)::
 
-    /Users/devop/code/axquant/.venv/bin/python \\
+    /Users/devop/code/ax-quant/.venv/bin/python \\
       scripts/patch_mlx_lm_deepseek_v4_fp8.py
 """
 

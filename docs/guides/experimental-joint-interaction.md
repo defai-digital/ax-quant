@@ -1,11 +1,15 @@
 # Experimental joint allocation (1.9.0)
 
-AXQuant is a **precision allocator**. 1.8 and earlier stay: inspect,
+This guide documents the 1.9.0 experiment and uses that release's `axquant`
+command. See [AX Quant installation](../../README.md#install) for the current
+checkout.
+
+AX Quant is a **precision allocator**. 1.8 and earlier stay: inspect,
 measured or prior plan, affine U32 convert, `optimize`, certify. 1.9 does
 not replace that path.
 
 1.9 adds **smarter allocation** under one memory budget on **Apple / MLX**,
-not faster convert. AX Engine is speed; AXQuant chooses the precision mix.
+not faster convert. AX Engine is speed; AX Quant chooses the precision mix.
 Convert, inspect, and real-model runs belong on the factory Mac Studio (M2 Ultra, 192 GB). CUDA,
 NVFP4, and a portable OCP MX packer are **v2.x**. `--q-mode mxfp4` in 1.9
 is the MLX Apple packer (group 32, scales only), not a cross-backend FP4

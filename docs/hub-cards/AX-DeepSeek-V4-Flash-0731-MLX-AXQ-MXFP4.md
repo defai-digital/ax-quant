@@ -18,7 +18,7 @@ tags:
 
 **Stub SKU. Hub weights are not uploaded.**
 
-AXQuant MXFP4 pack of DeepSeek-V4-Flash-0731 (`--q-mode mxfp4`) is listed
+AX Quant MXFP4 pack of DeepSeek-V4-Flash-0731 (`--q-mode mxfp4`) is listed
 for catalog completeness. Recipe `examples/deepseek-v4-experimental-mxfp4-v0.1.yaml`.
 The source *can* do MTP; this repo does **not** ship `mtp.safetensors`, so
 the leaf does **not** end in `-MTP`. The suffix is added only when a sidecar

@@ -225,7 +225,7 @@ def bind_gemma4_assistant_runtime_metadata(
     *,
     max_depth: int,
 ) -> RuntimeMetadata | None:
-    """Declare the external assistant path in an existing AXQuant runtime artifact."""
+    """Declare the external assistant path in an existing AX Quant runtime artifact."""
 
     root = Path(directory).expanduser().resolve()
     runtime_path = root / "axquant_runtime.json"
@@ -386,7 +386,7 @@ def refresh_gemma4_assistant_composite_manifest(
 ) -> Mapping[str, Any]:
     """Rebind a composite manifest after sanctioned public-metadata updates.
 
-    Model-card preparation rewrites public AXQuant metadata and ``README.md``.
+    Model-card preparation rewrites public AX Quant metadata and ``README.md``.
     Those files are checksum-bound by the composite manifest, so publication
     tooling must refresh the two digest maps before its final validation.
     """

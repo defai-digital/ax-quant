@@ -4,7 +4,7 @@
 version needs its own load and generation evidence; conversion alone is not
 runtime qualification.
 
-This experimental backend adds AXQuant-owned round-to-nearest (RTN) NVFP4
+This experimental backend adds AX Quant-owned round-to-nearest (RTN) NVFP4
 weight quantization. It does not use AWQ. It is separate from the existing
 MLX conversion path and requires a build containing the CUDA commands.
 Installing the extra does not backport these commands to an older wheel.
@@ -12,7 +12,7 @@ Installing the extra does not backport these commands to an older wheel.
 CUDA NVFP4 is the supported experimental conversion format. The short-lived
 CUDA FP8 converter and publication were withdrawn. Frozen FP8 artifact
 definitions remain solely for historical metadata; no standalone FP8
-conversion command or FP8 checkpoint is provided. AXQuant 3.0 (AXQ-070)
+conversion command or FP8 checkpoint is provided. AX Quant 3.0 (AXQ-070)
 also retired the mixed NVFP4/FP8 six-bit lane: CUDA packs store NVFP4 and BF16
 only.
 
@@ -33,13 +33,16 @@ the frozen W4A16 contracts.
 Use a Python 3.12 or later venv and a CUDA-enabled PyTorch build matching your
 NVIDIA environment. Python 3.12 matches
 [AX Engine for SGLang](https://github.com/defai-digital/ax-engine-sglang).
-The normal AXQuant install remains unchanged; CUDA dependencies are optional.
 See [PyTorch installation](https://pytorch.org/get-started/locally/) for the
 appropriate PyTorch wheel. A CPU-only PyTorch build cannot execute CUDA.
 
+From the renamed checkout, install the `cuda` extra and use `ax-quant`. For
+the published release, install `axquant[cuda]==3.0.1` and run the examples
+with `axquant`. See [Install](../../README.md#install).
+
 ```bash
-python -m pip install 'axquant[cuda]'
-axquant quantize-cuda /path/to/source-bf16 \
+python -m pip install '.[cuda]'
+ax-quant quantize-cuda /path/to/source-bf16 \
   --device cuda:0 --q-mode nvfp4 --allow-unmeasured \
   --output /path/to/output-nvfp4
 ```
@@ -52,10 +55,10 @@ commands; supply a local checkpoint. No model remote code is executed.
 For a reviewable allocation before conversion:
 
 ```bash
-axquant plan-cuda /path/to/source-bf16 \
+ax-quant plan-cuda /path/to/source-bf16 \
   --model-id organization/model --allow-unmeasured \
   --keep '*layers.0.*' --output work/cuda-plan.json
-axquant convert-cuda /path/to/source-bf16 \
+ax-quant convert-cuda /path/to/source-bf16 \
   --plan work/cuda-plan.json --device cuda:0 \
   --rows-per-chunk 256 --allow-unmeasured \
   --output /path/to/output-nvfp4
@@ -146,8 +149,8 @@ an existing output is rejected.
 
 ## Retired mixed six-bit lane
 
-AXQuant 2.0.x-2.2.x offered `--q-mode mix6`, which mixed NVFP4 and FP8 E4M3
-matrices (`AX-<Base>-CUDA-AXQ-NVFP4-FP8-6bit`). AXQuant 3.0 removed it with the
+AX Quant 2.0.x-2.2.x offered `--q-mode mix6`, which mixed NVFP4 and FP8 E4M3
+matrices (`AX-<Base>-CUDA-AXQ-NVFP4-FP8-6bit`). AX Quant 3.0 removed it with the
 FP8 encoder. The `axquant.cuda-mix-plan.v1` and `axquant.cuda-mix-pack.v1`
 schemas remain readable for existing manifests; `convert-cuda` refuses a mix
 plan.
@@ -161,15 +164,15 @@ named worker RPCs and primitive arguments; it does not enable callable pickle
 serialization or execute model remote code.
 
 ```bash
-axquant plan-cuda /path/to/source-bf16 --model-id organization/model \
+ax-quant plan-cuda /path/to/source-bf16 --model-id organization/model \
   --allow-unmeasured --output work/weight-plan.json
 python scripts/capture_cuda_ocr.py --model /path/to/source-bf16 \
   --plan work/weight-plan.json --image /path/to/calibration-page.png \
   --output work/activations.json
-axquant plan-cuda /path/to/source-bf16 --model-id organization/model \
+ax-quant plan-cuda /path/to/source-bf16 --model-id organization/model \
   --activation-bits 4 --activation-calibration work/activations.json \
   --allow-unmeasured --output work/w4a4-plan.json
-axquant convert-cuda /path/to/source-bf16 --plan work/w4a4-plan.json \
+ax-quant convert-cuda /path/to/source-bf16 --plan work/w4a4-plan.json \
   --device cuda:0 --allow-unmeasured --output /path/to/output-w4a4
 ```
 
@@ -188,7 +191,7 @@ headroom is a conservative range allowance, not a measured quality result.
 W4A4 shares both weight and input global scales across fused Q/K/V, gate/up,
 and each complete MoE expert table. It adds one FP32 `input_global_scale`
 per selected matrix and writes `axquant.cuda-w4a4-plan.v1` and
-`axquant.cuda-w4a4-pack.v1`. Weight packing remains native AXQuant RTN.
+`axquant.cuda-w4a4-pack.v1`. Weight packing remains native AX Quant RTN.
 A small development calibration page cannot establish broad OCR accuracy.
 
 Use the image-text smoke with chunked prefill enabled and native FP4
@@ -207,7 +210,7 @@ python scripts/smoke_cuda_ocr.py --model /path/to/output-w4a4 \
 
 Both scripts require a build containing these changes and a compatible CUDA
 vLLM environment. They are development/operator scripts, not features of
-older published AXQuant wheels. Actual GPU/runtime/model compatibility must
+older published AX Quant wheels. Actual GPU/runtime/model compatibility must
 be established by load and generation checks.
 
 ## Runtime and evidence boundaries
@@ -261,7 +264,7 @@ python scripts/smoke_cuda_nvfp4.py --source work/Qwen3-NVFP4-Smoke \
 The 2026-10-03 development run used the same deterministic, untrained tiny
 Qwen3 BF16 checkpoint on both GPUs. Each GPU passed 81 focused regressions,
 including real CUDA packing parity, then loaded and generated from both the
-BF16 control and AXQuant NVFP4 output in isolated vLLM processes.
+BF16 control and AX Quant NVFP4 output in isolated vLLM processes.
 
 | GPU | CUDA | vLLM | NVFP4 W4A16 kernel |
 | --- | --- | --- | --- |

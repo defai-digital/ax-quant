@@ -113,7 +113,7 @@ def test_release_workflow_documents_distribution_channels() -> None:
     """PyPI is canonical; GitHub Packages is not used for pip wheels."""
     text = _RELEASE.read_text(encoding="utf-8")
     assert "Distribution summary" in text
-    assert "pypi.org/project/axquant" in text
+    assert "pypi.org/project/ax-quant" in text
     assert "GitHub Packages" in text
     assert "unused for Python" in text
 
@@ -138,10 +138,10 @@ def test_release_workflow_records_pypi_deployment_best_effort() -> None:
     assert 'environment: "pypi"' in pypi_block  # Deployments API name only
 
 
-def test_project_urls_point_at_pypi_and_github() -> None:
-    """PEP 621 project.urls must advertise the real install + source homes."""
+def test_project_urls_point_at_the_canonical_repository() -> None:
+    """Package metadata links to the renamed repository and its issue tracker."""
     text = (_ROOT / "pyproject.toml").read_text(encoding="utf-8")
-    assert 'Homepage = "https://pypi.org/project/axquant/"' in text
-    assert 'Repository = "https://github.com/defai-digital/axquant"' in text
+    assert 'Homepage = "https://github.com/defai-digital/ax-quant"' in text
+    assert 'Repository = "https://github.com/defai-digital/ax-quant"' in text
     assert "Issues =" in text
     assert "Changelog =" in text

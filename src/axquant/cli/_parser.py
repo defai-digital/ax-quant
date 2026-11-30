@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import sys
 from datetime import datetime
+from pathlib import Path
 
 from axquant import __version__
 from axquant.cli._cuda import add_cuda_commands
@@ -231,8 +232,8 @@ _PRODUCT_USAGE = """\
 Getting started (Apple Silicon Mac):
 
   python3 -m venv .venv && source .venv/bin/activate
-  python -m pip install 'axquant[mlx]'
-  axquant quantize /path/to/model-bf16
+  python -m pip install 'ax-quant[mlx]'
+  ax-quant quantize /path/to/model-bf16
 
 `--target-bpw` defaults to 4.8. Hugging Face ids need `--allow-download`.
 The result is a development checkpoint. Model packs and their individual
@@ -242,18 +243,18 @@ MLX runtime targets: MLX-LM, MTPLX, oMLX and AX Engine.
 Experimental CUDA exports target vLLM. Runtime/model/format support needs
 separate validation; conversion alone does not certify a pack.
 
-Run `axquant formats` to compare conversion choices.
-Most users only need `quantize`. `axquant quantize --help` lists convert flags.
+Run `ax-quant formats` to compare conversion choices.
+Most users only need `quantize`. `ax-quant quantize --help` lists convert flags.
 """
 
 
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="axquant",
+        prog="axquant" if Path(sys.argv[0]).stem == "axquant" else "ax-quant",
         description=(
-            "AXQuant by AutomatosX / DEFAI Digital: reproducible quantization and "
-            "verifiable AXQ model packs for MLX and CUDA. Start with `axquant quantize` "
-            "for MLX or `axquant quantize-cuda` for experimental vLLM exports."
+            "AX Quant by AutomatosX / DEFAI Digital: reproducible quantization and "
+            "verifiable AXQ model packs for MLX and CUDA. Start with `ax-quant quantize` "
+            "for MLX or `ax-quant quantize-cuda` for experimental vLLM exports."
         ),
         epilog=_PRODUCT_USAGE,
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -849,10 +850,10 @@ def _build_parser() -> argparse.ArgumentParser:
         ),
         epilog=(
             "examples:\n"
-            "  axquant quantize /path/to/model-bf16\n"
-            "  axquant quantize /path/to/model-bf16 --format mxfp4\n"
-            "  axquant quantize /path/to/model-bf16 --target-bpw 4.8 --output ./AXQuant-output\n"
-            "  axquant quantize Qwen/Qwen3.6-27B --allow-download --revision <sha>\n"
+            "  ax-quant quantize /path/to/model-bf16\n"
+            "  ax-quant quantize /path/to/model-bf16 --format mxfp4\n"
+            "  ax-quant quantize /path/to/model-bf16 --target-bpw 4.8 --output ./ax-quant-output\n"
+            "  ax-quant quantize Qwen/Qwen3.6-27B --allow-download --revision <sha>\n"
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
@@ -1046,7 +1047,7 @@ def _build_parser() -> argparse.ArgumentParser:
         "probe-capacity",
         help="Recommend sensitivity probe mode under host memory limits (P0)",
     )
-    probe_capacity_parser.add_argument("--inventory", help="Inventory JSON from axquant inspect")
+    probe_capacity_parser.add_argument("--inventory", help="Inventory JSON from ax-quant inspect")
     probe_capacity_parser.add_argument(
         "--parameter-count",
         type=int,

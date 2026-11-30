@@ -50,7 +50,7 @@ _POLICY_MIN_BPW = re.compile(
     r"target (?P<requested>[0-9.]+) BPW is infeasible; policy minimum is (?P<minimum>[0-9.]+) BPW"
 )
 
-DEVELOPMENT_NOTE = "This artifact is development evidence; it is not a certified AXQuant release."
+DEVELOPMENT_NOTE = "This artifact is development evidence; it is not a certified AX Quant release."
 
 RuntimeSmoke = Literal["none", "mlx-lm", "mlx-audio", "mlx-vlm", "ax-engine"]
 

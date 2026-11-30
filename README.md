@@ -1,9 +1,8 @@
-# AXQuant
+# AX Quant
 
-[![CI](https://github.com/defai-digital/axquant/actions/workflows/ci.yml/badge.svg)](https://github.com/defai-digital/axquant/actions/workflows/ci.yml)
-[![PyPI version](https://img.shields.io/pypi/v/axquant.svg)](https://pypi.org/project/axquant/)
-[![Python versions](https://img.shields.io/pypi/pyversions/axquant.svg)](https://pypi.org/project/axquant/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![CI](https://github.com/defai-digital/ax-quant/actions/workflows/ci.yml/badge.svg)](https://github.com/defai-digital/ax-quant/actions/workflows/ci.yml)
+[![Latest published release](https://img.shields.io/pypi/v/axquant.svg?label=published%20release)](https://pypi.org/project/axquant/)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
 **The MXFP / NVFP toolkit: reproducible MXFP4, MXFP8 and NVFP4 model packs for MLX and CUDA.**
 
@@ -12,17 +11,21 @@ AX Engine runtimes:
 - **MLX (Apple Silicon):** [AX Engine](https://github.com/defai-digital/ax-engine)
 - **CUDA (NVIDIA):** [AX Engine for SGLang](https://github.com/defai-digital/ax-engine-sglang)
 
-AXQuant is an independent, [MIT-licensed](LICENSE) product from **AutomatosX /
+AX Quant is an independent, [Apache-2.0-licensed](LICENSE) product from **AutomatosX /
 DEFAI Digital**. It allocates per-tensor precision, preserves sensitive model
 components, and binds the source, plan and output bytes to reproducible
 validation evidence. It does not train the source model or add capabilities.
+
+The project was formerly called AXQuant. The repository, Python distribution
+and primary command now use `ax-quant`. See [Install](#install) for the
+published release and the renamed source checkout.
 
 We want **AXQ** model packs to be easy to produce, inspect and adopt across
 inference tools. Independent producers, runtime integrations and community
 forks are welcome. See [AXQ formats and runtime targets](docs/guides/axq-ecosystem.md)
 for existing contracts, integration guidance and current limitations.
 
-AXQuant writes exactly five storage formats and nothing else:
+AX Quant writes exactly five storage formats and nothing else:
 
 | Backend | Storage formats | Runtime targets | Support policy |
 | --- | --- | --- | --- |
@@ -31,7 +34,7 @@ AXQuant writes exactly five storage formats and nothing else:
 
 Affine integer storage (2/3/4/6/8-bit), AWQ/GPTQ/DWQ refined affine packing,
 FP8 and mixed budget lanes were removed in 3.0.0. Protection floors that used
-to be affine 8-bit are MXFP8. AXQuant still inspects and validates existing
+to be affine 8-bit are MXFP8. AX Quant still inspects and validates existing
 affine packs. See the [3.0 migration note](docs/migrations/migration-v3.0.md).
 
 AX Engine is optimized for AXQ on Apple Silicon. Portable model loading does
@@ -44,9 +47,9 @@ Its [coding calibration study](docs/runbooks/qwen38-27b-mxfp4-flagship.md) uses
 measured sensitivity, a matched storage budget, protected BF16 MTP weights,
 and separate task-quality and runtime validation.
 
-**Status:** official toolkit release `3.0.1` (not a prerelease). The
-historical validated-toolkit pin is `axquant[mlx]==1.8.1`; new installations
-should use the current package. Neither install choice certifies a model.
+The latest official toolkit release is [`3.0.1`](https://pypi.org/project/axquant/3.0.1/)
+(not a prerelease). The historical validated-toolkit pin is
+`axquant[mlx]==1.8.1`. Toolkit versions and model certificates are tracked separately.
 The 2.0 line opens the experimental
 [native CUDA NVFP4 backend](docs/guides/cuda-nvfp4.md) — RTN NVFP4 W4A16 exports
 plus an opt-in calibrated W4A4 path — alongside the MLX planning line and its
@@ -62,10 +65,9 @@ for NVFP4, MXFP4 and MXFP8, with FP32 reference execution.
 Version 2.1 adds [explicit oMLX/MTPLX runtime exports](docs/guides/runtime-exports.md)
 and manifest-bound compatibility checks for future MLX conversions. Unknown
 peer profiles fail closed; static format checks do not establish generation
-or certification. Install the toolkit with
-`python -m pip install 'axquant[mlx]==3.0.1'` when using these commands.
+or certification. See the [installation instructions](#install) for the released toolkit.
 
-Install from PyPI, then convert. You do not need to clone this repository.
+Use the PyPI package for the published release. You do not need to clone this repository.
 
 ## Who it is for
 
@@ -82,7 +84,7 @@ are outside this workflow. Inspection, planning and reporting work without MLX.
 
 ## How it compares
 
-| Tool | Strength | What AXQuant adds |
+| Tool | Strength | What AX Quant adds |
 | --- | --- | --- |
 | `mlx_lm.convert` | Fast HF-to-MLX conversion, affine / MXFP recipes | Architecture roles, hard protection floors, budget allocation, coverage checks, provenance-bound artifacts |
 | MLX learned quants | Dynamic per-layer bit selection, DWQ / AWQ / GPTQ | MXFP-only per-tensor planning under policy, replayable artifact graph, governed claim labels |
@@ -129,22 +131,44 @@ fails with `externally-managed-environment`; do **not** pass
 `--break-system-packages`. Copy the block as a whole (plain ASCII quotes;
 single-quote the extra so zsh does not treat `[mlx]` as a glob):
 
+### Published release from PyPI
+
+Version 3.0.1 is published under the original PyPI name `axquant`.
+
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -U pip
-python -m pip install 'axquant[mlx]'
+python -m pip install 'axquant[mlx]==3.0.1'
 axquant --help
 ```
 
-| Goal | Command |
-| --- | --- |
-| Convert / analyze / evaluate (typical) | `python -m pip install 'axquant[mlx]'` inside a venv |
-| Inspect / plan / report only (no Metal) | `python -m pip install axquant` inside a venv |
-| Global CLI via Homebrew tooling | `brew install pipx && pipx install 'axquant[mlx]'` |
+Release 3.0.1 installs the `axquant` command. Use that spelling in the examples
+below when running the published release. For inspection and planning without
+Metal, install `axquant==3.0.1` without extras. For a global CLI, use
+`brew install pipx` and `pipx install 'axquant[mlx]==3.0.1'`.
+
+### Renamed source checkout
+
+Install from a checkout containing the rebrand to use the `ax-quant` command
+shown throughout these docs. Run these commands from the repository root in a
+fresh virtual environment:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install '.[mlx]'
+ax-quant --version
+```
+
+For CPU-only inspection and planning, run `python -m pip install .`. The
+`ax-quant` distribution also provides the `axquant` command for existing
+scripts, and Python code still imports `axquant`. See the
+[documentation index](docs/README.md#project-name-and-identifiers) for AXQ pack
+and schema identifiers.
 
 Wheels and checksums also ship on
-[GitHub Releases](https://github.com/defai-digital/axquant/releases).
+[GitHub Releases](https://github.com/defai-digital/ax-quant/releases).
 
 ## Convert
 
@@ -153,16 +177,16 @@ defaults to 4.8. The result is a **development** checkpoint — good for
 trying the model locally, not a public quality or speed claim.
 
 ```bash
-axquant quantize /path/to/model-bf16
+ax-quant quantize /path/to/model-bf16
 ```
 
 ### Choose an MLX format
 
 ```bash
-axquant --version
-axquant formats --backend mlx
-axquant quantize /path/to/model-bf16 --format mxfp4
-axquant quantize /path/to/model-bf16 --format mxfp8
+ax-quant --version
+ax-quant formats --backend mlx
+ax-quant quantize /path/to/model-bf16 --format mxfp4
+ax-quant quantize /path/to/model-bf16 --format mxfp8
 ```
 
 `mxfp4` is an MXFP4 trunk with MXFP8 and BF16 protection floors; `mxfp8` is
@@ -175,20 +199,20 @@ development evidence. See [format behavior and runtime coverage](docs/guides/axq
 
 ```bash
 # Choose the bit budget and output folder
-axquant quantize /path/to/model-bf16 --target-bpw 4.8 --output ./AXQuant-output
+ax-quant quantize /path/to/model-bf16 --target-bpw 4.8 --output ./ax-quant-output
 
 # Hugging Face id (downloads only when you pass --allow-download)
-axquant quantize Qwen/Qwen3.6-27B --allow-download --revision COMMIT_SHA
+ax-quant quantize Qwen/Qwen3.6-27B --allow-download --revision COMMIT_SHA
 
 # Confirm the family is convertible before spending the convert
-axquant inspect --model /path/to/model-bf16 --output inventory.json
+ax-quant inspect --model /path/to/model-bf16 --output inventory.json
 ```
 
 For a model and physical format supported by MLX-LM, load the output with:
 
 ```bash
 python -m pip install -U mlx-lm
-mlx_lm.generate --model ./AXQuant-output --prompt "Hello" --max-tokens 64 --temp 0.0
+mlx_lm.generate --model ./ax-quant-output --prompt "Hello" --max-tokens 64 --temp 0.0
 ```
 
 For MTPLX, oMLX and AX Engine, check the exact pack's runtime requirements in
@@ -202,8 +226,8 @@ model cards, and certification status. This README deliberately does not
 mirror the pack list.
 
 Conversion needs enough unified memory for the source model. Not every
-Hugging Face model is convertible: run `axquant support-matrix` and
-`axquant support-policy` for the registry-derived tier
+Hugging Face model is convertible: run `ax-quant support-matrix` and
+`ax-quant support-policy` for the registry-derived tier
 (`certified` / `convertible` / `inspect-only`) before beginning work.
 
 ## How it works
@@ -248,7 +272,7 @@ values. AXDocLayout uses a separate custom development storage format.
 
 ## CLI workflow
 
-Run `axquant COMMAND --help` for the full options of any command. The main
+Run `ax-quant COMMAND --help` for the full options of any command. The main
 entry points are `quantize` (one-command development conversion), `inspect`,
 `analyze`, `plan`, `convert`, and `verify-cert` (offline certificate
 check). The complete command table lives in the
@@ -313,8 +337,8 @@ model weights. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Contributing
 
-**Developers are welcome to help build AXQuant and grow the AXQ ecosystem.**
-[Fork AXQuant](https://github.com/defai-digital/axquant/fork), try a focused
+**Developers are welcome to help build AX Quant and grow the AXQ ecosystem.**
+[Fork AX Quant](https://github.com/defai-digital/ax-quant/fork), try a focused
 change, and open a pull request against `main`. First-time contributors and
 independent runtime or model-tool authors are welcome.
 
@@ -326,11 +350,12 @@ the additional evidence needed for hardware-specific work.
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) for setup and the fork-to-PR workflow.
 Small fixes can go straight to a PR. For a new architecture, format or major
-API change, start a [GitHub issue](https://github.com/defai-digital/axquant/issues/new/choose)
+API change, start a [GitHub issue](https://github.com/defai-digital/ax-quant/issues/new/choose)
 to agree on scope and validation. Draft PRs are welcome for early feedback.
 
 ## License
 
-AXQuant is released under the [MIT License](LICENSE). Dependencies, model
+AX Quant source in this checkout is licensed under the [Apache License 2.0](LICENSE).
+Previously published releases through 3.0.1 were distributed under MIT. Dependencies, model
 checkpoints, calibration datasets, and external tools retain their own
 licenses.

@@ -171,7 +171,7 @@ def test_missing_numpy_reports_the_install_extra(monkeypatch, tmp_path):
         return original(name, *args, **kwargs)
 
     monkeypatch.setattr(builtins, "__import__", without_numpy)
-    with pytest.raises(BackendUnavailableError, match=r"install axquant\[doclayout\]"):
+    with pytest.raises(BackendUnavailableError, match=r"install ax-quant\[doclayout\]"):
         convert_doclayout(
             tmp_path, tmp_path / "out", q_mode="nvfp4", revision=REVISION, allow_unmeasured=True
         )

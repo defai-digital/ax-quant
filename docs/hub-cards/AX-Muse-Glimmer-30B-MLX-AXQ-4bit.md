@@ -17,22 +17,22 @@ pipeline_tag: image-text-to-text
 
 # AX-Muse-Glimmer-30B-MLX-AXQ-4bit
 
-**Development** AXQuant (AXQ) 4bit MLX pack of
+**Development** AX Quant (AXQ) 4bit MLX pack of
 [`meta-models/Muse-Glimmer-30B`](https://huggingface.co/meta-models/Muse-Glimmer-30B)
 @ `a4e59da52a7bc87ae7251dd5545c0dd437c44b68`.
 
 Converted via MLX-VLM `muse_glimmer`. Language path quantized; vision tower / adapter / projection **BF16-preserved**.
 
-> **Not certified** for AXQuant checkpoint Tier 1 on factory Mac Studio (M2 Ultra, 192 GB) (2026-08-15).
+> **Not certified** for AX Quant checkpoint Tier 1 on factory Mac Studio (M2 Ultra, 192 GB) (2026-08-15).
 > MLX-VLM load and generate smoke passed. Dual-suite quality vs BF16 cannot run because
 > `evaluate-quality` uses the mlx-lm backend, which rejects `model_type=muse_glimmer`.
-> See the [evaluation record](https://github.com/defai-digital/axquant/blob/main/docs/certifications/muse-glimmer-30b-axq4-tier1.md).
+> See the [evaluation record](https://github.com/defai-digital/ax-quant/blob/main/docs/certifications/muse-glimmer-30b-axq4-tier1.md).
 
 ## Claims
 
 | Claim | Status |
 | --- | --- |
-| AXQuant architecture-prior / development quant | **Yes** |
+| AX Quant architecture-prior / development quant | **Yes** |
 | Checkpoint Tier 1 | **Not certified** |
 | Dual-suite quality vs BF16 | **Not measured** (mlx-lm backend gap) |
 | MLX-VLM load + generate smoke | Passed on factory Mac Studio (M2 Ultra, 192 GB) |
@@ -46,4 +46,4 @@ Converted via MLX-VLM `muse_glimmer`. Language path quantized; vision tower / ad
 
 ## Attribution
 
-Base weights © Meta (Apache-2.0). Quantization by AXQuant (development).
+Base weights © Meta (Apache-2.0). Quantization by AX Quant (development).

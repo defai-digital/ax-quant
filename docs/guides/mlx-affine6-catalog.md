@@ -128,7 +128,7 @@ Generation still needs its independent passing task smoke before publication.
 Use `--smoke-timeout SECONDS` to change an operational worker deadline without
 changing a source or artifact identity.
 
-Hy-MT2 uses AXQuant's bundled MIT-licensed `hy_v3_mlx.py` adapter. Register it
+Hy-MT2 uses AX Quant's bundled `hy_v3_mlx.py` adapter (see `AXQuant-Adapter-LICENSE` in the pack). Register it
 before calling `mlx_lm.load`; unmodified upstream MLX-LM and MLX-VLM do not provide
 that architecture. The translation receipt and card name that dependency.
 

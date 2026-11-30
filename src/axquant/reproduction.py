@@ -205,7 +205,9 @@ def verify_reproduction(
             if conversion_manifest.profile != recipe.profile:
                 issues.append("immutable conversion manifest profile does not match recipe")
             if conversion_manifest.axquant_version != recipe.axquant_version:
-                issues.append("immutable conversion manifest AXQuant version does not match recipe")
+                issues.append(
+                    "immutable conversion manifest AX Quant version does not match recipe"
+                )
             if conversion_manifest.software_versions != recipe.software_versions:
                 issues.append("immutable conversion manifest software versions do not match recipe")
             if conversion_manifest.runtime.primary_runtime.name != recipe.primary_runtime:
@@ -239,7 +241,7 @@ def verify_reproduction(
             if manifest.profile != recipe.profile:
                 issues.append("reproduced artifact profile does not match the recipe")
             if manifest.axquant_version != recipe.axquant_version:
-                issues.append("reproduced artifact AXQuant version does not match the recipe")
+                issues.append("reproduced artifact AX Quant version does not match the recipe")
             if manifest.software_versions != recipe.software_versions:
                 issues.append("reproduced artifact software versions do not match the recipe")
             if manifest.runtime.primary_runtime.name != recipe.primary_runtime:

@@ -419,7 +419,7 @@ def attach_sidecars(key: str) -> None:
 Changes from the upstream release:
 - The published rank-16 LoRA (scale 1.0) was merged into the BF16 language weights
   before quantization. The adapter file is not in this pack.
-- Language attention and MLP weights were quantized to {mode} by AXQuant.
+- Language attention and MLP weights were quantized to {mode} by AX Quant.
 - Token embeddings are 8-bit affine.
 - Vision, MTP, and norms stay BF16.
 - joint_head.safetensors is the original BF16 joint schema head, copied unchanged.
