@@ -96,9 +96,9 @@ def test_readme_product_path_is_install_then_convert() -> None:
     readme = _read("README.md")
     install = readme.index("## Install\n")
     convert = readme.index("## Convert\n")
-    pip = readme.index("python -m pip install 'axquant[mlx]'")
-    quantize = readme.index("axquant quantize /path/to/model-bf16")
-    clone = readme.find("git clone https://github.com/defai-digital/axquant.git")
+    pip = readme.index("python -m pip install 'axquant[mlx]==3.0.1'")
+    quantize = readme.index("ax-quant quantize /path/to/model-bf16")
+    clone = readme.find("git clone https://github.com/defai-digital/ax-quant.git")
 
     assert install < convert
     assert install < pip
@@ -322,7 +322,7 @@ def test_model_card_certification_section_matches_public_records(tmp_path: Path)
 def test_tier2_cells_disclose_engine_binding_and_scope() -> None:
     """A certified Tier 2 cell names its AX Engine binding and the matrix states its scope.
 
-    ADR-033 splits AX Engine's "MTP Tier 2" into MTP-S / MTP-P / MTP-D. An AXQuant
+    ADR-033 splits AX Engine's "MTP Tier 2" into MTP-S / MTP-P / MTP-D. An AX Quant
     Tier 2 certificate is scoped acceleration evidence bound to one engine build; the
     rendered matrix must say so, and must not read as an MTP-S or MTP-D claim.
     """

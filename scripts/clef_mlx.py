@@ -1,9 +1,9 @@
 """MLX port of Cloudflare Clef / Clef-Flash (Qwen3.5 backbone + joint schema head).
 
-Vendored for AXQuant packs. Apache-2.0, following Cloudflare/clef.
+Vendored for AX Quant packs. Apache-2.0, following Cloudflare/clef.
 The joint-head math follows the upstream joint_schema_model.py. This file is
 the public MLX loader, kept so the decision head runs on Apple Silicon without
-PyTorch. AXQuant does not quantize the joint head.
+PyTorch. AX Quant does not quantize the joint head.
 
 Torch-free. The backbone is loaded with mlx-vlm (text + images/video) or mlx-lm
 (text only), bf16 or quantized. The joint head is loaded from the original

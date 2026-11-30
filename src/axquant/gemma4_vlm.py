@@ -96,7 +96,7 @@ def validate_gemma4_mlx_vlm_vision_layout(directory: str | Path) -> tuple[str, .
         raise ArtifactError("Gemma 4 vision.safetensors must declare Safetensors format=mlx")
     if metadata.get("axquant_layout") != GEMMA4_MLX_VLM_VISION_LAYOUT:
         raise ArtifactError(
-            "Gemma 4 vision.safetensors is missing the AXQuant MLX-VLM layout marker"
+            "Gemma 4 vision.safetensors is missing the AX Quant MLX-VLM layout marker"
         )
     if model_type == "gemma4_unified":
         required_prefixes = ["vision_embedder.", "embed_vision."]

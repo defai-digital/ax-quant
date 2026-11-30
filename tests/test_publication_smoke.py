@@ -139,7 +139,7 @@ def test_gate_requires_a_current_passing_receipt(tmp_path: Path) -> None:
 
     _receipt(pack)
     assert require_publication_smoke(pack) is not None
-    # README and AXQuant evidence files are not runtime payload.
+    # README and AX Quant evidence files are not runtime payload.
     (pack / "README.md").write_text("card", encoding="utf-8")
     (pack / "axquant_manifest.json").write_text("{}", encoding="utf-8")
     # AX Engine writes model-manifest.json on first load; it is a cache.

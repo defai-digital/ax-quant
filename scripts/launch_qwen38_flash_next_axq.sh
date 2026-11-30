@@ -19,7 +19,7 @@ export HF_XET_NUM_CONCURRENT_RANGE_GETS="${HF_XET_NUM_CONCURRENT_RANGE_GETS:-4}"
 unset HF_HUB_ENABLE_HF_TRANSFER || true
 unset HF_HUB_DISABLE_XET || true
 
-ROOT="${FLASH_NEXT_ROOT:-/Users/akiralam/code/axquant}"
+ROOT="${FLASH_NEXT_ROOT:-/Users/akiralam/code/ax-quant}"
 VENV="${FLASH_NEXT_VENV:-$EXT/axquant-venv}"
 WORK="${FLASH_NEXT_WORK:-$EXT/axquant/work/qwen38-flash-next}"
 SESSION="${FLASH_NEXT_SESSION:-qwen38-flash-next-axq}"

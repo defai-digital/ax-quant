@@ -1,16 +1,16 @@
-# MTP gate mapping: AXQuant Tier 2 vs AX Engine MTP-S / MTP-P / MTP-D
+# MTP gate mapping: AX Quant Tier 2 vs AX Engine MTP-S / MTP-P / MTP-D
 
 Status: explanatory cross-reference. This page is **not** part of the normative
 [certification specification v1.0](../contracts/certification-spec-v1.0.md); it
-records how to read an AXQuant Tier 2 certificate next to AX Engine's MTP gate
+records how to read an AX Quant Tier 2 certificate next to AX Engine's MTP gate
 vocabulary (internal decision ADR-033, 2026-09-18).
 
 ## Why this page exists
 
-AX Engine and AXQuant both use the word "Tier 2" for MTP, but they mean
+AX Engine and AX Quant both use the word "Tier 2" for MTP, but they mean
 different things:
 
-- **AXQuant Tier 2** — a *publisher* certification: a specific pack, on a
+- **AX Quant Tier 2** — a *publisher* certification: a specific pack, on a
   specific host and AX Engine build, achieved measured MTP decode acceleration
   on named authorizing workloads, within the thresholds recorded in the
   certificate.
@@ -23,11 +23,11 @@ other is reading two different claims, not a contradiction.
 
 ## Gate mapping
 
-| AX Engine gate (ADR-033) | What it decides | Is an AXQuant Tier 2 certificate evidence for it? |
+| AX Engine gate (ADR-033) | What it decides | Is an AX Quant Tier 2 certificate evidence for it? |
 | --- | --- | --- |
-| **MTP-S** — safety | In-path exactness: under one verifier state, every accepted draft equals the token that verifier's own greedy decision would select | **No.** MTP-S is a runtime acceptance property owned by AX Engine. An AXQuant Tier 2 record measures MTP-off/on output identity across a benchmark dataset; it does not introspect per-acceptance verifier logits and cannot establish the in-path invariant |
-| **MTP-P** — performance claim license | Licenses a scoped, reproducible public acceleration multiplier (weighted >= 1.20x, prompt-median >= 1.10x, two named authorizing workloads, short-answer negative control) | **Closest match, with two differences.** AXQuant Tier 2 uses the same 1.20x / 1.10x thresholds and the same authorizing-workload discipline. It is measured under the certificate's recorded execution profile, not necessarily the shipping default path, and it is bound to one engine build |
-| **MTP-D** — default promotion | Whether MTP becomes the product default. Requires a separate decision, a release tag, and 100% greedy parity on the default product path | **No.** AXQuant certificates record `product_default_route = direct-fallback` and do not claim default promotion |
+| **MTP-S** — safety | In-path exactness: under one verifier state, every accepted draft equals the token that verifier's own greedy decision would select | **No.** MTP-S is a runtime acceptance property owned by AX Engine. An AX Quant Tier 2 record measures MTP-off/on output identity across a benchmark dataset; it does not introspect per-acceptance verifier logits and cannot establish the in-path invariant |
+| **MTP-P** — performance claim license | Licenses a scoped, reproducible public acceleration multiplier (weighted >= 1.20x, prompt-median >= 1.10x, two named authorizing workloads, short-answer negative control) | **Closest match, with two differences.** AX Quant Tier 2 uses the same 1.20x / 1.10x thresholds and the same authorizing-workload discipline. It is measured under the certificate's recorded execution profile, not necessarily the shipping default path, and it is bound to one engine build |
+| **MTP-D** — default promotion | Whether MTP becomes the product default. Requires a separate decision, a release tag, and 100% greedy parity on the default product path | **No.** AX Quant certificates record `product_default_route = direct-fallback` and do not claim default promotion |
 
 ## What a Tier 2 certificate is evidence for
 
@@ -60,10 +60,10 @@ how the two surfaces read side by side):
 
 | Surface | Statement | Refers to |
 | --- | --- | --- |
-| AXQuant | Tier 2 certified, bound to AX Engine 6.16.1 on a MacBook Pro (M3) host, authorizing profiles agent-coding and long-form general | Scoped measured acceleration for that pack and engine build |
+| AX Quant | Tier 2 certified, bound to AX Engine 6.16.1 on a MacBook Pro (M3) host, authorizing profiles agent-coding and long-form general | Scoped measured acceleration for that pack and engine build |
 | AX Engine | "MTP Tier 2 pending" | MTP-D not opened, and MTP-P not yet evidenced **on the default product path** |
 
-Both statements can be true at once. The AXQuant record covers acceleration
+Both statements can be true at once. The AX Quant record covers acceleration
 measured under a certification arithmetic profile on a specific engine build; the
 AX Engine record concerns the shipping default path on a later engine build.
 

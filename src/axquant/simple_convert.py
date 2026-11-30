@@ -1,4 +1,4 @@
-"""Simple development convert UX (OptiQ-like ergonomics, AXQuant evidence rules).
+"""Simple development convert UX (OptiQ-like ergonomics, AX Quant evidence rules).
 
 Best practices encoded here
 ---------------------------
@@ -291,18 +291,18 @@ just to run a conversion.
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
-python -m pip install 'axquant[mlx]'
-axquant quantize /path/to/model-bf16
+python -m pip install 'ax-quant[mlx]'
+ax-quant quantize /path/to/model-bf16
 ```
 
 ## Choose a format
 
-Run `axquant --version` to identify the installed toolkit, then `axquant formats`
+Run `ax-quant --version` to identify the installed toolkit, then `ax-quant formats`
 for MLX and CUDA commands and limitations. Use `--backend mlx` or `--backend cuda`
 to filter the catalog. This is offline help, not a host capability check.
 
 ```bash
-axquant quantize /path/to/model-bf16 --format mxfp4
+ax-quant quantize /path/to/model-bf16 --format mxfp4
 ```
 
 Presets preserve higher protection floors and produce development evidence.
@@ -313,25 +313,25 @@ model resolution or downloads.
 
 | Path | Command | Evidence | Use when |
 | --- | --- | --- | --- |
-| **Simple (dev)** | `axquant quantize MODEL` | prior / recipe | local trials |
+| **Simple (dev)** | `ax-quant quantize MODEL` | prior / recipe | local trials |
 | **Release** | analyze → plan → convert → validate | measured + gates | public claims |
 
 ## Simple path
 
 ```bash
 # Local BF16 checkpoint (safest). --target-bpw defaults to 4.8
-axquant quantize /models/Qwen3.6-27B-bf16
+ax-quant quantize /models/Qwen3.6-27B-bf16
 
 # Hub id from cache, or with explicit download
-axquant quantize Qwen/Qwen3.6-27B --allow-download --revision <sha>
+ax-quant quantize Qwen/Qwen3.6-27B --allow-download --revision <sha>
 
 # Optional: profile, KV prior, smoke
-axquant quantize /models/Qwen3.6-27B-bf16 --target-bpw 4.8 --kv-cache prior --runtime-smoke mlx-lm
+ax-quant quantize /models/Qwen3.6-27B-bf16 --target-bpw 4.8 --kv-cache prior --runtime-smoke mlx-lm
 
 # Architecture-specific media smokes
-axquant quantize /models/Qwen3-ASR-1.7B-MLX-BF16 --target-bpw 6.91 \\
+ax-quant quantize /models/Qwen3-ASR-1.7B-MLX-BF16 --target-bpw 6.91 \\
   --runtime-smoke mlx-audio --audio-input ./sample.wav
-axquant quantize /models/Qwen3-VL-8B-Instruct --target-bpw 6.36 \\
+ax-quant quantize /models/Qwen3-VL-8B-Instruct --target-bpw 6.36 \\
   --runtime-smoke mlx-vlm --image-input ./sample.png
 ```
 
@@ -348,10 +348,10 @@ Defaults: ladder `prior` (groups 32,64), expert stream `auto`, auto output name
 ## Release path (unchanged)
 
 ```bash
-axquant tokenize-calibration ...
-axquant analyze ...
-axquant plan --ladder measured-full ...
-axquant convert --plan ... --calibration-manifest ...
-axquant scoreboard --plan ... --quality-comparison ... --mtp-ab ...
+ax-quant tokenize-calibration ...
+ax-quant analyze ...
+ax-quant plan --ladder measured-full ...
+ax-quant convert --plan ... --calibration-manifest ...
+ax-quant scoreboard --plan ... --quality-comparison ... --mtp-ab ...
 ```
 """

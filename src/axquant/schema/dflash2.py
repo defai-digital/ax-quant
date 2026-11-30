@@ -3,7 +3,7 @@
 AX Engine runs DFlash2 block drafting as its primary greedy-text route for a
 small set of admitted targets. It selects the drafter by the pack's recorded
 ``source_model.model_id``, and the drafter reuses the target's token embedding
-and LM head. AXQuant mirrors the admitted list as a dated input and records,
+and LM head. AX Quant mirrors the admitted list as a dated input and records,
 per pack, whether it is a DFlash2 target and what the drafter will consume.
 None of these records is runtime, speed, or quality evidence.
 """

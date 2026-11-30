@@ -1,18 +1,18 @@
 # AXQ formats and runtime targets
 
-AXQuant is an independent MIT-licensed AutomatosX / DEFAI Digital product.
+AX Quant is an independent Apache-2.0-licensed AutomatosX / DEFAI Digital product.
 AXQ is the model-pack ecosystem: physical weights plus versioned, checksum-bound
 metadata and evidence. It is not a single new tensor datatype. Producers and
 readers can adopt the published contracts without depending on AX Engine.
 
 ## Install and convert
 
-Use `python -m pip install 'axquant[mlx]'` in a virtual environment on Apple
-Silicon, then `axquant quantize /path/to/model-bf16`. No repository clone is
-needed for released commands. CUDA users install `axquant[cuda]` and use
+Follow the [installation guide](../../README.md#install) for the released
+toolkit or the renamed checkout. On Apple Silicon, run
+`ax-quant quantize /path/to/model-bf16`. For CUDA, use
 [quantize-cuda](cuda-nvfp4.md) with a compatible CUDA-enabled PyTorch build.
 
-AXQuant 3.0 writes only MLX MXFP4, MXFP8 and BF16 (and CUDA NVFP4 and BF16).
+AX Quant 3.0 writes only MLX MXFP4, MXFP8 and BF16 (and CUDA NVFP4 and BF16).
 Storage follows allocation bits: 4-bit is MXFP4, 8-bit is MXFP8, both group 32.
 
 | MLX preset | Base representation | Default target BPW | Qualification limits |
@@ -55,7 +55,7 @@ Keep immutable artifact digests and runtime evidence together. Layout or
 precision changes require a new variant and new evidence.
 
 Forks, independent readers, exporters, conformance fixtures and runtime tests
-are welcome under the [MIT License](../../LICENSE). Open a focused issue or PR
+are welcome under the [Apache License 2.0](../../LICENSE). Open a focused issue or PR
 with the model architecture, physical format, runtime version and reproducible
 result. Start with [CONTRIBUTING](../../CONTRIBUTING.md); you do not need model
 weights or accelerator hardware to improve docs, schemas or synthetic tests.

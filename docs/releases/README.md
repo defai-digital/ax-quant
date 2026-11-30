@@ -1,4 +1,9 @@
-# Release notes
+# AX Quant release notes
+
+Releases through 3.0.1 were published under the original `axquant` name.
+Their notes use the installation commands and version identifiers from those
+releases. See [Install AX Quant](../../README.md#install) for the renamed
+checkout.
 
 Curated, user-facing notes for each toolkit version live here as one file per
 version. The release workflow uses the file that matches the package version /
@@ -10,7 +15,7 @@ git tag as the GitHub Release body and **fails if it is missing or empty**.
 | --- | --- |
 | `docs/releases/<X.Y.Z>.md` | Notes for tag `v<X.Y.Z>` (same version as `pyproject.toml`) |
 | [`docs/releases/certification-matrix.md`](certification-matrix.md) | Generated public certification matrix (from `docs/certifications/*.json`) |
-| [GitHub Releases](https://github.com/defai-digital/axquant/releases) | Public history for every published tag |
+| [GitHub Releases](https://github.com/defai-digital/ax-quant/releases) | Public history for every published tag |
 
 Do **not** dump commit messages. Write short Fixed / Changed / Added bullets an
 operator can act on (regenerate artifacts, host id renames, install path).

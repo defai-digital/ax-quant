@@ -34,7 +34,7 @@ BASE = "EmbeddingGemma-2"
 NOTICE = """This directory is a quantized MLX derivative of google/embeddinggemma-2.
 
 Changes from the upstream BF16 release:
-- Language attention and MLP weights were quantized by AXQuant.
+- Language attention and MLP weights were quantized by AX Quant.
 - Token embeddings and per-layer embedder projections use the embedding floor.
 - Vision, audio, modality projections, norms, and the final embedding projection stay BF16.
 - Activations are not quantized. Do not cast this model to float16.

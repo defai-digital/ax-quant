@@ -15,7 +15,7 @@ _QUANT_SUFFIX = re.compile(
 )
 
 # Hub / filesystem brand for converted checkpoints (short). The toolkit remains
-# "AXQuant"; published model ids use AXQ so users can search MLX-AXQ packs.
+# "AX Quant"; published model ids use AXQ so users can search MLX-AXQ packs.
 _DEFAULT_QUANT_BRAND = "AXQ"
 
 # Reserved empty -MTP Hub leaf (D2). Publish still fails closed; only the

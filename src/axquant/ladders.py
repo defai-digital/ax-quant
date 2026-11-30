@@ -163,7 +163,7 @@ def ladder_markdown(ladders: list[ConvertLadder] | None = None) -> str:
     """Human-readable ladder table for CLI and docs."""
     rows = ladders if ladders is not None else list_ladders()
     lines = [
-        "# AXQuant convert ladders",
+        "# AX Quant convert ladders",
         "",
         "Progress from fast architecture-prior development converts to measured, "
         + "refined release candidates. Evidence labels never upgrade automatically.",

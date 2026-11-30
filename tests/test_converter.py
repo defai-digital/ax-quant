@@ -1567,7 +1567,7 @@ def test_qwen_byte_preserved_sidecar_gains_complete_runtime_contract(
     }
     assert runtime["verified_on"] == {
         "host_id": None,
-        "notes": "Compatibility smoke tests are not AXQuant Tier 1 or Tier 2 certification.",
+        "notes": "Compatibility smoke tests are not AX Quant Tier 1 or Tier 2 certification.",
         "status": "not-certified",
     }
 

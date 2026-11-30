@@ -439,7 +439,7 @@ def test_feasibility_cli_writes_json_and_markdown(tmp_path: Path) -> None:
     assert result == 0
     report = load_model(output, FeasibilityReport)
     assert report.status == "baseline-ready"
-    assert "# AXQuant Feasibility Report" in markdown.read_text(encoding="utf-8")
+    assert "# AX Quant Feasibility Report" in markdown.read_text(encoding="utf-8")
     assert (
         main(
             [

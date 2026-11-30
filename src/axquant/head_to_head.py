@@ -4,7 +4,7 @@ Renders the public comparison page for one base model from a bound benchmark
 evidence index. Every number comes from a checksum-verified evaluation bundle;
 the mandatory comparison set is always listed (unavailable entries appear with
 their recorded reason, never silently dropped), and results are rendered with
-equal prominence whether AXQuant wins or loses.
+equal prominence whether AX Quant wins or loses.
 """
 
 from __future__ import annotations
@@ -172,11 +172,11 @@ def render_head_to_head(
         }
     )
     lines: list[str] = []
-    lines.append(f"# {title or 'AXQuant head-to-head comparison'}")
+    lines.append(f"# {title or 'AX Quant head-to-head comparison'}")
     lines.append("")
     lines.append(
         "Every value below is loaded from a checksum-verified evaluation bundle bound by the "
-        "benchmark evidence index. Results are published with equal prominence whether AXQuant "
+        "benchmark evidence index. Results are published with equal prominence whether AX Quant "
         "wins or loses (AXQ-022)."
     )
     lines.append("")
@@ -222,7 +222,7 @@ def render_head_to_head(
     lines.append("")
     lines.append(
         "External baselines are attributed public checkpoints compared through their standard "
-        "load contract; AXQuant reuses none of their code, data, or metadata (AXQ-001)."
+        "load contract; AX Quant reuses none of their code, data, or metadata (AXQ-001)."
     )
     lines.append("")
     return "\n".join(lines)

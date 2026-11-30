@@ -2,7 +2,7 @@
 """Bounded real-checkpoint Nemotron backbone or MTP generation smoke in vLLM.
 
 Run in an isolated GPU runtime. This produces development evidence only and
-never edits the checkpoint or promotes an AXQuant manifest to a certificate.
+never edits the checkpoint or promotes an AX Quant manifest to a certificate.
 """
 
 from __future__ import annotations
@@ -39,7 +39,7 @@ def main() -> int:
     release = json.loads((args.model / "axquant_nemotron_release.json").read_text())
     config = json.loads((args.model / "config.json").read_text())
     if config.get("model_type") != "nemotron_h" or release.get("format") != "nvfp4":
-        raise RuntimeError("smoke requires an AXQuant native Nemotron NVFP4 checkpoint")
+        raise RuntimeError("smoke requires an AX Quant native Nemotron NVFP4 checkpoint")
     options: dict[str, Any] = {
         "model": str(args.model),
         "dtype": "bfloat16",

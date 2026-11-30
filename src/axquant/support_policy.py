@@ -550,7 +550,7 @@ def ordered_policies() -> list[FamilySupportPolicy]:
 def support_policy_markdown() -> str:
     """Operator-facing family investment policy."""
     lines = [
-        "# AXQuant family support policy",
+        "# AX Quant family support policy",
         "",
         "Best practices for *which* families to invest in — distinct from the mechanical",
         "convert tier on a single checkpoint.",

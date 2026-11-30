@@ -21,7 +21,7 @@ _MESSAGES: dict[DeferredFeature, str] = {
         "require MLX-LM-side support."
     ),
     DeferredFeature.LORA_DOMAIN_SFT: (
-        "Domain LoRA/SFT is out of scope for AXQuant recovery (P2): recovery is "
+        "Domain LoRA/SFT is out of scope for AX Quant recovery (P2): recovery is "
         "retention-restore only (scales/biases). Use an external fine-tune stack for "
         "domain adaptation."
     ),

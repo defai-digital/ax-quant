@@ -303,8 +303,8 @@ def test_no_command_prints_product_getting_started(
 ) -> None:
     assert main([]) == 2
     out = capsys.readouterr().out
-    assert "python -m pip install 'axquant[mlx]'" in out
-    assert "axquant quantize /path/to/model-bf16" in out
+    assert "python -m pip install 'ax-quant[mlx]'" in out
+    assert "ax-quant quantize /path/to/model-bf16" in out
     assert "Most users only need `quantize`" in out
 
 

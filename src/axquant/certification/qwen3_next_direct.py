@@ -710,7 +710,7 @@ def _quality_issues(
             reference.software_versions.axquant != toolkit_version
             or candidate.software_versions.axquant != toolkit_version
         ):
-            issues.append(f"{profile.value} quality uses another AXQuant version")
+            issues.append(f"{profile.value} quality uses another AX Quant version")
         if reference.profile is not profile or candidate.profile is not profile:
             issues.append(f"{profile.value} quality evidence has the wrong profile")
         if reference.dataset_sha256 != candidate.dataset_sha256:
@@ -953,7 +953,7 @@ def build_direct_release_validation_index(
     if request.policy_sha256 != direct_policy_sha256():
         issues.append("validation request policy digest differs from the wheel-owned policy")
     if candidate_manifest.axquant_version != request.required_toolkit_version:
-        issues.append("candidate artifact uses another AXQuant version")
+        issues.append("candidate artifact uses another AX Quant version")
     if not same_model_identity(candidate_manifest.source_model, source.source_model):
         issues.append("candidate artifact source differs from the immutable BF16 source")
     issues.extend(_coding_manifest_issues(coding_path, coding))

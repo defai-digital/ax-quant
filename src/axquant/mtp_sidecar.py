@@ -597,7 +597,7 @@ def prepare_qwen36_mtp_sidecar(
         )
     if mode != "byte_preserved":
         raise ArtifactError(
-            "ax-engine-qwen36-v1 requires byte-preserved or AXQuant-prepared provenance"
+            "ax-engine-qwen36-v1 requires byte-preserved or AX Quant-prepared provenance"
         )
 
     raw_manifest, raw_layout, source_payloads = _load_raw_manifest(
@@ -688,11 +688,11 @@ def _f32_to_bf16_bytes(np: Any, values: Any) -> bytes:
 # affine packing (uint32-packed codes + BF16 group scales/biases), exactly
 # what `mx.quantize` emits and the engine's `mtp_take_weight` executes.
 MLX_PACKED_MTP_PACKING = "mlx-affine-packed-u32"
-# Bits AXQuant emits for quantized sidecar projections: the intersection of
-# the engine loader's accepted set with AXQuant's own `mtp_sidecar_bits`
+# Bits AX Quant emits for quantized sidecar projections: the intersection of
+# the engine loader's accepted set with AX Quant's own `mtp_sidecar_bits`
 # runtime contract ({4, 6, 8, 16}, enforced by inspector.py and runtime.py;
 # 16 means byte-preserved). The engine also tolerates 2-bit hints, but an
-# artifact AXQuant's own validators reject can never ship.
+# artifact AX Quant's own validators reject can never ship.
 _QUANTIZED_MTP_BITS = (4, 6, 8)
 
 

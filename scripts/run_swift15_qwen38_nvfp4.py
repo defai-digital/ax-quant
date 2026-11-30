@@ -90,7 +90,7 @@ def card(backend: str) -> str:
         "- mtp\n"
         "---\n\n"
         f"# {PACK_NAME}\n\n"
-        "Native AXQuant RTN NVFP4 W4A16 development checkpoint. Eligible language "
+        "Native AX Quant RTN NVFP4 W4A16 development checkpoint. Eligible language "
         "attention and MLP matrices use E2M1 weights, E4M3FN block scales of 16, "
         "and an FP32 inverse global scale. Activations stay BF16. There is no AWQ "
         "and no activation quantization. The checkpoint uses the public "

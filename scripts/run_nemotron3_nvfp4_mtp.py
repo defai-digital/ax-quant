@@ -127,7 +127,7 @@ def card(family: str, backend: str) -> str:
         f"base_model: {source['id']}\nlicense: other\nlicense_name: {license_name}\n"
         f"license_link: {license_url}\ntags:\n- axquant\n- cuda\n- nvfp4\n- mtp\n"
         f"---\n\n# {name}\n\n"
-        "Native AXQuant RTN NVFP4A16 development checkpoint, exported from the NVIDIA BF16 "
+        "Native AX Quant RTN NVFP4A16 development checkpoint, exported from the NVIDIA BF16 "
         "source with no AWQ or third-party quantizer. Weight blocks contain 16 elements, "
         "E2M1 weights use E4M3FN block scales and FP32 inverse global scales. Activations "
         "remain BF16. The checkpoint uses the public compressed-tensors NVFP4 format.\n\n"
@@ -145,7 +145,7 @@ def card(family: str, backend: str) -> str:
         "## Consumers\n\n"
         "A consumer must support Nemotron-H, compressed-tensors NVFP4A16, and the source "
         "integrated MTP layout to execute all components. Runtime selection, kernels and "
-        "speculative-decoding settings are runtime responsibilities. The AXQuant plan, "
+        "speculative-decoding settings are runtime responsibilities. The AX Quant plan, "
         "manifest and SHA256 inventory are included for reproducible artifact inspection.\n\n"
         "The source license and available notices are included.\n"
     )
@@ -263,14 +263,14 @@ def publish(family: str) -> None:
     commit = api.upload_folder(
         repo_id=target,
         folder_path=str(output),
-        commit_message="Publish native AXQuant NVFP4A16 development checkpoint with preserved MTP",
+        commit_message="Publish native AX Quant NVFP4A16 development checkpoint with preserved MTP",
     )
     for slug in COLLECTIONS.values():
         api.add_collection_item(
             collection_slug=slug,
             item_id=target,
             item_type="model",
-            note="Native AXQuant NVFP4A16 development pack; MTP preserved, execution unverified.",
+            note="Native AX Quant NVFP4A16 development pack; MTP preserved, execution unverified.",
             exists_ok=True,
         )
     info = HfApi(token=False).model_info(target, revision=commit.oid, files_metadata=True)

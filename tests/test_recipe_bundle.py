@@ -391,7 +391,7 @@ def _exported_bundle_with_binding(
     qwen36_model_dir: Path,
     tmp_path: Path,
 ) -> tuple[Inventory, Path]:
-    """Export a bundle the way ``axquant plan`` leaves its output on disk."""
+    """Export a bundle the way ``ax-quant plan`` leaves its output on disk."""
 
     inventory = _inventory(qwen36_model_dir)
     plan = _plan(inventory)

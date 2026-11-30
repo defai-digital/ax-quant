@@ -17,7 +17,7 @@ tags:
 
 **Development storage export. No compatible inference runtime has been verified.**
 
-This is an AXQuant RTN NVFP4 W4A16 export of
+This is an AX Quant RTN NVFP4 W4A16 export of
 [baidu/Unlimited-OCR-2](https://huggingface.co/baidu/Unlimited-OCR-2/tree/9cf077c4b206e0e2a31879df937b0b0bcba3661c),
 from original BF16 weights at revision `9cf077c4b206e0e2a31879df937b0b0bcba3661c`.
 The source weight SHA-256 digests were checked against the pinned Hub LFS objects.

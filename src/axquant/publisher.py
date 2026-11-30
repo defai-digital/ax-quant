@@ -390,7 +390,7 @@ def _require_release_audit(
     if not audit.release_ready:
         raise PublishingError("executed publication requires a release-ready M0-M8 audit")
     if audit.toolkit_version != "1.0.0":
-        raise PublishingError("executed publication requires an exact AXQuant 1.0.0 audit")
+        raise PublishingError("executed publication requires an exact AX Quant 1.0.0 audit")
     if audit.candidate_model.model_id != repo_id or not is_immutable_revision(
         audit.candidate_model.revision
     ):
@@ -847,7 +847,7 @@ def publish_model(
                 repo_id=repo_id,
                 repo_type="model",
                 folder_path=directory,
-                commit_message="Publish AXQuant model artifact",
+                commit_message="Publish AX Quant model artifact",
             ),
         )
         retry_hub_call(

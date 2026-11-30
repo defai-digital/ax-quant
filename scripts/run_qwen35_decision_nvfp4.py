@@ -36,7 +36,7 @@ Changes from the upstream release:
 - The published rank-16 LoRA (scale 1.0) was merged into the BF16 language
   weights before quantization.
 - Eligible language attention and MLP weights were quantized to NVFP4 W4A16
-  by AXQuant (round-to-nearest, block 16, no AWQ).
+  by AX Quant (round-to-nearest, block 16, no AWQ).
 - Vision, MTP, norms, and token embeddings stay at source precision.
 - joint_head.safetensors is the original BF16 joint schema head, copied unchanged.
 - Activations are not quantized.
@@ -90,7 +90,7 @@ def card(backend: str) -> str:
         "- decision-model\n"
         "---\n\n"
         f"# {PACK_NAME}\n\n"
-        "Native AXQuant RTN NVFP4 W4A16 development checkpoint. Eligible language "
+        "Native AX Quant RTN NVFP4 W4A16 development checkpoint. Eligible language "
         "attention and MLP matrices use E2M1 weights, E4M3FN block scales of 16, "
         "and an FP32 inverse global scale. Activations stay BF16. There is no AWQ "
         "and no activation quantization.\n\n"

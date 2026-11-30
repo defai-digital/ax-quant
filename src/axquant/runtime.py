@@ -785,7 +785,7 @@ def build_runtime_metadata(
                 manifest="config.json",
                 notes=[
                     "Standard backbone inference is the compatibility target.",
-                    "AXQuant MTP metadata may be ignored by MLX-LM.",
+                    "AX Quant MTP metadata may be ignored by MLX-LM.",
                 ],
             )
         ]

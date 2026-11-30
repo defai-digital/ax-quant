@@ -2063,7 +2063,7 @@ def build_release_audit(request_path: str | Path) -> ReleaseAudit:
     for label, claimed_version in version_claims.items():
         if claimed_version != toolkit_version:
             m8_issues.append(
-                f"{label} AXQuant version {claimed_version!r} differs from toolkit "
+                f"{label} AX Quant version {claimed_version!r} differs from toolkit "
                 f"{toolkit_version!r}"
             )
     expected_wheel_name = f"axquant-{request.required_toolkit_version}-py3-none-any.whl"

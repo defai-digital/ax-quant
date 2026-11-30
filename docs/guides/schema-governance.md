@@ -1,6 +1,6 @@
 # Schema governance
 
-AXQuant treats versioned artifact models as **contracts**. An existing
+AX Quant treats versioned artifact models as **contracts**. An existing
 `schema_version` string is immutable: you may not change serialized field names,
 requiredness, defaults that affect validation, enum/literal membership, bounds,
 discriminator behavior, or unknown-field policy (`extra=forbid`) under the same

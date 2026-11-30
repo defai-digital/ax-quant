@@ -38,7 +38,7 @@ NOTICE = """This directory is a quantized CUDA derivative of google/embeddinggem
 
 Changes from the upstream BF16 release:
 - Eligible language attention and MLP weights were quantized to NVFP4 W4A16
-  by AXQuant (round-to-nearest, block 16, no AWQ).
+  by AX Quant (round-to-nearest, block 16, no AWQ).
 - Vision, audio, norms, token embeddings, and the final embedding projection
   stay at source precision.
 - Activations stay BF16. Do not cast this model to float16.
@@ -85,7 +85,7 @@ tags:
 
 # {PACK_NAME}
 
-Development AXQuant CUDA NVFP4 W4A16 pack of `{SOURCE_ID}` at `{SOURCE_REV}`.
+Development AX Quant CUDA NVFP4 W4A16 pack of `{SOURCE_ID}` at `{SOURCE_REV}`.
 Not a certified retrieval result.
 
 ## Precision

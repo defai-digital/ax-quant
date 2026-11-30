@@ -3,7 +3,7 @@
 # Primary: nohup. Optional: screen -r minimax-cert if screen is used.
 set -euo pipefail
 
-ROOT="${AXQUANT_ROOT:-$HOME/code/axquant}"
+ROOT="${AXQUANT_ROOT:-$HOME/code/ax-quant}"
 WORK="${MINIMAX_M3_WORK:-$HOME/axquant-certification/minimax-m3-tier1}"
 LOG="$WORK/logs/run-cert.log"
 PIDFILE="$WORK/logs/run-cert.pid"

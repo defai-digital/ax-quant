@@ -2,13 +2,13 @@
 
 ## Reporting a vulnerability
 
-Please use [GitHub private vulnerability reporting](https://github.com/defai-digital/axquant/security/advisories/new)
+Please use [GitHub private vulnerability reporting](https://github.com/defai-digital/ax-quant/security/advisories/new)
 for suspected vulnerabilities. Do not include credentials, private checkpoint data, or working
 exploits in a public issue.
 
 ## Trust model
 
-AXQuant treats checkpoint contents, calibration inputs, benchmark inputs, and model-generated code
+AX Quant treats checkpoint contents, calibration inputs, benchmark inputs, and model-generated code
 as untrusted data. Artifact checksums, strict schemas, and conversion coverage checks protect the
 quantization and release evidence chain; they are not a general-purpose host isolation boundary.
 

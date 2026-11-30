@@ -94,7 +94,7 @@ def card(backend: str) -> str:
         "- qwen3-omni\n"
         "---\n\n"
         f"# {PACK_NAME}\n\n"
-        "Native AXQuant RTN NVFP4 W4A16 development checkpoint. Eligible thinker "
+        "Native AX Quant RTN NVFP4 W4A16 development checkpoint. Eligible thinker "
         "and talker attention, MLP, and expert matrices use E2M1 weights, E4M3FN "
         "block scales of 16, and an FP32 inverse global scale. Activations stay "
         "BF16. There is no W4A4, no AWQ, and no activation quantization. The "
@@ -143,7 +143,7 @@ def attach(backend: str) -> None:
 
 Changes from the upstream BF16 release:
 - Eligible thinker and talker attention, MLP, and expert weights were quantized
-  to NVFP4 W4A16 by AXQuant (round-to-nearest, block 16, no AWQ).
+  to NVFP4 W4A16 by AX Quant (round-to-nearest, block 16, no AWQ).
 - Vision, the audio encoder, code2wav, norms, token embeddings, and the LM heads
   stay at source precision.
 - joint_head.safetensors is the original BF16 joint schema head, copied unchanged.

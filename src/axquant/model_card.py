@@ -285,14 +285,14 @@ def _evidence_summary(
 
 
 _DEVELOPMENT_BANNER = (
-    "> **Development evidence — not a certified AXQuant release.** This package has conversion "
+    "> **Development evidence — not a certified AX Quant release.** This package has conversion "
     "and\n"
     "> artifact-integrity records, but it does not publish measured quality, long-context, "
     "kernel-speed,\n"
     "> or MTP-speed evidence. Do not interpret the AXQ product label as a benchmark claim."
 )
 _DEVELOPMENT_RELEASE_ROW = (
-    "| Release certification | **Not certified**; formal AXQuant M0-M8 gates are not closed |"
+    "| Release certification | **Not certified**; formal AX Quant M0-M8 gates are not closed |"
 )
 
 _MTP_ACCELERATION_STATUS_TEXT = {
@@ -328,7 +328,7 @@ def _certification_blocks(
     )
     release_row = (
         f"| Release certification | **Checkpoint Tier 1 certified** on `{certified.host_id}` "
-        f"({day}), Hub commit `{certified.hub_commit[:12]}`; the formal AXQuant M0-M8 release "
+        f"({day}), Hub commit `{certified.hub_commit[:12]}`; the formal AX Quant M0-M8 release "
         "campaign is a separate process and is not implied |"
     )
     mtp_row = _MTP_ACCELERATION_STATUS_TEXT[certified.mtp_acceleration_status]
@@ -728,7 +728,7 @@ does **not** publish a separate misleading `4bit` sibling for that base.
         )
     else:
         sidecar_blurb = (
-            "The language path is quantized under AXQuant protection floors "
+            "The language path is quantized under AX Quant protection floors "
             "(embeddings, norms, and other protected tensors remain higher precision)."
         )
     total_bpw_label = "Measured total BPW, including MTP" if has_mtp else "Measured total BPW"
@@ -758,7 +758,7 @@ does **not** publish a separate misleading `4bit` sibling for that base.
         ax_engine_section = f"""## Serve with AX Engine{" and MTP" if has_mtp else ""}
 
 After installing AX Engine, download the complete repository (see
-[AXQuant](https://github.com/defai-digital/axquant) for conversion, certificates, and
+[AX Quant](https://github.com/defai-digital/ax-quant) for conversion, certificates, and
 model-card tooling) and serve the local directory:
 
 ```bash
@@ -840,7 +840,7 @@ mtplx quickstart \\
 ```
 
 `mtplx_runtime.json` declares the canonical `qwen3-next-mtp` execution contract. This enables
-strict runtime discovery; it does not extend AXQuant quality, exactness, or speed certification to
+strict runtime discovery; it does not extend AX Quant quality, exactness, or speed certification to
 oMLX or MTPLX.
 """
     elif gemma_assistant_mtp and gemma_assistant_mtp_compatible:
@@ -869,7 +869,7 @@ for oMLX. Follow the exact checkpoint revision's Tier 2 status.
 
 This revision contains an external `gemma4_assistant` drafter, but its protected vision sidecar
 does not satisfy the normalized and indexed MLX-VLM layout. Do not enable oMLX VLM MTP for this
-revision. Rebuild the Tier 1 target with a current AXQuant converter, recompose the assistant, and
+revision. Rebuild the Tier 1 target with a current AX Quant converter, recompose the assistant, and
 publish a new immutable revision before claiming oMLX compatibility.
 """
     else:
@@ -1084,7 +1084,7 @@ mlx_lm.generate \\
   --temp 0.0
 ```
 
-MLX-LM compatibility covers standard **text/backbone inference**. It may ignore AXQuant runtime
+MLX-LM compatibility covers standard **text/backbone inference**. It may ignore AX Quant runtime
 metadata and optional sidecars (`vision.safetensors`, `mtp.safetensors`); this command therefore
 does not establish MTP acceleration or vision-language quality. The artifact records MLX
 `{mlx_version}` and MLX-LM `{mlx_lm_version}` from conversion.
@@ -1123,7 +1123,7 @@ tags:
 
 # {name} — {format_measured_bpw(manifest.measured_main_bpw)} BPW measured main
 
-An **AXQuant (AXQ)** mixed-precision MLX checkpoint for Apple Silicon, converted directly from
+An **AX Quant (AXQ)** mixed-precision MLX checkpoint for Apple Silicon, converted directly from
 the BF16 source model. {sidecar_blurb}
 
 {evidence_banner}
@@ -1138,9 +1138,9 @@ the BF16 source model. {sidecar_blurb}
 | Product family | `{product_family}` |
 | Source architecture | `{source_arch}` ({density}); text path optimized |
 | Main-model parameters | {main_parameters} logical parameters |
-| Quantizer | AXQuant `{manifest.axquant_version}` |
+| Quantizer | AX Quant `{manifest.axquant_version}` |
 | Hub budget class | `{product_class}` |
-{edition_row}| AXQuant base precision class | `{manifest.target_class}` |
+{edition_row}| AX Quant base precision class | `{manifest.target_class}` |
 | Planned storage-adjusted BPW | {manifest.effective_bpw:.4f} |
 | Measured main-model BPW | {manifest.measured_main_bpw:.4f} |
 | {total_bpw_label} | **{manifest.measured_total_bpw:.4f}** |
@@ -1370,7 +1370,7 @@ def _assert_public_consistency(directory: Path) -> None:
                 raise ArtifactError(f"public {sidecar_name} uses a different source identity")
             identities.append(sidecar.source_model)
     if any(identity.local_path for identity in identities):
-        raise ArtifactError("public AXQuant metadata contains a local source path")
+        raise ArtifactError("public AX Quant metadata contains a local source path")
     if manifest.calibration != plan.calibration:
         raise ArtifactError(
             "public artifact manifest and plan record different calibration evidence"

@@ -640,7 +640,7 @@ def build_scoreboard(
 
     return ScoreboardReport(
         certification_tier=("mtp-acceleration" if require_mtp_acceleration else "checkpoint"),
-        title=title or f"AXQuant scoreboard ({active_profile.value})",
+        title=title or f"AX Quant scoreboard ({active_profile.value})",
         plan_profile=plan_model.profile,
         profile=active_profile,
         source_model=plan_model.source_model,

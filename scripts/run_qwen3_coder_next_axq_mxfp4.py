@@ -3,7 +3,7 @@
 
 Run on df-macstudio-m2 + Ext16TR0 only:
 
-  PYTHONPATH=src /Users/devop/code/axquant/.venv/bin/python \\
+  PYTHONPATH=src /Users/devop/code/ax-quant/.venv/bin/python \\
     scripts/run_qwen3_coder_next_axq_mxfp4.py all
 
 Steps: download source, inspect, plan-manual, convert --q-mode mxfp4,
@@ -650,7 +650,7 @@ def cmd_write_certs() -> None:
             [
                 "# Qwen3-Coder-Next AXQ-MXFP4 — checkpoint Tier 1 certification",
                 "",
-                f"**Verdict:** {verdict} for AXQuant checkpoint Tier 1 on `{FACTORY_HOST_ID}`.",
+                f"**Verdict:** {verdict} for AX Quant checkpoint Tier 1 on `{FACTORY_HOST_ID}`.",
                 "**MTP acceleration Tier 2 is not applicable** (source declares no MTP).",
                 "",
                 "This certificate covers",

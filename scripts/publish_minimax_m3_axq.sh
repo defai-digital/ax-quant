@@ -23,8 +23,8 @@ unset HF_HUB_ENABLE_HF_TRANSFER || true
 REV="${MINIMAX_M3_REV:?set MINIMAX_M3_REV}"
 SNAP="${MINIMAX_M3_SNAP:-$HF_HOME/hub/models--MiniMaxAI--MiniMax-M3/snapshots/$REV}"
 ROOT="${AXQUANT_SSD_STREAM:-/Volumes/Ext16TR0/axquant-ssd-stream}"
-PY="${AXQUANT_PYTHON:-/Users/devop/code/axquant/.venv/bin/python}"
-HF="${AXQUANT_HF:-/Users/devop/code/axquant/.venv/bin/hf}"
+PY="${AXQUANT_PYTHON:-/Users/devop/code/ax-quant/.venv/bin/python}"
+HF="${AXQUANT_HF:-/Users/devop/code/ax-quant/.venv/bin/hf}"
 export PYTHONPATH="$ROOT/src${PYTHONPATH:+:$PYTHONPATH}"
 if [[ "$SKU" == "mxfp4" ]]; then
   OUT="${MINIMAX_M3_MXFP4_OUT:-/Volumes/Ext16TR0/models/AX-MiniMax-M3-MLX-AXQ-MXFP4}"

@@ -169,7 +169,7 @@ accuracy parity, or certification claim is made. No labeled quality evaluation w
 
 Source: `{REVISION}`. Source FP32 weight SHA-256: `{manifest["source_weight_sha256"]}`.
 Quantized weights: **{weight_bytes:,} bytes** versus 146,759,800 source bytes.
-AXQuant {__version__} codecs quantize {manifest["quantized_parameters"]:,}
+AX Quant {__version__} codecs quantize {manifest["quantized_parameters"]:,}
 of 36,683,526 parameters/buffers.
 Convolution kernels flatten all input/kernel dimensions per output channel, then zero-pad
 each row to a block boundary. The manifest records original shapes and padding.
@@ -197,7 +197,7 @@ synthetic text/table pages. Do not assume FP32 accuracy parity.
 ## Reference use
 
 Python 3.12/3.13. Install `torch`, `numpy`, `pillow`, `safetensors`,
-`huggingface_hub`, and `axquant[doclayout]=={__version__}`.
+`huggingface_hub`, and `ax-quant[doclayout]=={__version__}`.
 """
             + (
                 "MX decoding additionally needs `mlx==0.32.3` on Apple Silicon.\n"
@@ -238,10 +238,11 @@ FP32 model memory. This model detects regions; it does not perform OCR or parse 
 
 Weights and bundled AXDocLayout inference source retain AGPL-3.0-only, LICENSE and NOTICE.
 The RT-DETRv2 architecture attribution and pinned upstream reference remain in the
-bundled inference source NOTICE. AXQuant helper code is MIT; see AXQUANT_LICENSE.
+bundled inference source NOTICE. AX Quant helper code is licensed under Apache License 2.0
+(see AXQUANT_LICENSE).
 No training data or training code is included. Full tensor layout and file bindings
 are in `axq-manifest.json` (custom `axq-doclayout.development/1` storage schema,
-not a standard AXQuant language-model manifest or certificate).
+not a standard AX Quant language-model manifest or certificate).
 '''
         )
         shutil_license = Path(__file__).resolve().parents[1] / "LICENSE"

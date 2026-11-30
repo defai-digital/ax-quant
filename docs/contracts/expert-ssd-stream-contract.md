@@ -18,7 +18,7 @@ not 0.8 TB. That is what makes 192–512 GB Macs viable.
 
 ## On-disk contract
 
-AXQuant writes `ax_expert_stream.json` next to `config.json` / weight shards.
+AX Quant writes `ax_expert_stream.json` next to `config.json` / weight shards.
 
 ```json
 {

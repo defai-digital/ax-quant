@@ -1,4 +1,4 @@
-"""AXQ-070 product boundary: the only storage formats AXQuant writes.
+"""AXQ-070 product boundary: the only storage formats AX Quant writes.
 
 MLX packs store MXFP4 (4-bit, group 32), MXFP8 (8-bit, group 32) and BF16.
 CUDA packs store NVFP4 and BF16. Affine integer storage of any width, AWQ /
@@ -31,7 +31,7 @@ AFFINE_GROUP_OVERHEAD_BITS = 32
 
 
 def mx_storage_signature(bits: int, group_size: int | None) -> bool:
-    """True when AXQuant stores (bits, group_size) as an MX block format."""
+    """True when AX Quant stores (bits, group_size) as an MX block format."""
 
     return bits in MLX_STORAGE_MODES and group_size == MLX_GROUP_SIZE
 
@@ -50,7 +50,7 @@ def legacy_affine_storage_bpw(bits: int, group_size: int | None) -> float:
 
 
 def product_storage_bpw(bits: int, group_size: int | None) -> float:
-    """Stored bits per weight of what AXQuant 3.0 writes for (bits, group_size).
+    """Stored bits per weight of what AX Quant 3.0 writes for (bits, group_size).
 
     MXFP4 and MXFP8 store one E8M0 scale per 32 weights (4.25 / 8.25 BPW).
     Other signatures cannot be written any more and keep the affine formula so
@@ -98,7 +98,7 @@ def mlx_storage_mode(allocation: Allocation) -> str:
     reason = mlx_storage_violation(allocation.bits, allocation.method, allocation.group_size)
     if reason is not None or allocation.bits >= 16:
         raise PlanningError(
-            f"AXQ-070: AXQuant writes only {MLX_FORMATS_SUMMARY}; "
+            f"AXQ-070: AX Quant writes only {MLX_FORMATS_SUMMARY}; "
             f"{allocation.module_path} requests {reason or 'no quantization'}"
         )
     return MLX_STORAGE_MODES[allocation.bits]
@@ -119,7 +119,7 @@ def require_mlx_product_storage(allocations: Iterable[Allocation]) -> None:
             for reason, paths in sorted(violations.items())
         )
         raise PlanningError(
-            f"AXQ-070: AXQuant writes only {MLX_FORMATS_SUMMARY}. Quantized MLX "
+            f"AXQ-070: AX Quant writes only {MLX_FORMATS_SUMMARY}. Quantized MLX "
             f"allocations must be 4-bit MXFP4 or 8-bit MXFP8 at group {MLX_GROUP_SIZE}; "
             f"this plan has {detail}"
         )

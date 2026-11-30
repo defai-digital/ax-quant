@@ -643,7 +643,7 @@ def test_loaded_plan_rejects_inconsistent_summary_and_identity_fields() -> None:
 def test_plan_rejects_a_loaded_allocation_below_its_protection_floor() -> None:
     # `plan_quantization` always emits a compliant plan, so this exercises
     # the defense-in-depth backstop on `QuantizationPlan` itself: a plan
-    # loaded from disk (e.g. hand-edited JSON fed to `axquant convert`) with
+    # loaded from disk (e.g. hand-edited JSON fed to `ax-quant convert`) with
     # a protected role pushed below its floor must fail to validate, not
     # silently reach conversion.
     report = architecture_prior_report(_inventory(), profile=ProfileName.AGENT_CODING)

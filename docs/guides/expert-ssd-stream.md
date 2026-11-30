@@ -1,12 +1,12 @@
 # AX Expert SSD Stream v1
 
-AXQuant can describe fused MoE expert stacks that AX Engine should page from SSD one layer at a
+AX Quant can describe fused MoE expert stacks that AX Engine should page from SSD one layer at a
 time. The native path is intended for Super-class checkpoints whose quantized expert table is
 larger than the target Mac's unified memory, and for large Flash MoE packs that still fit
 resident but leave little room for KV. Qwen3.8-2.4T-A95B and DeepSeek V4 Flash are the
 stream-capable adapters.
 
-This document expands the shared v1 contract. AXQuant emits the artifact metadata; successful
+This document expands the shared v1 contract. AX Quant emits the artifact metadata; successful
 loading of a real Qwen 3.8 pack remains gated on the corresponding AX Engine implementation and
 runtime validation. Outputs are development evidence and carry no quality or certification claim.
 
@@ -31,13 +31,13 @@ The default is `auto`.
 Examples:
 
 ```bash
-axquant convert \
+ax-quant convert \
   --model /models/Qwen3.8-2.4T-A95B \
   --plan qwen38-plan.json \
   --expert-stream required \
   --output ./AX-Qwen3.8-2.4T-A95B-MLX-AXQ-2bit
 
-axquant quantize /models/packed-moe-bf16 \
+ax-quant quantize /models/packed-moe-bf16 \
   --expert-stream auto \
   --output ./packed-moe-axq
 ```

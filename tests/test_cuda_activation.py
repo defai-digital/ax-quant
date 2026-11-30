@@ -156,7 +156,7 @@ def test_w4a4_cli_requires_calibration_before_output(expert_source: Path) -> Non
 def test_ocr_smoke_rejects_repetitive_prefix_even_with_expected_text() -> None:
     from scripts.smoke_cuda_ocr import require_smoke_text
 
-    expected = "AXQuant NVFP4\nInvoice 12345\nTotal USD 42.50"
+    expected = "AX Quant NVFP4\nInvoice 12345\nTotal USD 42.50"
     require_smoke_text(expected)
     with pytest.raises(RuntimeError, match="repetitive"):
         require_smoke_text("1.\n1.\n1.\n" + expected)

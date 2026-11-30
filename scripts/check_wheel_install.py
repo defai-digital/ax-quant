@@ -35,14 +35,14 @@ def main() -> None:
             check=True,
             timeout=300,
         )
-        artifacts = list(wheels.glob("axquant-*.whl"))
+        artifacts = list(wheels.glob("ax_quant-*.whl"))
         if len(artifacts) != 1:
-            raise RuntimeError("expected exactly one AXQuant wheel")
+            raise RuntimeError("expected exactly one AX Quant wheel")
         install = work / "venv"
         venv.EnvBuilder(with_pip=True).create(install)
         scripts = install / ("Scripts" if os.name == "nt" else "bin")
         python = scripts / ("python.exe" if os.name == "nt" else "python")
-        cli = scripts / ("axquant.exe" if os.name == "nt" else "axquant")
+        cli = scripts / ("ax-quant.exe" if os.name == "nt" else "ax-quant")
         subprocess.run(
             [str(python), "-m", "pip", "install", str(artifacts[0])],
             cwd=work,
@@ -66,7 +66,11 @@ from axquant.conversion_formats import MLX_FORMATS, format_ladder
 from axquant.ladders import list_ladders
 
 assert Path(axquant.__file__).resolve().is_relative_to(Path(sys.prefix).resolve())
-assert axquant.__version__ == importlib.metadata.version('axquant')
+dist = importlib.metadata.distribution('ax-quant')
+assert dist.metadata['Name'] == 'ax-quant'
+assert dist.metadata['License-Expression'] == 'Apache-2.0'
+assert set(dist.metadata.get_all('License-File')) == {'LICENSE', 'THIRD_PARTY_NOTICES.md'}
+assert axquant.__version__ == dist.version
 assert list_ladders(), 'packaged ladder data missing'
 for name in MLX_FORMATS:
     assert _build_parser().parse_args(['quantize', 'local-model', '--format', name]).format == name
@@ -80,15 +84,17 @@ for name in ('mlx', 'mlx_lm', 'torch'):
             check=True,
             timeout=60,
         )
-        for args, expected in [
-            (["--version"], "axquant "),
-            (["formats", "--backend", "mlx"], "mxfp8"),
-            (["formats", "--backend", "cuda"], "NVFP4"),
-            (["quantize", "--help"], "--format"),
-            (["quantize-cuda", "--help"], "nvfp4"),
+        legacy_cli = cli.with_name(cli.name.replace("ax-quant", "axquant"))
+        for command, args, expected in [
+            (cli, ["--version"], "ax-quant "),
+            (legacy_cli, ["--version"], "axquant "),
+            (cli, ["formats", "--backend", "mlx"], "mxfp8"),
+            (cli, ["formats", "--backend", "cuda"], "NVFP4"),
+            (cli, ["quantize", "--help"], "--format"),
+            (cli, ["quantize-cuda", "--help"], "nvfp4"),
         ]:
             result = subprocess.run(
-                [str(cli), *args],
+                [str(command), *args],
                 cwd=work,
                 env=env,
                 check=True,

@@ -46,7 +46,7 @@ MtpAccelerationStatus = Literal[
     "certified-see-tier2-record",
 ]
 
-# Capability-gated multimodal claim statuses (AXQuant 1.8.0 best practice):
+# Capability-gated multimodal claim statuses (AX Quant 1.8.0 best practice):
 #   not-applicable     — modality not supported / not shipped in this pack
 #   present-not-certified — weights may be present/protected; no smoke or quality claim
 #   smoke-certified    — bound runtime generation/transcription smoke only

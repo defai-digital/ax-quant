@@ -1,7 +1,7 @@
 """Kernel-latency measurement harness for latency-aware planning (ADR-0003).
 
 Times decode-shaped (batch 1) and prefill-shaped GEMMs per executable
-``(bits, group size)`` configuration on the current host. Every AXQuant
+``(bits, group size)`` configuration on the current host. Every AX Quant
 quantized method packs to the same portable affine layout, so one timing per
 ``(bits, group)`` covers affine, DWQ, AWQ, GPTQ, and act-order GPTQ alike —
 the table records the packing-equivalence class, not the refinement recipe.

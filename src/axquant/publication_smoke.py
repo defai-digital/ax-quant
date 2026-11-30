@@ -178,7 +178,7 @@ def agreement_passes(agreed: int | None, total: int | None) -> bool:
 
 
 def runtime_payload_sha256(directory: str | Path) -> str:
-    """Digest every file a runtime may read; AXQuant evidence files are excluded."""
+    """Digest every file a runtime may read; AX Quant evidence files are excluded."""
 
     pack = Path(directory).resolve()
     try:

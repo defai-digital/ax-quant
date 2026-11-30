@@ -1,9 +1,9 @@
 # Third-Party Notices and Research References
 
-AXQuant is an independent implementation. It does not vendor third-party quantizer source code,
+AX Quant is an independent implementation. It does not vendor third-party quantizer source code,
 tests, calibration data, model weights, or generated sensitivity metadata.
 
-AXQuant itself is distributed under the MIT License. Direct runtime and optional MLX dependencies
+AX Quant itself is distributed under the Apache License 2.0. Direct runtime and optional MLX dependencies
 retain their own licenses:
 
 - MLX: <https://github.com/ml-explore/mlx>
@@ -28,6 +28,6 @@ Research and public-method references:
 These references provide research context. Their inclusion does not claim implementation
 equivalence, reproduced results, or endorsement.
 
-mlx-optiq is an externally attributed comparison baseline only. AXQuant does not copy, translate,
+mlx-optiq is an externally attributed comparison baseline only. AX Quant does not copy, translate,
 decompile, or repackage its implementation, tests, prose, calibration data, or generated
 metadata, and does not claim to be its official successor.

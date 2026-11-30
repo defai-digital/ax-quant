@@ -901,7 +901,7 @@ def plan_quantization(
         report.architecture_profile.support_level != ArchitectureSupportLevel.SUPPORTED
         and not request.allow_unmeasured
     ):
-        raise PlanningError("AXQuant release planning requires a supported architecture adapter")
+        raise PlanningError("AX Quant release planning requires a supported architecture adapter")
     weights_model = (
         objective_for(request.profile)
         if objective_weights is None

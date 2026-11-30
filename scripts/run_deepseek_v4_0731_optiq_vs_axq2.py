@@ -570,7 +570,7 @@ def cmd_report() -> None:
             "| Protocol | Greedy, temperature `0`, thinking off, factory development suites |",
             "",
             "Product question: on the same Mac Studio, how does the mlx-community "
-            + "OptiQ 2-bit streaming pack compare to the AXQuant 1.9.0 AXQ 2-bit resident "
+            + "OptiQ 2-bit streaming pack compare to the AX Quant 1.9.0 AXQ 2-bit resident "
             + "pack for short QA and decode speed?",
             "",
             f"**Short answer:** factory-suite mean score AXQ `{a_mean:.3f}` vs OptiQ "

@@ -37,7 +37,7 @@ hf download meta-models/Muse-Glimmer-30B \
   --local-dir $WORK/src-muse-glimmer-30b
 
 # 4-bit language trunk
-axquant quantize --model $WORK/src-muse-glimmer-30b \
+ax-quant quantize --model $WORK/src-muse-glimmer-30b \
   --model-id meta-models/Muse-Glimmer-30B \
   --revision a4e59da52a7bc87ae7251dd5545c0dd437c44b68 \
   --target-bpw 4.0 --ladder prior --profile general \

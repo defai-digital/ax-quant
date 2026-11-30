@@ -74,9 +74,9 @@ def test_protection_floors_match_planner_policy() -> None:
 def test_commands_stay_on_mlx_and_keep_mtp_protected(tmp_path: Path) -> None:
     commands = axquant_commands(Path("/models/Qwen3.8-27B-bf16"), tmp_path)
     flat = [" ".join(command) for command in commands]
-    assert all(command[0] == "axquant" for command in commands)
+    assert all(command[0] == "ax-quant" for command in commands)
     assert not any("plan-cuda" in command or "convert-cuda" in command for command in flat)
-    plan = next(command for command in flat if command.startswith("axquant plan "))
+    plan = next(command for command in flat if command.startswith("ax-quant plan "))
     convert = flat[-1]
     assert "--mtp protected" in plan
     assert "--bits 8,16" in plan

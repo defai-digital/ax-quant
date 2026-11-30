@@ -944,7 +944,7 @@ def _run(args: argparse.Namespace) -> int:
         model_ref = args.model_option or args.model_positional
         if not model_ref:
             raise PlanningError(
-                "quantize requires a model: `axquant quantize MODEL` or `--model PATH|HUB_ID`"
+                "quantize requires a model: `ax-quant quantize MODEL` or `--model PATH|HUB_ID`"
             )
         if (
             args.model_option

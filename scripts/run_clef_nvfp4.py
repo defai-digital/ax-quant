@@ -43,7 +43,7 @@ NOTICE = """This directory is a quantized CUDA derivative of {source}.
 
 Changes from the upstream BF16 release:
 - Eligible language attention and MLP weights were quantized to NVFP4 W4A16
-  by AXQuant (round-to-nearest, block 16, no AWQ).
+  by AX Quant (round-to-nearest, block 16, no AWQ).
 - Vision, norms, token embeddings, and the LM head stay at source precision.
 - joint_head.safetensors is the original BF16 joint schema head, copied unchanged.
 - Activations are not quantized.
@@ -115,7 +115,7 @@ def card(size: str, backend: str) -> str:
         "- decision-model\n"
         "---\n\n"
         f"# {name}\n\n"
-        "Native AXQuant RTN NVFP4 W4A16 development checkpoint. Eligible language "
+        "Native AX Quant RTN NVFP4 W4A16 development checkpoint. Eligible language "
         "attention and MLP matrices use E2M1 weights, E4M3FN block scales of 16, "
         "and an FP32 inverse global scale. Activations stay BF16. There is no AWQ "
         "and no activation quantization. The checkpoint uses the public "

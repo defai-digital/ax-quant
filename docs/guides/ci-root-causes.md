@@ -1,7 +1,7 @@
 # GitHub Actions root causes (historical red runs)
 
 This document explains **why**
-[github.com/defai-digital/axquant/actions](https://github.com/defai-digital/axquant/actions)
+[github.com/defai-digital/ax-quant/actions](https://github.com/defai-digital/ax-quant/actions)
 showed a long streak of red runs, what was fixed in code, and what still needs
 operator configuration.
 
@@ -19,7 +19,8 @@ fixes) looked like this:
 | **Release** | GitHub Release / dist often succeeded while **PyPI publish failed** on missing Trusted Publishing |
 
 **Current tip:** CI on `main` and tag Releases (including PyPI when `ENABLE_PYPI_PUBLISH=true`)
-are the live gates. PyPI is published for axquant; see §5.
+are the live gates. See §5 for the published package and the renamed
+distribution's Trusted Publisher settings.
 
 macOS **`test`** (MLX) was frequently green while Ubuntu **`lint`** and
 **`python-compatibility`** were red — a classic “works on my Mac” split.
@@ -75,7 +76,7 @@ references raised “requires the MLX backend” instead of the intended
 **What broke**
 
 Lazy imports of `mlx`, `mlx_lm`, and `transformers` are intentional (optional
-`axquant[mlx]`). Without stubs on the Ubuntu runner, mypy reported
+`ax-quant[mlx]`). Without stubs on the Ubuntu runner, mypy reported
 `import-not-found` for those modules. Ruff failures often short-circuited the
 lint job **before** mypy ran, so this stayed latent for many commits.
 
@@ -105,9 +106,11 @@ PATH-isolated non-MLX pytest** the way CI does.
 
 ### 5. Release: PyPI Trusted Publishing (operator config)
 
-**Status (Aug 2026)**
+**Distribution names**
 
-- **PyPI is live:** https://pypi.org/project/axquant/ (`pip install axquant`).
+- Releases through 3.0.1 are available under the original
+  [`axquant` PyPI project](https://pypi.org/project/axquant/). The renamed
+  source builds `ax-quant`. See [Install](../../README.md#install).
 - **GitHub Releases** carry the same wheel/sdist (+ SHA256SUMS) for each tag.
 - **GitHub Packages tab is empty on purpose.** That UI is for npm, containers,
   Maven, NuGet, RubyGems — not the public Python index. Install Python packages
@@ -125,16 +128,16 @@ environment: MISSING
 **Workflow behaviour (in-repo)**
 
 The `pypi` job runs only when the repository variable `ENABLE_PYPI_PUBLISH` is
-exactly `true` (now set). If that variable is unset, tag Releases still complete
+exactly `true`. If that variable is unset, tag Releases still complete
 green with GitHub assets only. Turning the variable on without a matching
 Trusted Publisher on pypi.org reds the Release.
 
-**Operator steps (already done for axquant; keep for new repos)**
+**Publisher configuration for the renamed distribution**
 
 1. Sign in and open https://pypi.org/manage/account/publishing/.
 2. Add a GitHub publisher:
-   - PyPI project name: `axquant`
-   - Owner: `defai-digital`, Repository: `axquant`
+   - PyPI project name: `ax-quant`
+   - Owner: `defai-digital`, Repository: `ax-quant`
    - Workflow: `release.yml`
    - Environment: leave empty (the `pypi` job does not set one)
 3. Repeat for TestPyPI if you use `v*rc*` tags.

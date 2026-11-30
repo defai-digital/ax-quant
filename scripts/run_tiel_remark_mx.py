@@ -216,7 +216,8 @@ def refuse_inflight_convert() -> None:
         if len(parts) != 2:
             continue
         pid, cmd = parts
-        if "axquant convert" in cmd and pid.strip() != str(os.getpid()):
+        converting = "axquant convert" in cmd or "ax-quant convert" in cmd
+        if converting and pid.strip() != str(os.getpid()):
             raise SystemExit(f"another axquant convert holds memory (pid {pid}): {cmd[:120]}")
 
 

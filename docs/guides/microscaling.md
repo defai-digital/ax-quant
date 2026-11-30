@@ -1,6 +1,6 @@
 # MXFP4 and MXFP8
 
-AXQuant supports these formats through different execution surfaces. A format
+AX Quant supports these formats through different execution surfaces. A format
 name does not establish runtime compatibility, measured sensitivity, or quality
 certification.
 
@@ -20,12 +20,12 @@ they do not add MXFP6 support to MLX or AX Engine, or validate every AXQ model f
 There is no verified AXQ MXFP6 publication path at present. A new path requires an explicit
 runtime contract and exact-checkpoint load, generation, and modality checks.
 
-| Format | Elements | Shared scale | AXQuant surface | Runtime status |
+| Format | Elements | Shared scale | AX Quant surface | Runtime status |
 | --- | --- | --- | --- | --- |
 | MXFP4 | E2M1, 4 bits | E8M0 per 32 values | Existing measured planner method and MLX conversion | Existing family-specific runtime gates |
 | MXFP8 | E4M3, 8 bits | E8M0 per 32 values | MLX physical repacking with `convert --q-mode mxfp8` | MLX native; AX Engine compatibility must be independently checked |
 
-The OCP standard also defines E5M2 MXFP8. AXQuant's native MXFP8 surface uses
+The OCP standard also defines E5M2 MXFP8. AX Quant's native MXFP8 surface uses
 MLX's E4M3 encoding. The existing affine6/affine8 formats are different formats.
 For aligned tensors, the element payload plus scales occupy 4.25 and 8.25
 bits per value respectively; headers and protected tensors add overhead.
@@ -47,7 +47,7 @@ by the measured planner or explicitly with `--q-mode mxfp4`. MXFP8 uses an
 existing plan's unrefined affine8 allocations at group size 32:
 
 ```bash
-axquant convert --model /path/to/source --plan work/plan.json \
+ax-quant convert --model /path/to/source --plan work/plan.json \
   --q-mode mxfp8 --allow-unmeasured --ax-engine-manifest skip \
   --output /path/to/output-mxfp8
 ```

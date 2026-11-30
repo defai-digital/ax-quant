@@ -335,7 +335,7 @@ def build_benchmark_evidence_index(
     direct = bundles.get(BenchmarkEvidenceKind.AXQUANT_MTP_OFF)
     mtp = bundles.get(BenchmarkEvidenceKind.AXQUANT_MTP_ON)
     if direct is not None and mtp is not None and not same_model_identity(direct.model, mtp.model):
-        issues.append("AXQuant MTP-off/on evidence does not use the identical checkpoint")
+        issues.append("AX Quant MTP-off/on evidence does not use the identical checkpoint")
 
     return BenchmarkEvidenceIndex(
         profile=request.profile,

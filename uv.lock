@@ -102,7 +102,7 @@ wheels = [
 ]
 
 [[package]]
-name = "axquant"
+name = "ax-quant"
 version = "3.0.1"
 source = { editable = "." }
 dependencies = [

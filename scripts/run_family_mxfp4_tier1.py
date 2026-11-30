@@ -3,7 +3,7 @@
 
 Run on df-macstudio-m2 + Ext16TR0 only:
 
-  PYTHONPATH=src /Users/devop/code/axquant/.venv/bin/python \\
+  PYTHONPATH=src /Users/devop/code/ax-quant/.venv/bin/python \\
     scripts/run_family_mxfp4_tier1.py --family ornith all
 
 One large convert at a time. T1 quality is mlx-lm (Ornith/Holo3). Glimmer has
@@ -677,7 +677,7 @@ def cmd_write_certs(spec: dict[str, Any]) -> None:
             [
                 f"# {spec['display_name']} — checkpoint Tier 1 certification",
                 "",
-                f"**Verdict:** {verdict} for AXQuant checkpoint Tier 1 on `{FACTORY_HOST_ID}`.",
+                f"**Verdict:** {verdict} for AX Quant checkpoint Tier 1 on `{FACTORY_HOST_ID}`.",
                 "",
                 "| Field | Value |",
                 "| --- | --- |",

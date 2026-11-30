@@ -299,7 +299,7 @@ def test_quick_convert_binds_recipe_bundle(
     )
     plan_path = tmp_path / "bundle-plan.json"
     write_data(plan_path, plan)
-    # axquant plan writes the source binding beside its plan; a bundle
+    # ax-quant plan writes the source binding beside its plan; a bundle
     # exported without it cannot verify a local conversion (AXQ-048).
     write_source_plan_binding(plan_path.parent, plan, qwen36_model_dir)
     bundle_path = export_recipe_bundle(

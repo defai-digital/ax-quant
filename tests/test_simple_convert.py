@@ -127,8 +127,8 @@ def test_simple_convert_help_cli(tmp_path: Path) -> None:
     assert main(["simple-convert-help", "--output", str(out)]) == 0
     text = out.read_text(encoding="utf-8")
     assert "Two doors" in text
-    assert "axquant quantize" in text
-    assert "python -m pip install 'axquant[mlx]'" in text
+    assert "ax-quant quantize" in text
+    assert "python -m pip install 'ax-quant[mlx]'" in text
     assert "Do not clone this repository" in text
     assert simple_convert_help_markdown() == text
 
@@ -200,7 +200,7 @@ def test_simple_convert_recipe_uses_its_target_and_rejects_override(
     )
     plan_path = tmp_path / "plan.json"
     write_data(plan_path, plan)
-    # axquant plan writes the source binding beside its plan; a bundle
+    # ax-quant plan writes the source binding beside its plan; a bundle
     # exported without it cannot verify a local conversion (AXQ-048).
     write_source_plan_binding(plan_path.parent, plan, qwen36_model_dir)
     bundle_path = export_recipe_bundle(

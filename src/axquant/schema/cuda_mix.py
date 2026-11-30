@@ -1,6 +1,6 @@
 """Historical contracts for the retired CUDA mixed NVFP4/FP8 six-bit lane (AXQ-058).
 
-AXQ-070 retired the lane: AXQuant writes only CUDA NVFP4 and BF16. These models
+AXQ-070 retired the lane: AX Quant writes only CUDA NVFP4 and BF16. These models
 stay so existing ``NVFP4-FP8-6bit`` manifests remain readable and auditable; no
 conversion support remains.
 """

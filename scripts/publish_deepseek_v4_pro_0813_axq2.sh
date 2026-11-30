@@ -29,10 +29,10 @@ REPO="${DSV4_PRO_AXQ2_REPO:-AutomatosX/AX-DeepSeek-V4-Pro-0813-MLX-AXQ-2bit-MTP}
 ROOT="${AXQUANT_SSD_STREAM:-/Volumes/Ext16TR0/axquant-ssd-stream}"
 CARD="${DSV4_PRO_AXQ2_CARD:-$ROOT/docs/hub-cards/AX-DeepSeek-V4-Pro-0813-MLX-AXQ-2bit-MTP.md}"
 if [[ ! -f "$CARD" ]]; then
-  CARD=/Users/devop/code/axquant/docs/hub-cards/AX-DeepSeek-V4-Pro-0813-MLX-AXQ-2bit-MTP.md
+  CARD=/Users/devop/code/ax-quant/docs/hub-cards/AX-DeepSeek-V4-Pro-0813-MLX-AXQ-2bit-MTP.md
 fi
-PY="${AXQUANT_PYTHON:-/Users/devop/code/axquant/.venv/bin/python}"
-HF="${AXQUANT_HF:-/Users/devop/code/axquant/.venv/bin/hf}"
+PY="${AXQUANT_PYTHON:-/Users/devop/code/ax-quant/.venv/bin/python}"
+HF="${AXQUANT_HF:-/Users/devop/code/ax-quant/.venv/bin/hf}"
 export PYTHONPATH="$ROOT/src${PYTHONPATH:+:$PYTHONPATH}"
 
 if [[ ! -f "$OUT/axquant_manifest.json" || ! -f "$OUT/ax_expert_stream.json" || ! -f "$OUT/mtp.safetensors" ]]; then

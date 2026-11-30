@@ -272,7 +272,7 @@ def _torch() -> Any:
     try:
         import torch
     except ImportError as exc:
-        raise ArtifactError("NVFP4 checkpoint serialization requires axquant[cuda]") from exc
+        raise ArtifactError("NVFP4 checkpoint serialization requires ax-quant[cuda]") from exc
     return torch
 
 

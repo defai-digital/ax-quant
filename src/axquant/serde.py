@@ -44,7 +44,7 @@ def _require_schema_version[ModelT: BaseModel](
 ) -> None:
     """Fail closed when a persisted artifact omits its ``schema_version`` key.
 
-    Every AXQuant model with a ``schema_version`` field declares it as
+    Every AX Quant model with a ``schema_version`` field declares it as
     ``Literal["...vN"] = "...vN"`` so in-repo code can construct instances
     without repeating the literal. That convenience also means Pydantic
     accepts a JSON payload with the key missing exactly as happily as one

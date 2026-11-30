@@ -55,7 +55,7 @@ tags:
 
 # {repo_id}
 
-This is an AXQuant exact-checkpoint **non-MTP direct-decode certification candidate**. It is
+This is an AX Quant exact-checkpoint **non-MTP direct-decode certification candidate**. It is
 certified only when the bundled `certification/audit.json` exists, reports `release_ready: true`,
 and passes N0-N8 for this exact artifact. No family-wide or MTP claim is made.
 

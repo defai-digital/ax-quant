@@ -1,8 +1,11 @@
-# AXQuant CLI reference
+# AX Quant CLI reference
 
-Every `axquant` subcommand in one table. Run `axquant COMMAND --help` for the full
+Every `ax-quant` subcommand in one table. Run `ax-quant COMMAND --help` for the full
 options of any command. The six entry points most users need are `quantize`,
 `inspect`, `analyze`, `plan`, `convert`, and `verify-cert`.
+
+The published 3.0.1 release provides these commands through `axquant`. See the
+[installation guide](../README.md#install) for both distributions.
 
 | Command | Purpose | Current maturity |
 | --- | --- | --- |
@@ -98,11 +101,11 @@ options of any command. The six entry points most users need are `quantize`,
 | `publish` | Preview or execute a guarded Hugging Face upload | Implemented |
 | `verify-reproduction` | Verify regenerated weight bytes and bound provenance | Implemented |
 | `verify-cert` | Offline-check a public certificate and optional artifact bundle with a machine-readable verdict | Implemented; exits nonzero on any inconsistent binding |
-| `name` | Generate the recommended AXQuant model name | Implemented |
+| `name` | Generate the recommended AX Quant model name | Implemented |
 
 ## Discover conversion options
 
-`axquant --version` prints the installed toolkit version. `axquant formats`
+`ax-quant --version` prints the installed toolkit version. `ax-quant formats`
 lists the primary MLX presets and CUDA NVFP4 workflow; use `--backend mlx` or
 `--backend cuda` to narrow the list. These are offline help commands, not host
-capability checks or runtime qualification. AXQuant 3.0 lists MLX `mxfp4` and `mxfp8` and CUDA NVFP4 only.
+capability checks or runtime qualification. AX Quant 3.0 lists MLX `mxfp4` and `mxfp8` and CUDA NVFP4 only.

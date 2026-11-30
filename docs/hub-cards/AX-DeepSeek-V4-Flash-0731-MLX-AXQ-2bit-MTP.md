@@ -20,14 +20,14 @@ tags:
 
 # AX-DeepSeek-V4-Flash-0731-MLX-AXQ-2bit-MTP
 
-**Development / experimental** AXQuant 2-bit pack of
+**Development / experimental** AX Quant 2-bit pack of
 [`deepseek-ai/DeepSeek-V4-Flash-0731`](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-0731)
 @ `7872f01b1d1fe23eabc4c98b48bffcef5a386062`.
 
 Converted on a factory Mac Studio (M2 Ultra, 192 GB) from the native FP8
 0731 source (`quant_method=fp8`). Product class `2bit-experimental`.
-Recipe: AXQuant manual
-[`deepseek-v4-experimental-2bit-v0.1.yaml`](https://github.com/defai-digital/axquant/blob/main/examples/deepseek-v4-experimental-2bit-v0.1.yaml)
+Recipe: AX Quant manual
+[`deepseek-v4-experimental-2bit-v0.1.yaml`](https://github.com/defai-digital/ax-quant/blob/main/examples/deepseek-v4-experimental-2bit-v0.1.yaml)
 (uniform 2-bit trunk). MTP sidecar is packaged (`mtp.safetensors`).
 
 > This is **not** the older `DeepSeek-V4-Flash` Hub pack. Do not treat
@@ -36,7 +36,7 @@ Recipe: AXQuant manual
 
 ## Recipe (uniform v0.1)
 
-This is the AXQuant assignment that scored best among 2-bit-class converts
+This is the AX Quant assignment that scored best among 2-bit-class converts
 on the factory `v-extract` suite. Later mixed / attention-6 / shared-4-bit
 recipes scored worse and are not this pack.
 
@@ -57,7 +57,7 @@ recipes scored worse and are not this pack.
 | Weight bytes | `122,212,298,775` |
 | Source | `deepseek-ai/DeepSeek-V4-Flash-0731@7872f01b1d1fe23eabc4c98b48bffcef5a386062` |
 | Convert host | factory Mac Studio (M2 Ultra, 192 GB) |
-| AXQuant | `1.9.0` |
+| AX Quant | `1.9.0` |
 
 ## Claims
 
@@ -73,9 +73,9 @@ recipes scored worse and are not this pack.
 
 Requires `AX_ENGINE_2BIT_EXPERIMENTAL=1` for AX Engine native serve.
 Certificate:
-[deepseek-v4-flash-0731-axq2-tier1.md](https://github.com/defai-digital/axquant/blob/main/docs/certifications/deepseek-v4-flash-0731-axq2-tier1.md).
+[deepseek-v4-flash-0731-axq2-tier1.md](https://github.com/defai-digital/ax-quant/blob/main/docs/certifications/deepseek-v4-flash-0731-axq2-tier1.md).
 Comparison vs OptiQ 2-bit:
-[optiq2-vs-axq2-v190](https://github.com/defai-digital/axquant/blob/main/docs/reports/deepseek-v4-flash-0731-optiq2-vs-axq2-v190.md).
+[optiq2-vs-axq2-v190](https://github.com/defai-digital/ax-quant/blob/main/docs/reports/deepseek-v4-flash-0731-optiq2-vs-axq2-v190.md).
 
 ## Runtime and MTP policy
 
@@ -97,4 +97,4 @@ run the text backbone but does not activate this sidecar.
 
 ## Attribution
 
-Base weights © DeepSeek. Quantization by AXQuant (development).
+Base weights © DeepSeek. Quantization by AX Quant (development).

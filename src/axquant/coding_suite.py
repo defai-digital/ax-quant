@@ -904,7 +904,7 @@ def load_coding_payloads(
     if suite.dataset_sha256 != stable_sha256(suite.task_shards):
         raise ArtifactError("coding suite dataset digest does not bind its shard checksums")
     if suite.sandbox_profile_sha256 != SANDBOX_PROFILE_SHA256:
-        raise ArtifactError("coding suite sandbox policy does not match this AXQuant version")
+        raise ArtifactError("coding suite sandbox policy does not match this AX Quant version")
     payloads: list[CodingTaskPayload] = []
     for shard_name, expected_sha256 in suite.task_shards.items():
         try:

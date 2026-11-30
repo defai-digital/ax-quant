@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Download (if needed) and convert a Hub model to normalized MLX BF16 for AXQuant.
+"""Download (if needed) and convert a Hub model to normalized MLX BF16 for AX Quant.
 
 Sentence-Transformers / embedding exports often store weights without the
 ``model.`` prefix. This helper remaps keys (including multi-shard checkpoints)
 before ``mlx_lm convert``. Qwen3-ASR sources are normalized through the public
 MLX-Audio STT converter so duplicated tied weights and convolution layouts match
-the runtime model before AXQuant inspection and planning.
+the runtime model before AX Quant inspection and planning.
 """
 
 from __future__ import annotations

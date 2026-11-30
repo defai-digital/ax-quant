@@ -202,7 +202,7 @@ def validate_evaluations(
     if not same_model_identity(candidate_direct.model, candidate.model):
         issue(
             "candidate_direct.model",
-            "MTP speedup requires the identical AXQuant checkpoint",
+            "MTP speedup requires the identical AX Quant checkpoint",
         )
     if candidate_direct.runtime != candidate.runtime:
         issue(

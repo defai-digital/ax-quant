@@ -14,7 +14,7 @@ Do not share credentials, private paths or model weights.
 
 ## Environment
 
-- AXQuant and Python versions (`python -m pip show axquant`):
+- AX Quant version (`ax-quant --version`) and Python version (`python --version`):
 - OS and hardware:
 - Model architecture and source revision (if public):
 - Format and runtime/dependency versions:

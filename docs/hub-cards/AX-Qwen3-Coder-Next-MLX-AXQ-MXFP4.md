@@ -19,14 +19,14 @@ tags:
 
 # AX-Qwen3-Coder-Next-MLX-AXQ-MXFP4 — 4.32 BPW measured main
 
-An **AXQuant (AXQ)** mixed-precision MLX checkpoint for Apple Silicon, converted directly from
-the BF16 source model. The language path is quantized under AXQuant protection floors (embeddings, norms, and other protected tensors remain higher precision).
+An **AX Quant (AXQ)** mixed-precision MLX checkpoint for Apple Silicon, converted directly from
+the BF16 source model. The language path is quantized under AX Quant protection floors (embeddings, norms, and other protected tensors remain higher precision).
 
 > **Checkpoint Tier 1 (historical record, withdrawn 2026-10-03)** issued on factory Mac Studio (M2 Ultra, 192 GB) (2026-08-18) for this exact
 > revision — measured size against a matched uniform baseline, quality retention, and
 > conversion integrity. Tier 1 is a checkpoint claim, **not** a speed claim: MTP
 > acceleration is **not certified**; no MTP speedup claim for this checkpoint.
-> See the [checkpoint Tier 1 certificate](https://github.com/defai-digital/axquant/blob/main/docs/certifications/qwen3-coder-next-axq-mxfp4-tier1.md) for the bound evidence and thresholds.
+> See the [checkpoint Tier 1 certificate](https://github.com/defai-digital/ax-quant/blob/main/docs/certifications/qwen3-coder-next-axq-mxfp4-tier1.md) for the bound evidence and thresholds.
 
 
 ## Model details
@@ -38,9 +38,9 @@ the BF16 source model. The language path is quantized under AXQuant protection f
 | Product family | `qwen3-next` |
 | Source architecture | `Qwen3NextForCausalLM` (mixture of experts (MoE)); text path optimized |
 | Main-model parameters | 79.67B logical parameters |
-| Quantizer | AXQuant `1.9.0` |
+| Quantizer | AX Quant `1.9.0` |
 | Hub budget class | `MXFP4` |
-| AXQuant base precision class | `5p6bpw` |
+| AX Quant base precision class | `5p6bpw` |
 | Planned storage-adjusted BPW | 5.0590 |
 | Measured main-model BPW | 4.3154 |
 | Measured total BPW | **4.3154** |
@@ -95,7 +95,7 @@ mlx_lm.generate \
   --temp 0.0
 ```
 
-MLX-LM compatibility covers standard **text/backbone inference**. It may ignore AXQuant runtime
+MLX-LM compatibility covers standard **text/backbone inference**. It may ignore AX Quant runtime
 metadata and optional sidecars (`vision.safetensors`, `mtp.safetensors`); this command therefore
 does not establish MTP acceleration or vision-language quality. The artifact records MLX
 `0.32.0` and MLX-LM `0.31.3` from conversion.
@@ -140,7 +140,7 @@ establish MTP acceleration or vision-language quality.
 | Vision-language quality | Not applicable (vision disabled for this pack) |
 | Speech-recognition quality | Not applicable (audio disabled for this pack) |
 | Long-context quality | 262,144-token capacity is config metadata, not a validated claim |
-| Release certification | **Checkpoint Tier 1 (historical record, withdrawn 2026-10-03)** issued on factory Mac Studio (M2 Ultra, 192 GB) (2026-08-18), Hub commit `b7ceed0036af`; the formal AXQuant M0-M8 release campaign is a separate process and is not implied |
+| Release certification | **Checkpoint Tier 1 (historical record, withdrawn 2026-10-03)** issued on factory Mac Studio (M2 Ultra, 192 GB) (2026-08-18), Hub commit `b7ceed0036af`; the formal AX Quant M0-M8 release campaign is a separate process and is not implied |
 
 ## Modalities (capability-gated)
 

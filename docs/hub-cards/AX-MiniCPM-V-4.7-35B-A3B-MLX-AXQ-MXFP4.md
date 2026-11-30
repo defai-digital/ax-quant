@@ -19,10 +19,10 @@ tags:
 
 # AX-MiniCPM-V-4.7-35B-A3B-MLX-AXQ-MXFP4 — 5.02 BPW measured main
 
-An **AXQuant (AXQ)** mixed-precision MLX checkpoint for Apple Silicon, converted directly from
+An **AX Quant (AXQ)** mixed-precision MLX checkpoint for Apple Silicon, converted directly from
 the BF16 source model. The language path is quantized while the vision tower are preserved at BF16 in the checkpoint (or a bound sidecar when present).
 
-> **Development evidence — not a certified AXQuant release.** This package has conversion and
+> **Development evidence — not a certified AX Quant release.** This package has conversion and
 > artifact-integrity records, but it does not publish measured quality, long-context, kernel-speed,
 > or MTP-speed evidence. Do not interpret the AXQ product label as a benchmark claim.
 
@@ -36,9 +36,9 @@ the BF16 source model. The language path is quantized while the vision tower are
 | Product family | `minicpm-v-4.7` |
 | Source architecture | `MiniCPMV4_7ForConditionalGeneration` (mixture of experts (MoE)); text path optimized |
 | Main-model parameters | 35.21B logical parameters |
-| Quantizer | AXQuant `2.3.0` |
+| Quantizer | AX Quant `2.3.0` |
 | Hub budget class | `MXFP4` |
-| AXQuant base precision class | `6bit` |
+| AX Quant base precision class | `6bit` |
 | Planned storage-adjusted BPW | 5.7099 |
 | Measured main-model BPW | 5.0158 |
 | Measured total BPW | **5.0158** |
@@ -134,7 +134,7 @@ establish MTP acceleration or vision-language quality.
 | Vision-language quality | Not evaluated or claimed; vision tensors are preserved at BF16 |
 | Speech-recognition quality | Not applicable |
 | Long-context quality | 262,144-token capacity is config metadata, not a validated claim |
-| Release certification | **Not certified**; formal AXQuant M0-M8 gates are not closed |
+| Release certification | **Not certified**; formal AX Quant M0-M8 gates are not closed |
 
 ## Intended use and limitations
 

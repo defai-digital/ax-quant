@@ -10,7 +10,7 @@ This remains the public pack contract for 1.8 certified converts and 1.9
 Apple / MLX packs. `--q-mode mxfp4` is a separate MLX Apple packer, not a
 second affine-U32 dialect and not NVFP4.
 
-This document freezes the existing AXQuant pack contract. It changes no packed bytes and permits
+This document freezes the existing AX Quant pack contract. It changes no packed bytes and permits
 one unchanged checkpoint to serve both runtimes without an intermediate repack.
 
 ## 1. One physical weight format
@@ -64,7 +64,7 @@ weight hashes.
 
 ## 4. Runtime contract
 
-AX Engine is the primary runtime and may consume AXQuant runtime metadata, per-layer KV policy,
+AX Engine is the primary runtime and may consume AX Quant runtime metadata, per-layer KV policy,
 MTP metadata, and protected sidecars. MLX-LM is the compatibility runtime for the supported
 text/backbone path and may ignore those AX-specific files. Both load the same affine U32 weight
 tensors, scales, and biases; neither conformance path is allowed to repack the checkpoint first.

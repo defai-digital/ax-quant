@@ -4,7 +4,7 @@ AX Engine runs DFlash2 block drafting for a small set of admitted base
 checkpoints. It selects the drafter by the pack's recorded
 `source_model.model_id`, and the drafter reuses the pack's token embedding and
 LM head. A pack built from the right weights under a local path or the wrong
-ID silently loses that route, so AXQuant checks the source identity when it
+ID silently loses that route, so AX Quant checks the source identity when it
 converts.
 
 Admitted targets mirrored by this toolkit (AX Engine `929e1f135`, observed
@@ -38,7 +38,7 @@ A DFlash2 target must also use a format lane AX Engine loads for it. For
 Example for a local copy of the admitted 27B checkpoint:
 
 ```bash
-axquant quantize /path/to/Qwen3.8-27B \
+ax-quant quantize /path/to/Qwen3.8-27B \
   --model-id Qwen/Qwen3.8-27B --revision <immutable-commit> --format mxfp4
 ```
 

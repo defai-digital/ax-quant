@@ -21,7 +21,7 @@ tags:
 
 # AX-Qwen3.8-27B-MLX-AXQ-8bit-MTP — 8.63 BPW measured main
 
-An **AXQuant (AXQ)** mixed-precision MLX checkpoint for Apple Silicon, converted directly from
+An **AX Quant (AXQ)** mixed-precision MLX checkpoint for Apple Silicon, converted directly from
 the BF16 source model. The language path is quantized while the multi-token-prediction (MTP) head and vision tower are preserved at BF16 in the checkpoint (or a bound sidecar when present).
 
 > **Checkpoint Tier 1 (historical record, withdrawn 2026-10-03)** issued on factory Mac Studio (M2 Ultra, 192 GB) (2026-08-15) at Hub commit
@@ -30,7 +30,7 @@ the BF16 source model. The language path is quantized while the multi-token-pred
 > payloads while allowing metadata-only compatibility fixes. Tier 1 is a checkpoint claim,
 > **not** a speed claim: MTP
 > acceleration is **not certified**; no MTP speedup claim for this checkpoint.
-> See the [checkpoint Tier 1 certificate](https://github.com/defai-digital/axquant/blob/main/docs/certifications/qwen38-27b-axq8-mtp-tier1.md) for the bound evidence and thresholds.
+> See the [checkpoint Tier 1 certificate](https://github.com/defai-digital/ax-quant/blob/main/docs/certifications/qwen38-27b-axq8-mtp-tier1.md) for the bound evidence and thresholds.
 
 
 ## Model details
@@ -42,9 +42,9 @@ the BF16 source model. The language path is quantized while the multi-token-pred
 | Product family | `qwen3.8` |
 | Source architecture | `Qwen3_5ForConditionalGeneration` (dense); text path optimized |
 | Main-model parameters | 27.36B logical parameters |
-| Quantizer | AXQuant `1.8.1` |
+| Quantizer | AX Quant `1.8.1` |
 | Hub budget class | `8bit` |
-| AXQuant base precision class | `8p8bpw` |
+| AX Quant base precision class | `8p8bpw` |
 | Planned storage-adjusted BPW | 8.7397 |
 | Measured main-model BPW | 8.6271 |
 | Measured total BPW, including MTP | **8.7398** |
@@ -99,7 +99,7 @@ mlx_lm.generate \
   --temp 0.0
 ```
 
-MLX-LM compatibility covers standard **text/backbone inference**. It may ignore AXQuant runtime
+MLX-LM compatibility covers standard **text/backbone inference**. It may ignore AX Quant runtime
 metadata and optional sidecars (`vision.safetensors`, `mtp.safetensors`); this command therefore
 does not establish MTP acceleration or vision-language quality. The artifact records MLX
 `0.32.0` and MLX-LM `0.31.3` from conversion.
@@ -107,7 +107,7 @@ does not establish MTP acceleration or vision-language quality. The artifact rec
 ## Serve with AX Engine and MTP
 
 After installing AX Engine, download the complete repository (see
-[AXQuant](https://github.com/defai-digital/axquant) for conversion, certificates, and
+[AX Quant](https://github.com/defai-digital/ax-quant) for conversion, certificates, and
 model-card tooling) and serve the local directory:
 
 ```bash
@@ -166,12 +166,12 @@ establish MTP acceleration or vision-language quality.
 | Quantizer execution | 498/498 recorded module conversions succeeded; 0 fallbacks |
 | AX Engine native manifest | included as `model-manifest.json` |
 | Quality versus BF16 or uniform baselines | Not published; no quality-retention claim |
-| MTP acceptance and speed | **not certified** for public Tier 2. A short Studio probe on factory Mac Studio (M2 Ultra, 192 GB) / AX Engine 6.16.1 cleared exactness and ~1.23× speedup (`full=false`, 8+6 prompts). That is not the authorizing `--full` suite. See the [Tier 2 evaluation](https://github.com/defai-digital/axquant/blob/main/docs/certifications/qwen38-27b-axq8-mtp-tier2.md). |
+| MTP acceptance and speed | **not certified** for public Tier 2. A short Studio probe on factory Mac Studio (M2 Ultra, 192 GB) / AX Engine 6.16.1 cleared exactness and ~1.23× speedup (`full=false`, 8+6 prompts). That is not the authorizing `--full` suite. See the [Tier 2 evaluation](https://github.com/defai-digital/ax-quant/blob/main/docs/certifications/qwen38-27b-axq8-mtp-tier2.md). |
 | AX Engine kernel evidence | `unmeasured` |
 | Vision-language quality | Present, not certified; text Tier 1 does not imply VLM quality |
 | Speech-recognition quality | Not applicable (audio disabled for this pack) |
 | Long-context quality | 262,144-token capacity is config metadata, not a validated claim |
-| Release certification | **Checkpoint Tier 1 (historical record, withdrawn 2026-10-03)** issued on factory Mac Studio (M2 Ultra, 192 GB) (2026-08-15), Hub commit `7772fd6eb7b9`; the formal AXQuant M0-M8 release campaign is a separate process and is not implied |
+| Release certification | **Checkpoint Tier 1 (historical record, withdrawn 2026-10-03)** issued on factory Mac Studio (M2 Ultra, 192 GB) (2026-08-15), Hub commit `7772fd6eb7b9`; the formal AX Quant M0-M8 release campaign is a separate process and is not implied |
 
 ## Modalities (capability-gated)
 

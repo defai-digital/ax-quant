@@ -289,7 +289,7 @@ def attach_sidecars(key: str) -> None:
     notice = f"""This directory is a quantized MLX derivative of {SOURCE["id"]}.
 
 Changes from the upstream BF16 release:
-- Thinker and talker attention, MLP, and expert weights were quantized to {mode} by AXQuant.
+- Thinker and talker attention, MLP, and expert weights were quantized to {mode} by AX Quant.
 - Token embeddings and routers are 8-bit affine.
 - Vision, the audio encoder, code2wav, norms, and the LM heads stay BF16.
 - joint_head.safetensors is the original BF16 joint schema head, copied unchanged.

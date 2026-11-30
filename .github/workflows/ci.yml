@@ -2,7 +2,7 @@
 #
 #   Ubuntu  → non-MLX package contract: lint + tests with `.[dev]` only.
 #             MLX cannot run on Linux GitHub-hosted runners and must remain
-#             optional (`axquant[mlx]`). This job catches "works on my Mac"
+#             optional (`ax-quant[mlx]`). This job catches "works on my Mac"
 #             failures where code or tests assume mlx/mlx_lm is importable.
 #
 #   macOS   → MLX execution path: `.[dev,mlx]` unit suite + real-hardware
@@ -118,7 +118,7 @@ jobs:
           import sys
 
           if importlib.util.find_spec("mlx") is None:
-              sys.exit("macOS MLX job must install axquant[mlx] (mlx missing)")
+              sys.exit("macOS MLX job must install ax-quant[mlx] (mlx missing)")
           import mlx.core  # noqa: F401 — real backend, not a stub
 
           print("MLX install surface ready")

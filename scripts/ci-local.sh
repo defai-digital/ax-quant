@@ -5,7 +5,7 @@
 #   non-MLX — isolated venv with `.[dev]` only + sanitized PATH  ≈ Ubuntu jobs
 #   MLX     — host interpreter with mlx importable               ≈ macOS job
 #
-# Why: MLX is Apple Silicon only and optional (axquant[mlx]). Ubuntu CI is the
+# Why: MLX is Apple Silicon only and optional (ax-quant[mlx]). Ubuntu CI is the
 # hard gate for the non-MLX package contract; a green Mac pytest with MLX on
 # PATH does not prove Ubuntu will pass. Always run this before pushing to main.
 # See docs/guides/ci-root-causes.md and CONTRIBUTING.md.

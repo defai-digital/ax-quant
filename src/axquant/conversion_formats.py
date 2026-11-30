@@ -20,7 +20,7 @@ class MlxFormatPreset:
         return self.bits + 0.8
 
 
-# AXQ-070: AXQuant writes only MLX MXFP4, MXFP8 and BF16.
+# AXQ-070: AX Quant writes only MLX MXFP4, MXFP8 and BF16.
 _PRESETS = (
     MlxFormatPreset("mxfp4", 4, "MXFP4 trunk; MXFP8 and BF16 protection floors"),
     MlxFormatPreset("mxfp8", 8, "MXFP8 trunk and floors; BF16 where policy requires"),
@@ -52,9 +52,9 @@ def formats_markdown(backend: str = "all") -> str:
     if backend not in {"all", "mlx", "cuda"}:
         raise PlanningError("format backend must be all, mlx or cuda")
     lines = [
-        "# AXQuant conversion formats",
+        "# AX Quant conversion formats",
         "",
-        "AXQuant is the MXFP / NVFP toolkit. It writes only these storage formats:",
+        "AX Quant is the MXFP / NVFP toolkit. It writes only these storage formats:",
         "MLX MXFP4, MXFP8 and BF16; CUDA NVFP4 and BF16. No affine integer storage.",
         "",
         "Development conversion choices, not runtime compatibility certificates.",
@@ -64,13 +64,13 @@ def formats_markdown(backend: str = "all") -> str:
         lines += [
             "## MLX (Apple Silicon)",
             "",
-            "Install: python -m pip install 'axquant[mlx]'",
+            "Install: python -m pip install 'ax-quant[mlx]'",
             "",
             "| --format | Default target BPW | Limits |",
             "| --- | --- | --- |",
             *[f"| {p.name} | {p.target_bpw:.1f} | {p.limitation} |" for p in _PRESETS],
             "",
-            "Example: axquant quantize /path/to/model-bf16 --format mxfp4",
+            "Example: ax-quant quantize /path/to/model-bf16 --format mxfp4",
             "",
             "Storage follows allocation bits: 4-bit is MXFP4, 8-bit is MXFP8 (both",
             "group 32), 16-bit is BF16. Protected tensors (embeddings, routers, LM head,",
@@ -87,15 +87,15 @@ def formats_markdown(backend: str = "all") -> str:
         lines += [
             "## CUDA (NVIDIA)",
             "",
-            "Install: python -m pip install 'axquant[cuda]'",
+            "Install: python -m pip install 'ax-quant[cuda]'",
             "",
             "Primary format: NVFP4 W4A16 (--q-mode nvfp4). Requires a compatible",
             "CUDA-enabled PyTorch build and GPU. vLLM is the primary runtime target.",
             "",
-            "Example: axquant quantize-cuda /path/to/model-bf16 --q-mode nvfp4 "
+            "Example: ax-quant quantize-cuda /path/to/model-bf16 --q-mode nvfp4 "
             "--device cuda:0 --allow-unmeasured --output ./AXQ-NVFP4",
             "",
-            "Advanced calibrated W4A4 (NVFP4 activations): axquant quantize-cuda --help",
+            "Advanced calibrated W4A4 (NVFP4 activations): ax-quant quantize-cuda --help",
             "",
         ]
     lines += [

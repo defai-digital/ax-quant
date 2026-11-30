@@ -247,7 +247,7 @@ def _tokenize_prompts(config: BenchmarkConfig, prompts: list[str]) -> list[list[
         from transformers import AutoTokenizer
     except ImportError:
         raise BackendUnavailableError(
-            "AX Engine prompt tokenization requires transformers; install axquant[mlx]"
+            "AX Engine prompt tokenization requires transformers; install ax-quant[mlx]"
         ) from None
     kwargs: dict[str, Any] = {"trust_remote_code": False}
     if config.model.local_path is not None:

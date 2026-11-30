@@ -447,7 +447,7 @@ def cmd_write_certs() -> None:
             [
                 "# Qwen3.8-27B AXQ 8-bit — checkpoint Tier 1 certification",
                 "",
-                f"**Verdict:** certified for AXQuant checkpoint Tier 1 on {HOST_ID}.",
+                f"**Verdict:** certified for AX Quant checkpoint Tier 1 on {HOST_ID}.",
                 "",
                 "| Field | Value |",
                 "| --- | --- |",

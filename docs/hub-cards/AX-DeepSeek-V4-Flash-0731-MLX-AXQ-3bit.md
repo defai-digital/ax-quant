@@ -19,7 +19,7 @@ tags:
 
 # AX-DeepSeek-V4-Flash-0731-MLX-AXQ-3bit
 
-**Development / experimental** AXQuant 3-bit pack of
+**Development / experimental** AX Quant 3-bit pack of
 [`deepseek-ai/DeepSeek-V4-Flash-0731`](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-0731)
 @ `7872f01b1d1fe23eabc4c98b48bffcef5a386062`.
 
@@ -36,7 +36,7 @@ Converted on factory Mac Studio (M2 Ultra, 192 GB). Product class `3bit-experime
 | Measured total BPW | `4.128490312221629` |
 | Weight bytes | `156,975,738,865` |
 | Convert host | factory Mac Studio (M2 Ultra, 192 GB) |
-| AXQuant | `1.8.1` |
+| AX Quant | `1.8.1` |
 
 ## Claims
 
@@ -52,4 +52,4 @@ Requires `AX_ENGINE_3BIT_EXPERIMENTAL=1` for a future engine serve path.
 
 ## Attribution
 
-Base weights © DeepSeek. Quantization by AXQuant (development).
+Base weights © DeepSeek. Quantization by AX Quant (development).

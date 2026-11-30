@@ -75,7 +75,7 @@ hf download "$HOLO_ID" --revision "$HOLO_REV" \
 ## 2. Inspect
 
 ```bash
-axquant inspect \
+ax-quant inspect \
   --model "$WORK/src-holo3-35b" \
   --model-id "$HOLO_ID" \
   --revision "$HOLO_REV" \
@@ -88,7 +88,7 @@ axquant inspect \
 ## 3. Convert 4-bit and 6-bit
 
 ```bash
-axquant quantize \
+ax-quant quantize \
   --model "$WORK/src-holo3-35b" \
   --model-id "$HOLO_ID" \
   --revision "$HOLO_REV" \
@@ -96,7 +96,7 @@ axquant quantize \
   --runtime-smoke none \
   --output "$WORK/AX-Holo3-35B-A3B-MLX-AXQ-4bit"
 
-axquant quantize \
+ax-quant quantize \
   --model "$WORK/src-holo3-35b" \
   --model-id "$HOLO_ID" \
   --revision "$HOLO_REV" \
@@ -110,8 +110,8 @@ axquant quantize \
 ## 4. Runtime smoke
 
 ```bash
-axquant runtime-check --model "$WORK/AX-Holo3-35B-A3B-MLX-AXQ-4bit" --runtime mlx-lm
-axquant runtime-check --model "$WORK/AX-Holo3-35B-A3B-MLX-AXQ-6bit" --runtime mlx-lm
+ax-quant runtime-check --model "$WORK/AX-Holo3-35B-A3B-MLX-AXQ-4bit" --runtime mlx-lm
+ax-quant runtime-check --model "$WORK/AX-Holo3-35B-A3B-MLX-AXQ-6bit" --runtime mlx-lm
 ```
 
 ---

@@ -78,7 +78,7 @@ NOTE_EGEMMA = (
     "AXQ EmbeddingGemma 2 retrieval pack. Vision and audio towers stay BF16. Not certified."
 )
 NOTE_EGEMMA_CUDA = (
-    "Native AXQuant CUDA NVFP4 W4A16 EmbeddingGemma 2 pack. Activations stay BF16. Not certified."
+    "Native AX Quant CUDA NVFP4 W4A16 EmbeddingGemma 2 pack. Activations stay BF16. Not certified."
 )
 NOTE_DWQ = "Uniform MLX 4-bit with DWQ."
 NOTE_REFERENCE = (
@@ -100,7 +100,7 @@ NOTE_DOCLAYOUT_MLX = (
     "Native MLX Metal mixed-MXFP8 detector. Development bundle; "
     "see the model card for validation limits."
 )
-NOTE_CUDA = "Native AXQuant CUDA NVFP4 W4A16. Development artifact; not certified."
+NOTE_CUDA = "Native AX Quant CUDA NVFP4 W4A16. Development artifact; not certified."
 NOTE_NVFP4_CPU_REFERENCE = (
     "NVFP4 W4A16 storage encoded by the CPU reference backend; fused 3D experts and vision stay "
     "BF16. CUDA runtime and quality are unverified."
@@ -121,20 +121,20 @@ NOTE_CLEF_OMNI = (
     "Not certified."
 )
 NOTE_CLEF_CUDA = (
-    "Native AXQuant CUDA NVFP4 W4A16 Clef pack. Joint schema head stays BF16. Not certified."
+    "Native AX Quant CUDA NVFP4 W4A16 Clef pack. Joint schema head stays BF16. Not certified."
 )
 NOTE_CLEF_OMNI_CUDA = (
-    "Native AXQuant CUDA NVFP4 W4A16 Clef-Omni pack. Vision, the audio encoder, "
+    "Native AX Quant CUDA NVFP4 W4A16 Clef-Omni pack. Vision, the audio encoder, "
     "code2wav, and the joint head stay BF16. Not certified."
 )
 NOTE_CUDA_W4A4 = (
-    "Native AXQuant CUDA NVFP4 W4A4. Two-GPU development smoke; no MTP or quality certification."
+    "Native AX Quant CUDA NVFP4 W4A4. Two-GPU development smoke; no MTP or quality certification."
 )
 NOTE_CUDA_EMBED = (
-    "Native AXQuant CUDA NVFP4 W4A4 retrieval pack. Two-GPU development checks; not certified."
+    "Native AX Quant CUDA NVFP4 W4A4 retrieval pack. Two-GPU development checks; not certified."
 )
 NOTE_CUDA_MIXED6 = (
-    "Native AXQuant CUDA mixed NVFP4+FP8 six-bit lane. Development artifact; not certified."
+    "Native AX Quant CUDA mixed NVFP4+FP8 six-bit lane. Development artifact; not certified."
 )
 NOTE_MXFP8 = "MLX MXFP8 OCR pack."
 NOTE_24T = (

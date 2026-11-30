@@ -13,7 +13,7 @@ tags:
 
 # AX-Qwen3.6-35B-A3B-MLX-AXQ-MXFP8-MTP
 
-AXQuant MXFP8 development conversion of the official Qwen3.6-35B-A3B BF16
+AX Quant MXFP8 development conversion of the official Qwen3.6-35B-A3B BF16
 checkpoint. This is a development artifact, with no Tier 1, Tier 2, quality,
 MTP acceptance, or speed certificate.
 
@@ -21,7 +21,7 @@ MTP acceptance, or speed certificate.
 
 - Source: [Qwen/Qwen3.6-35B-A3B](https://huggingface.co/Qwen/Qwen3.6-35B-A3B/tree/995ad96eacd98c81ed38be0c5b274b04031597b0).
 - Immutable source revision: `995ad96eacd98c81ed38be0c5b274b04031597b0`.
-- AXQuant version: `2.3.0`.
+- AX Quant version: `2.3.0`.
 - Main-model storage: **8.4658 BPW**, measured from serialized files.
 - Total storage including MTP: **8.6428 BPW**.
 - Safetensors download: **38.841 GB**.

@@ -145,7 +145,7 @@ Ext16TR0 primary layout (shared standard: M3 / M5 / studio)
 /Volumes/Ext16TR0/
   huggingface/   Hugging Face cache — linked from ~/.cache/huggingface
   models/        Local LLM factory checkpoints
-  axquant/       AXQuant factory work (publish, smokes, logs)
+  axquant/       AX Quant factory work (publish, smokes, logs)
   logs/          setup + migration logs
 
 Shell (optional):

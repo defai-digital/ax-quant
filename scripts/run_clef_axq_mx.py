@@ -88,7 +88,7 @@ DECISION_MARKER = "## Decision model"
 NOTICE = """This directory is a quantized MLX derivative of {source}.
 
 Changes from the upstream BF16 release:
-- Language attention and MLP weights were quantized to {q_mode} by AXQuant.
+- Language attention and MLP weights were quantized to {q_mode} by AX Quant.
 - Token embeddings are 8-bit affine. Norms, the vision tower, and the LM head stay BF16.
 - joint_head.safetensors is the original BF16 joint schema head, copied unchanged.
 - clef_mlx.py loads that head on the quantized backbone. It is an MLX port of the

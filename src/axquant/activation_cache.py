@@ -188,7 +188,7 @@ def _load_tokenizer(model: ModelIdentity, tokenizer_revision: str | None) -> Any
         from transformers import AutoTokenizer
     except ImportError:
         raise BackendUnavailableError(
-            "tokenization requires transformers; install axquant[mlx]"
+            "tokenization requires transformers; install ax-quant[mlx]"
         ) from None
     source = model.local_path or model.model_id
     kwargs: dict[str, Any] = {"trust_remote_code": False}

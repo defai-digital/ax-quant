@@ -20,7 +20,7 @@ unset HF_HUB_ENABLE_HF_TRANSFER || true
 ROOT="${AXQUANT_SSD_STREAM:-/Volumes/Ext16TR0/axquant-ssd-stream}"
 WORK="${MINIMAX_M3_MXFP4_WORK:-/Volumes/Ext16TR0/axquant/work/minimax-m3-mxfp4}"
 OUT="${MINIMAX_M3_MXFP4_OUT:-/Volumes/Ext16TR0/models/AX-MiniMax-M3-MLX-AXQ-MXFP4}"
-PY="${AXQUANT_PYTHON:-/Users/devop/code/axquant/.venv/bin/python}"
+PY="${AXQUANT_PYTHON:-/Users/devop/code/ax-quant/.venv/bin/python}"
 export PYTHONPATH="$ROOT/src${PYTHONPATH:+:$PYTHONPATH}"
 export PYTHONUNBUFFERED=1
 export AX_ENGINE_2BIT_EXPERIMENTAL=1
