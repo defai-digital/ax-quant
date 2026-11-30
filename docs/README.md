@@ -44,6 +44,9 @@ Pick the journey that matches your goal:
   [native CUDA NVFP4 conversion](guides/cuda-nvfp4.md), including
   [embedding previews](guides/cuda-nvfp4-embeddings.md) and
   [Nemotron MTP development packs](guides/nemotron-mtp-packs.md).
+- **I want to compare CUDA runtimes** — the
+  [CUDA benchmark guide](guides/cuda-nvfp4.md#compare-cuda-runtimes) covers
+  vLLM, stock SGLang, AX Engine for SGLang and TensorRT-LLM.
 - **I want to operate certification** — the
   [certification operator guide](guides/flagship-certification.md) and the
   [certification rules](contracts/certification-spec-v1.0.md).

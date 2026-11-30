@@ -259,6 +259,63 @@ python scripts/smoke_cuda_nvfp4.py --source work/Qwen3-NVFP4-Smoke \
   --output work/nvfp4-smoke
 ```
 
+## Compare CUDA runtimes
+
+`scripts/benchmark_cuda.py` runs one checkpoint per process through the
+offline APIs of vLLM, stock SGLang, AX Engine for SGLang, or TensorRT-LLM's
+PyTorch backend. Install AX Quant and each selected runtime in a compatible
+CUDA environment. Use the same SGLang version for the stock and plugin runs.
+The `sglang` case runs with an empty plugin allowlist. The `ax-engine-sglang`
+case enables the AX plugin. Both use ordinary autoregressive generation.
+
+Use the same GPU, prompt file, context limit and output length for each
+case. The prompt file contains a JSON array of token ID arrays. One row
+measures a single request and multiple rows form a batch. Use the source
+tokenizer to prepare representative prompts for the model under test.
+The development reference GPU is the RTX PRO 6000 Blackwell Workstation
+Edition (96 GB), the GPU used for the initial paired vLLM and AX Engine for
+SGLang smoke. Record the exact GPU SKU and driver when reproducing a run.
+[NVIDIA Workstation Edition specifications](https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-6000/)
+
+```bash
+export CUDA_VISIBLE_DEVICES=0
+mkdir -p work
+printf '[[1, 17, 23, 31]]\n' > work/benchmark-prompts.json
+
+/path/to/sglang-env/bin/python scripts/benchmark_cuda.py --runtime sglang \
+  --checkpoint work/nvfp4-pack --prompts work/benchmark-prompts.json \
+  --output-tokens 8 --output work/sglang-nvfp4.json
+
+/path/to/trtllm-env/bin/python scripts/benchmark_cuda.py --runtime tensorrt-llm \
+  --checkpoint work/source-bf16 --prompts work/benchmark-prompts.json \
+  --output-tokens 8 --output work/trtllm-bf16.json
+```
+
+Repeat with the BF16 checkpoint for each runtime and the same AX Quant
+NVFP4 checkpoint where supported. Use `--triton-attention` for vLLM and both
+SGLang cases if the tiny smoke fixture's attention shape is rejected by the
+default backend. The TensorRT-LLM 1.3.0 compressed-tensors parser expects
+activation quantization for its NVFP4 branch. AX Quant's W4A16 export has
+no activation quantization.
+Record any direct load failure against the original pack. An NVFP4
+checkpoint exported with NVIDIA ModelOpt is a separate checkpoint for
+comparison and gets its own result.
+[TensorRT-LLM 1.3.0 parser](https://github.com/NVIDIA/TensorRT-LLM/blob/v1.3.0/tensorrt_llm/models/quant_config_utils.py)
+· [NVIDIA quantization guide](https://nvidia.github.io/TensorRT-LLM/latest/features/quantization.html)
+
+Each report binds the runtime versions, GPU, checkpoint weights and
+config, and prompt IDs to the measured result. It records startup time
+and warm batch median and p95 latency and output throughput. A failed
+runtime writes the failure phase and exits nonzero. Compare generated
+token digests within the same checkpoint and workload. These are offline
+autoregressive measurements with cache reuse disabled. Serving latency,
+GPU kernel selection and model quality require separate evidence.
+
+The initial Workstation Edition smoke used a two-layer synthetic Qwen3.
+vLLM 0.25.1 and AX Engine for SGLang 0.6.7 generated matching tokens across
+runtimes for each of the BF16 and AX Quant NVFP4 checkpoints. The
+four-runtime benchmark results are tracked separately from that smoke.
+
 ## Initial GPU validation
 
 The 2026-10-03 development run used the same deterministic, untrained tiny
