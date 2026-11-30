@@ -229,3 +229,77 @@ with MTP disabled and enabled on the exact variant. Record file digests,
 runtime/dependency versions, host, commands, and results. Check advertised
 modalities too. Static reports do not establish these measurements, exactness,
 speed, or Tier 1/Tier 2 certification. Existing publication gates still apply.
+
+### DFlash2 development accounting
+
+For an isolated AX Engine serving run, bracket a single test arm with
+process-level metric snapshots and capture the completed request
+observations. Use a fresh process and exclude warmup, failed, and cancelled
+requests from the measurement window. The run summary must bind the serving
+observations by SHA-256, record the target manifest, the admitted drafter pin
+and the server binary hash, and include the DFlash2 process-counter deltas.
+
+Use the AX Engine serving benchmark with `--record-token-ids` and
+`--warmup-requests 0` for `serving.json`. The corresponding summary uses
+`scope: development_smoke` and the following fields:
+
+| Location | Fields |
+| --- | --- |
+| `identity` | `target_manifest_sha256`, `drafter` (the full declaration pin), `corpus_sha256`, and `inference_runtime_files_sha256` with `bin/ax-engine-server` |
+| Selected row in `arms` | `arm`, `concurrency`, `requests`, `ok_requests`, `output_tokens`, and `serving_observations_sha256` |
+| Selected arm's `native_speculative_metrics` | `ax_engine_speculative_draft_tokens_total:dflash2` and `ax_engine_speculative_accepted_tokens_total:dflash2`, each a before-and-after delta for the isolated process |
+
+Run the development check with the target pack and the two capture files:
+
+```bash
+python scripts/check_dflash2_route_accounting.py \
+  --pack /path/to/pack --summary summary.json --serving serving.json \
+  --arm default-c4 --output accounting.json
+```
+
+The check requires request-owned DFlash2 counters. It rejects a request whose
+accepted drafts exceed its emitted tokens or proposed drafts, a mismatch
+between process and request counts, and a window with zero DFlash2 proposals.
+The receipt records counts and input digests. Use it to check telemetry before
+collecting route evidence. Hardware-specific regression and certification
+use their own protocols.
+
+### DF-2 route evidence and DF-3 review
+
+The route recorder reads normalized, request-owned observations from the
+measurement process. Each invocation covers one concurrency and one token
+budget. Capture lengths of 256 and 512 tokens and concurrency levels 1 and
+4 as separate records. A suite must have at least 16 prompts in each of
+`code`, `math`, and `chat`. Use greedy decoding with prefix reuse disabled,
+and balance arm positions across five or more complete repetitions.
+
+```bash
+python scripts/record_dflash2_route.py record \
+  --pack /path/to/pack --capture capture.json --raw requests.jsonl \
+  --output route-evidence.json
+
+python scripts/record_dflash2_route.py compare \
+  --pack /path/to/candidate --capture candidate.json --raw candidate.jsonl \
+  --predecessor-pack /path/to/predecessor \
+  --predecessor-capture predecessor.json --predecessor-raw predecessor.jsonl \
+  --output comparison.json
+```
+
+The [capture and request models](../../src/axquant/schema/dflash2_evidence.py)
+define the input fields. In the capture, use the exact manifest and declaration
+file hashes and the actual drafter identity reported by AX Engine. An ordinal
+identifies one isolated measurement window in the full session, across both
+revisions if paired. In the JSONL, record one row per prompt in each window.
+Hash input and output token ID arrays with canonical compact JSON and retain
+only their hashes. Compute the suite digest with `stable_sha256` over the map
+from prompt digest to class. Supply observed decode timing, rounds, proposals,
+accepted drafts, handoffs, and declines from the measurement process.
+
+The recorder rejects a capture with stale pack files, missing arms, unpaired
+prompts or inconsistent DFlash2 counters. The comparator keeps each pair in
+the same session and regime and resamples matched prompts together. Undefined
+intervals and deviations from the proposed thresholds are review findings.
+The [DF-2 evidence schema](../../schemas/axquant.speculative_route_evidence.v1.schema.json)
+records development evidence. Release enforcement requires a registered
+M5 regime and approved thresholds. The recorder consumes captures, so the
+measurement process must supply request-owned round and fallback telemetry.
