@@ -315,10 +315,26 @@ token digests within the same checkpoint and workload. These are offline
 autoregressive measurements with cache reuse disabled. Serving latency,
 GPU kernel selection and model quality require separate evidence.
 
-The initial Workstation Edition smoke used a two-layer synthetic Qwen3.
-vLLM 0.25.1 and AX Engine for SGLang 0.6.7 generated matching tokens across
-runtimes for each of the BF16 and AX Quant NVFP4 checkpoints. The
-four-runtime benchmark results are tracked separately from that smoke.
+### Workstation Edition development run
+
+The 2026-11-30 comparison used a seeded, two-layer Qwen3 fixture with
+128-dimensional attention heads on an RTX PRO 6000 Blackwell Workstation
+Edition. Each batch had one four-token prompt and eight generated tokens.
+The table reports median latency over ten batches after two warmup batches.
+vLLM and both SGLang cases used Triton attention. TensorRT-LLM used its
+default attention backend.
+
+| Runtime | BF16 median (ms) | AX Quant NVFP4 W4A16 median (ms) |
+| --- | ---: | ---: |
+| vLLM 0.25.1 | 9.65 | 10.00 |
+| Stock SGLang 0.5.23 | 9.70 | 9.82 |
+| AX Engine for SGLang 0.6.7 with SGLang 0.5.23 | 9.88 | 9.77 |
+| TensorRT-LLM 1.3.0 | 13.34 | Load failed |
+
+vLLM and the two SGLang cases produced identical tokens within each
+precision. TensorRT-LLM generated eight BF16 tokens with a different
+digest and rejected the unmodified NVFP4 checkpoint at load. The timing
+and token comparisons apply to this synthetic workload only.
 
 ## Initial GPU validation
 
