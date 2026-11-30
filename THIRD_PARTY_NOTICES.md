@@ -1,5 +1,7 @@
 # Third-Party Notices and Research References
 
+Copyright (c) 2026 AutomatosX / DEFAI Digital
+
 AX Quant is an independent implementation. It does not vendor third-party quantizer source code,
 tests, calibration data, model weights, or generated sensitivity metadata.
 
