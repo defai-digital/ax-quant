@@ -5,8 +5,7 @@ published here.
 
 ## Project name and identifiers
 
-AX Quant is the toolkit formerly called AXQuant. The
-[GitHub repository](https://github.com/defai-digital/ax-quant), Python
+The [AX Quant repository](https://github.com/defai-digital/ax-quant), Python
 distribution and primary CLI use `ax-quant`. The
 [installation guide](../README.md#install) covers the renamed checkout and
 the published `axquant` releases.

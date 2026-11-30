@@ -16,9 +16,8 @@ DEFAI Digital**. It allocates per-tensor precision, preserves sensitive model
 components, and binds the source, plan and output bytes to reproducible
 validation evidence. It does not train the source model or add capabilities.
 
-The project was formerly called AXQuant. The repository, Python distribution
-and primary command now use `ax-quant`. See [Install](#install) for the
-published release and the renamed source checkout.
+The repository, Python distribution and primary command use `ax-quant`.
+See [Install](#install) for the published release and the renamed source checkout.
 
 We want **AXQ** model packs to be easy to produce, inspect and adopt across
 inference tools. Independent producers, runtime integrations and community
