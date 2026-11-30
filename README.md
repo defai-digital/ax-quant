@@ -1,7 +1,7 @@
 # AX Quant
 
 [![CI](https://github.com/defai-digital/ax-quant/actions/workflows/ci.yml/badge.svg)](https://github.com/defai-digital/ax-quant/actions/workflows/ci.yml)
-[![Published release](https://img.shields.io/pypi/v/ax-quant.svg?label=published%20release)](https://pypi.org/project/ax-quant/)
+[![Published release](https://img.shields.io/github/v/release/defai-digital/ax-quant?label=published%20release)](https://github.com/defai-digital/ax-quant/releases/latest)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
 **Build reproducible MXFP and NVFP model packs for Apple Silicon and NVIDIA GPUs.**
@@ -26,6 +26,12 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install 'ax-quant[mlx]==3.1.0'
 ax-quant --version
+```
+
+If the package is unavailable on PyPI, install the published GitHub wheel:
+
+```bash
+python -m pip install 'ax-quant[mlx] @ https://github.com/defai-digital/ax-quant/releases/download/v3.1.0/ax_quant-3.1.0-py3-none-any.whl'
 ```
 
 For NVIDIA GPUs, follow the [CUDA installation guide](docs/guides/cuda-nvfp4.md#install-and-convert).
