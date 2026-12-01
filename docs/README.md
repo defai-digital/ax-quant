@@ -4,7 +4,7 @@
 
 | Goal | Guide |
 | --- | --- |
-| Install the toolkit | [PyPI quick start](../README.md#install) or [install from source](guides/axq-ecosystem.md#install-from-source) |
+| Install the toolkit | [Wheel quick start](../README.md#install) or [install from source](guides/axq-ecosystem.md#install-from-source) |
 | Convert a model on Apple Silicon | [MLX quick start](../README.md#apple-silicon-with-mlx), [format selection](guides/axq-ecosystem.md#choose-an-mlx-format) |
 | Convert a model on NVIDIA | [CUDA NVFP4](guides/cuda-nvfp4.md), [embedding packs](guides/cuda-nvfp4-embeddings.md), [Nemotron MTP packs](guides/nemotron-mtp-packs.md) |
 | Check model and runtime coverage | [CLI reference](cli-reference.md), [runtime coverage](guides/axq-ecosystem.md#runtime-coverage), [runtime exports](guides/runtime-exports.md), [known issues](guides/known-issues.md) |

@@ -8,8 +8,8 @@ described below or promote RT-DETR into the language-model architecture
 registry.
 
 Run conversion on the designated factory with the pinned local Hub snapshot.
-For the published toolkit, install `ax-quant[doclayout]==3.1.0`. The
-examples use the `ax-quant` CLI.
+Use the `doclayout` extra when installing the published wheel. The examples
+use the `ax-quant` CLI. [Install AX Quant](../../README.md#install)
 
 ```bash
 python -m pip install '.[doclayout]'

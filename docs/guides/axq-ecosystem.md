@@ -7,7 +7,7 @@ readers can adopt the published contracts without depending on AX Engine.
 
 ## Install from source
 
-Start with the [PyPI quick start](../../README.md#install) for the published
+Start with the [wheel quick start](../../README.md#install) for the published
 `ax-quant` release. To run the current source with Python 3.12 or later,
 create a virtual environment at the root of an AX Quant checkout:
 

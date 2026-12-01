@@ -5,6 +5,9 @@ fixed drafter. Start with an unquantized BF16 Qwen3.8-27B source and an exact
 local Tendem checkpoint. The Tendem source release does not contain that
 checkpoint. Use a CUDA runtime that can load both models and record the
 runtime revision, GPU SKU, driver and routes.
+Run the commands from the AX Quant source archive or a repository checkout
+at the matching release tag. The profiler script is included in the source
+archive.
 
 ## Prepare the two target packs
 

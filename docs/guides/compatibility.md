@@ -63,7 +63,7 @@ else (inspect, calibrate/tokenize, plan, plan-manual, reporting, release audit) 
 
 ## Tested configuration
 
-The toolkit line is **3.1 (MXFP / NVFP only)**. Version 1.8.1 remains a
+The toolkit line is **3.2 (MXFP / NVFP only)**. Version 1.8.1 remains a
 historical validated-toolkit pin. CI (`.github/workflows/ci.yml`) runs the
 non-MLX package-contract suite on Ubuntu with Python 3.12 and 3.13, and the full
 suite on `macos-15` (Apple Silicon) with Python 3.13 and the `mlx` extra. A historical

@@ -16,7 +16,7 @@ source, plan and output checksums so you can reproduce and verify a pack.
 ## Install
 
 Use Python 3.12 or later for the quick start. The official toolkit release
-[`3.1.0`](https://github.com/defai-digital/ax-quant/releases/tag/v3.1.0) is stable
+[`3.2.0`](https://github.com/defai-digital/ax-quant/releases/tag/v3.2.0) is stable
 (not a prerelease) and uses the `ax-quant` package and CLI name. On Apple
 Silicon, install the MLX extra in a virtual environment:
 
@@ -24,18 +24,18 @@ Silicon, install the MLX extra in a virtual environment:
 python3 --version
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install 'ax-quant[mlx]==3.1.0'
+python -m pip install 'ax-quant[mlx] @ https://github.com/defai-digital/ax-quant/releases/download/v3.2.0/ax_quant-3.2.0-py3-none-any.whl'
 ax-quant --version
 ```
 
-If the package is unavailable on PyPI, install the published GitHub wheel:
+When the release is available on PyPI, you can use the same version pin:
 
 ```bash
-python -m pip install 'ax-quant[mlx] @ https://github.com/defai-digital/ax-quant/releases/download/v3.1.0/ax_quant-3.1.0-py3-none-any.whl'
+python -m pip install 'ax-quant[mlx]==3.2.0'
 ```
 
 For NVIDIA GPUs, follow the [CUDA installation guide](docs/guides/cuda-nvfp4.md#install-and-convert).
-To inspect checkpoints or create plans on CPU, install `ax-quant==3.1.0`.
+For CPU-only inspection and planning, omit `[mlx]`.
 For an editable or source installation, see the
 [source checkout guide](docs/guides/axq-ecosystem.md#install-from-source).
 
@@ -98,6 +98,9 @@ and MTP handling. For older affine packs and retired formats, see the
   1.3.0 ran BF16 with different output tokens and failed to load the
   NVFP4 W4A16 pack. See the [measured results](docs/guides/cuda-nvfp4.md#workstation-edition-development-run)
   and [benchmark setup](docs/guides/cuda-nvfp4.md#compare-cuda-runtimes).
+- **Fixed-drafter research.** Prepare NVFP4 target ablations with one layer
+  retained in BF16 and compare matched replay and serving captures.
+  [Tendem target sensitivity guide](docs/guides/tendem-target-sensitivity.md)
 
 ## CLI workflow
 
