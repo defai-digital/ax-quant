@@ -13,6 +13,7 @@ from axquant.cuda import MANIFEST_NAME, PLAN_NAME
 from axquant.errors import ValidationGateError
 from axquant.schema.cuda import CudaFileDigest, CudaPackManifest, CudaQuantizationPlan
 from axquant.serde import file_sha256, read_data, stable_sha256, write_data
+from axquant.tendem_grid import GridAssessment, rank_grid
 from axquant.tendem_sensitivity import (
     Study,
     bind_capture,
@@ -127,6 +128,244 @@ def test_prepare_cli_creates_a_single_layer_ablation(
             if ".layers.1." in item.tensor_name
         )
     assert profile_tendem_sensitivity.main() == 2
+
+
+@pytest.mark.parametrize(
+    "problem", [None, "no_winner", "wrong_regime", "wrong_assessment", "repeat_drift"]
+)
+def test_fixed_grid_requires_matched_evidence_and_applies_gates(
+    tmp_path: Path,
+    inputs: tuple[Path, Path],
+    monkeypatch: pytest.MonkeyPatch,
+    problem: str | None,
+) -> None:
+    source, drafter = inputs
+    output = tmp_path / "grid"
+    prompts, regime, quality, gates = (
+        tmp_path / "prompts.json",
+        tmp_path / "regime.json",
+        tmp_path / "quality.json",
+        tmp_path / "gates.json",
+    )
+    write_data(prompts, [[8, 9]])
+    write_data(regime, {"engine": "fixture"})
+    write_data(quality, {"quality": "fixture"})
+    write_data(
+        gates,
+        {
+            "concurrency": 1,
+            "output_tokens": 2,
+            "repeats": 3,
+            "min_relative_throughput_gain": 0.05,
+            "max_p95_seconds": 1.0,
+            "max_peak_vram_bytes": 100,
+            "quality_noninferiority_margin": 0.02,
+        },
+    )
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "profile_tendem_sensitivity.py",
+            "prepare-grid",
+            "--source",
+            str(source),
+            "--drafter",
+            str(drafter),
+            "--model-id",
+            MODEL,
+            "--revision",
+            REVISION,
+            "--tap-layers",
+            "1",
+            "--preserve-layers",
+            "1",
+            "0",
+            "--gates",
+            str(gates),
+            "--prompts",
+            str(prompts),
+            "--regime",
+            str(regime),
+            "--quality-protocol",
+            str(quality),
+            "--output",
+            str(output),
+            "--allow-unmeasured",
+        ],
+    )
+    assert profile_tendem_sensitivity.main() == 0
+    baseline = _fixture_pack(
+        tmp_path / "base",
+        CudaQuantizationPlan.model_validate(read_data(output / "baseline-plan.json")),
+    )
+    for layer in range(2):
+        arm = output / f"layer-{layer}"
+        study = Study.model_validate(read_data(arm / "study.json"))
+        paths = {
+            "baseline": baseline,
+            "candidate": _fixture_pack(
+                tmp_path / f"pack-{layer}",
+                CudaQuantizationPlan.model_validate(read_data(arm / "candidate-plan.json")),
+            ),
+            "drafter": drafter,
+            "workload": prompts,
+            "regime": regime,
+        }
+        if layer == 1 and problem == "wrong_regime":
+            write_data(regime, {"changed": True})
+        for target, mode in (
+            ("baseline", "direct"),
+            ("baseline", "speculative"),
+            ("candidate", "direct"),
+            ("candidate", "speculative"),
+        ):
+            capture = arm / "captures" / f"{target}-{'spec' if mode == 'speculative' else mode}"
+            wall = 1.0 if target == "baseline" else (0.5 if not layer else 0.25)
+            tokens = [2, 3] if target == "candidate" else [1, 2]
+            if layer == 1 and mode == "speculative" and target == "candidate":
+                tokens = [2, 4]
+            write_data(
+                capture / "passes.json",
+                [
+                    {
+                        "concurrency": 1,
+                        "repeat": repeat,
+                        "wall_s": wall,
+                        "output_tokens": 2,
+                        "rows": [
+                            {
+                                "prompt_sha256": stable_sha256([8, 9]),
+                                "wall_s": wall,
+                                "output_ids": (
+                                    [2, 9]
+                                    if problem == "repeat_drift"
+                                    and layer == 0
+                                    and target == "candidate"
+                                    and repeat == 1
+                                    else tokens
+                                ),
+                                "spec_verify_ct": 1 if mode == "speculative" else None,
+                            }
+                        ],
+                    }
+                    for repeat in range(3)
+                ],
+            )
+            _bind(study, paths, capture, target, mode)
+        spec_digest = stable_sha256(read_data(capture / "capture.json"))
+        write_data(
+            arm / "assessment.json",
+            GridAssessment(
+                speculative_capture_sha256="b" * 64
+                if problem == "wrong_assessment"
+                else spec_digest,
+                quality_protocol_sha256=file_sha256(quality),
+                bf16_source_sha256=study.source_sha256,
+                peak_vram_bytes=101 if layer or problem == "no_winner" else 100,
+                quality_lower_bound_delta=-0.03 if layer else -0.01,
+            ),
+        )
+    if problem in {"wrong_regime", "wrong_assessment"}:
+        with pytest.raises(ValidationGateError, match=r"regime|assessment"):
+            rank_grid(output, prompts)
+        return
+    report_path = tmp_path / "ranking.json"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "profile_tendem_sensitivity.py",
+            "rank-grid",
+            "--grid-dir",
+            str(output),
+            "--prompts",
+            str(prompts),
+            "--output",
+            str(report_path),
+        ],
+    )
+    assert profile_tendem_sensitivity.main() == 0
+    report = read_data(report_path)
+    assert report["shortlisted_layer"] == (None if problem in {"no_winner", "repeat_drift"} else 0)
+    by_layer = {row["layer"]: row for row in report["candidates"]}
+    assert by_layer[0]["median_relative_throughput_gain"] == 1
+    assert by_layer[1]["failed_gates"] == ["exact_direct_output", "vram", "quality"]
+    if problem == "repeat_drift":
+        assert by_layer[0]["failed_gates"] == ["repeat_stability"]
+
+
+@pytest.mark.parametrize(
+    ("speculative_tokens", "expected_status"),
+    [
+        ([[10, 20], [10, 20]], 0),
+        ([[10, 20], [10, 30]], 1),
+        ([[10, 20]], 1),
+    ],
+)
+def test_serving_preflight_works_with_only_baseline_captures(
+    tmp_path: Path,
+    study_inputs: tuple[Study, dict[str, Path]],
+    speculative_tokens: list[list[int]],
+    expected_status: int,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    study, paths = study_inputs
+    prompts = paths["workload"]
+    write_data(prompts, [[8]])
+    study_path = tmp_path / "study.json"
+    write_data(study_path, study)
+    for mode in ("direct", "speculative"):
+        capture = tmp_path / mode
+        write_data(
+            capture / "passes.json",
+            [
+                {
+                    "concurrency": 1,
+                    "repeat": repeat,
+                    "wall_s": 1.0,
+                    "output_tokens": 2,
+                    "rows": [
+                        {
+                            "prompt_sha256": stable_sha256([8]),
+                            "wall_s": 0.5,
+                            "output_ids": tokens if mode == "speculative" else [10, 20],
+                            "spec_verify_ct": 1 if mode == "speculative" else None,
+                        }
+                    ],
+                }
+                for repeat, tokens in enumerate(speculative_tokens)
+            ],
+        )
+        _bind(study, paths, capture, "baseline", mode)
+    output = tmp_path / "preflight.json"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "profile_tendem_sensitivity.py",
+            "preflight-serving",
+            "--study",
+            str(study_path),
+            "--prompts",
+            str(prompts),
+            "--direct",
+            str(tmp_path / "direct"),
+            "--speculative",
+            str(tmp_path / "speculative"),
+            "--output",
+            str(output),
+        ],
+    )
+    assert profile_tendem_sensitivity.main() == expected_status
+    preflight = read_data(output)
+    assert preflight["target"] == "baseline"
+    assert preflight["repeated"] == (len(speculative_tokens) == 2)
+    assert all(not row["direct_drift"] for row in preflight["passes"])
+    if speculative_tokens[-1] == [10, 30]:
+        last = preflight["passes"][-1]
+        assert last["speculative_drift"] == [{"first_differing_token": 1, "prompt_index": 0}]
+        assert last["direct_vs_speculative"] == last["speculative_drift"]
 
 
 @pytest.fixture

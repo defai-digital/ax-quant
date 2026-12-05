@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from datetime import datetime
 from pathlib import PurePosixPath
 from typing import Literal
@@ -13,6 +14,9 @@ from axquant.schema.enums import TensorRole
 
 _SHA256 = r"^[0-9a-f]{64}$"
 NVFP4_ROLES = frozenset({TensorRole.ATTENTION, TensorRole.MLP, TensorRole.EXPERT})
+QWEN4_ROUTED_STACK = re.compile(
+    r"model\.language_model\.layers\.(0|[1-9][0-9]*)\.mlp\.experts\.(gate_up_proj|down_proj)"
+)
 
 
 class CudaFileDigest(StrictModel):
@@ -47,6 +51,19 @@ class CudaTensorAllocation(StrictModel):
             raise ValueError("tensor shapes cannot contain negative dimensions")
         if self.method == "preserve" and self.scale_group is not None:
             raise ValueError("preserved tensors cannot declare an NVFP4 scale group")
+        if self.method == "nvfp4" and len(self.shape) == 3:
+            stack = QWEN4_ROUTED_STACK.fullmatch(self.tensor_name)
+            if (
+                stack is None
+                or self.role != TensorRole.EXPERT
+                or self.dtype != "BF16"
+                or self.scale_group is not None
+                or min(self.shape) < 1
+                or self.shape[-1] % 16
+                or (stack[2] == "gate_up_proj" and self.shape[1] % 2)
+            ):
+                raise ValueError("invalid Qwen4 routed expert stack allocation")
+            return self
         if self.method == "nvfp4" and (
             self.role not in NVFP4_ROLES
             or not self.tensor_name.endswith(".weight")
@@ -94,6 +111,11 @@ class CudaQuantizationPlan(StrictModel):
             raise ValueError("CUDA allocation references an unbound source file")
         if not any(item.method == "nvfp4" for item in self.allocations):
             raise ValueError("CUDA plan must select at least one NVFP4 tensor")
+        for item in self.allocations:
+            if item.method == "nvfp4" and (len(item.shape) == 3) != (
+                self.model_type == "qwen4_moe"
+            ):
+                raise ValueError("Qwen4 CUDA targets require routed expert stacks exclusively")
         return self
 
 

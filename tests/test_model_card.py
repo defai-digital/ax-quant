@@ -411,7 +411,7 @@ def test_development_model_card_accepts_mxfp8_product_class(
     assert "| Hub budget class | `MXFP8` |" in readme
 
 
-def test_hy_mt2_and_swift_cards_link_mx_and_cuda_siblings(
+def test_hy_mt2_card_links_mx_and_cuda_siblings(
     qwen36_model_dir: Path,
     tmp_path: Path,
 ) -> None:
@@ -429,12 +429,6 @@ def test_hy_mt2_and_swift_cards_link_mx_and_cuda_siblings(
             "MXFP4",
             "AX-Hy-MT2-30B-A3B-MLX-AXQ-MXFP8",
             "AX-Hy-MT2-30B-A3B-CUDA-AXQ-NVFP4-W4A16",
-        ),
-        (
-            "AutomatosX/AX-Swift-1.5-Qwen3.8-27B-MLX-AXQ-MXFP8-MTP",
-            "MXFP8",
-            "AX-Swift-1.5-Qwen3.8-27B-MLX-AXQ-MXFP4-MTP",
-            "AX-Swift-1.5-Qwen3.8-27B-CUDA-AXQ-NVFP4-W4A16-MTP",
         ),
     )
     for repo_id, product_class, sibling, cuda in cases:

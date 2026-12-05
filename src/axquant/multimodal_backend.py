@@ -32,6 +32,7 @@ _MLX_VLM_ADAPTERS = _QWEN3_VL_ADAPTERS | frozenset(
         "minicpm-v47-v1",
         "qwen3-omni-moe-v1",
         "qwen4-exp-v1",
+        "qwen4-moe-v1",
         "unlimited-ocr-v1",
     }
 )
@@ -456,7 +457,24 @@ def _convert_muse_glimmer(
         del model
 
 
-def _convert_qwen4_exp(
+def _copy_qwen4_tokenizer(source: Path, destination: Path) -> None:
+    """Install the released fast-tokenizer bundle for MLX's local processor."""
+    import shutil
+
+    for name in (
+        "tokenizer.json",
+        "tokenizer_config.json",
+        "chat_template.jinja",
+        "merges.txt",
+        "vocab.json",
+    ):
+        asset = source / "tokenizer-compat" / name
+        if not asset.is_file():
+            raise ArtifactError(f"missing Qwen4 compatibility tokenizer asset: {name}")
+        shutil.copyfile(asset, destination / name)
+
+
+def _convert_qwen4(
     source: Path,
     destination: Path,
     plan: QuantizationPlan,
@@ -464,10 +482,10 @@ def _convert_qwen4_exp(
     default_bits: int,
     q_mode: str = "mxfp4",
 ) -> None:
-    """Convert Qwen3.8-Flash-Next via MLX-VLM + a plan-aware quant predicate.
+    """Convert Qwen4 MoE and Flash-Next via the per-module MLX-VLM predicate.
 
     ``mlx_vlm.convert.convert`` applies a single group size / mode and hits GPU
-    timeouts on this 180B checkpoint. PLE shards are 160-wide and need gs32,
+    timeouts on the 180B Flash-Next checkpoint. Its PLE shards are 160-wide and need gs32,
     which ``mlx_vlm.quant_utils.quantize_model`` would skip against a gs64 trunk.
     """
     import glob
@@ -475,16 +493,16 @@ def _convert_qwen4_exp(
 
     _force_cpu_if_requested(default=True)
     vlm_utils = _import("mlx_vlm.utils", extra="mlx-vlm")
-    processor_mod = _import(
-        "mlx_vlm.models.qwen3_vl.processing_qwen3_vl",
-        extra="mlx-vlm",
-    )
+    released_moe = plan.architecture_profile.adapter_id == "qwen4-moe-v1"
     try:
         model = vlm_utils.load_model(source, lazy=True)
         config = vlm_utils.load_config(source)
-        processor = processor_mod.Qwen3VLProcessor.from_pretrained(str(source))
+        processor = None
+        if not released_moe:
+            processor_mod = _import("mlx_vlm.models.qwen3_vl.processing_qwen3_vl", extra="mlx-vlm")
+            processor = processor_mod.Qwen3VLProcessor.from_pretrained(str(source))
     except Exception as exc:
-        raise ArtifactError(f"cannot load Qwen4-exp for MLX-VLM convert: {exc}") from exc
+        raise ArtifactError(f"cannot load the Qwen4 checkpoint for MLX-VLM convert: {exc}") from exc
     try:
         config.setdefault("vision_config", {})
         model, config = _quantize_with_plan_predicate(
@@ -507,7 +525,9 @@ def _convert_qwen4_exp(
         license_src = source / "LICENSE"
         if license_src.is_file():
             shutil.copy(license_src, destination / "LICENSE")
-        if hasattr(processor, "save_pretrained"):
+        if released_moe:
+            _copy_qwen4_tokenizer(source, destination)
+        elif processor is not None and hasattr(processor, "save_pretrained"):
             with suppress(Exception):
                 processor.save_pretrained(destination)
         vlm_utils.save_config(config, config_path=destination / "config.json")
@@ -585,8 +605,8 @@ def _convert_vlm(
     if plan.architecture_profile.adapter_id == "muse-glimmer-v1":
         _convert_muse_glimmer(source, destination, plan, predicate, default_bits, q_mode=q_mode)
         return
-    if plan.architecture_profile.adapter_id == "qwen4-exp-v1":
-        _convert_qwen4_exp(source, destination, plan, predicate, default_bits, q_mode=q_mode)
+    if plan.architecture_profile.adapter_id in {"qwen4-exp-v1", "qwen4-moe-v1"}:
+        _convert_qwen4(source, destination, plan, predicate, default_bits, q_mode=q_mode)
         return
     if plan.architecture_profile.adapter_id == "embedding-gemma2-v1":
         _convert_embedding_gemma2(source, destination, plan, predicate, default_bits, q_mode=q_mode)

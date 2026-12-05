@@ -60,12 +60,11 @@ It does not execute MTP or establish quality. Publication separately checks
 all local SHA256 inventory members, anonymous Hub file access, and large
 weight-file hashes at the exact uploaded revision.
 
-## CUDA checkpoints
+## Historical CUDA checkpoints
 
-| Source family | Physical format | Immutable Hub snapshot |
-| --- | --- | --- |
-| Lightning 30B-A3B | NVFP4A16 | [AX-Nemotron-3.5-Lightning-30B-A3B-CUDA-AXQ-NVFP4-MTP](https://huggingface.co/AutomatosX/AX-Nemotron-3.5-Lightning-30B-A3B-CUDA-AXQ-NVFP4-MTP/tree/b04ff0a889ec2278e71c5017cbd0a72ebc8fe3df) |
-| Super 120B-A12B | NVFP4A16 | [AX-Nemotron-3-Super-120B-A12B-CUDA-AXQ-NVFP4-MTP](https://huggingface.co/AutomatosX/AX-Nemotron-3-Super-120B-A12B-CUDA-AXQ-NVFP4-MTP/tree/3fd44399dca208f16a047d42823c55e2b4346a5b) |
+AutomatosX removed the Lightning 30B-A3B and Super 120B-A12B CUDA
+NVFP4A16 MTP repositories from Hugging Face. The following measurements
+document the previously published packs.
 
 These native AX Quant RTN exports use compressed-tensors NVFP4 weight
 serialization and BF16 activations. They use no AWQ or activation calibration.

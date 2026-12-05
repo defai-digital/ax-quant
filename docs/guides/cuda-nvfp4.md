@@ -28,6 +28,16 @@ global scales. Protected vision, router, embedding, norm and head tensors
 retain source precision. Separate versioned W4A4 plans and manifests preserve
 the frozen W4A16 contracts.
 
+## Hub names and downloads
+
+New AXQ NVFP4 repository names use `AX-<model>-AXQ-NVFP4-W4A16` or
+`AX-<model>-AXQ-NVFP4-W4A4`. Older releases can include a `CUDA` segment.
+Use the repository ID on the model card when pinning a download.
+
+```bash
+hf download AutomatosX/AX-Qwen4-35B-A3B-AXQ-NVFP4-W4A16 --local-dir ./axq-target
+```
+
 ## Install and convert
 
 Use a Python 3.12 or later venv and a CUDA-enabled PyTorch build matching your

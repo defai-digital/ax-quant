@@ -33,7 +33,7 @@ from axquant.serde import (  # noqa: E402
 SOURCE_ID = "google/embeddinggemma-2"
 SOURCE_REV = "914f7f89142e33e77833254d9c9b90c3cef7303b"
 LANE = "NVFP4-W4A16"
-PACK_NAME = cuda_pack_name("EmbeddingGemma-2", lane=LANE)
+PACK_NAME = cuda_pack_name("EmbeddingGemma-2", lane=LANE, cuda_tag="CUDA")
 NOTICE = """This directory is a quantized CUDA derivative of google/embeddinggemma-2.
 
 Changes from the upstream BF16 release:

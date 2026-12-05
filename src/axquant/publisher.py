@@ -35,7 +35,7 @@ from axquant.gemma4_assistant_compose import (
 )
 from axquant.identity import without_local_paths
 from axquant.lifecycle import require_active_certification
-from axquant.model_support import require_model_supported
+from axquant.model_support import is_retired_six_bit_pack, require_model_supported
 from axquant.naming import (
     assert_manifest_mtp_files_agree,
     require_dflash2_suffix_matches_packaging,
@@ -76,7 +76,7 @@ _TEXT_PUBLICATION_SUFFIXES = {
     ".yml",
 }
 _MAX_PUBLIC_TEXT_SCAN_BYTES = 10_000_000
-_LARGE_MODEL_TEXT_FILES = {"tokenizer.json"}
+_LARGE_MODEL_TEXT_FILES = {"tokenizer.json", "model.safetensors.index.json"}
 _SENSITIVE_CONTENT_PATTERNS = {
     "Hugging Face token": re.compile(r"\bhf_[A-Za-z0-9]{20,}\b"),
     "private key": re.compile(r"-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----"),
@@ -644,6 +644,7 @@ def publish_model(
 ) -> list[str]:
     if type(execute) is not bool or type(private) is not bool:
         raise PublishingError("publication execute/private controls must be booleans")
+    _require_current_publication_format(model_dir, repo_id)
     directory = require_publication_preconditions(model_dir=model_dir, repo_id=repo_id)
     request_schema: str | None = None
     if release_audit_request_path is not None:
@@ -820,6 +821,30 @@ def publish_model(
     return files
 
 
+def _require_current_publication_format(model_dir: str | Path, repo_id: str) -> None:
+    require_model_supported(repo_id, model_dir)
+    root = Path(model_dir).expanduser()
+    # Only the pack's own name counts; parent folders such as a dated
+    # hub-6bit-removal work directory must not refuse an MXFP4 pack.
+    if any(is_retired_six_bit_pack(ref) for ref in (repo_id, root.name)):
+        raise PublishingError("6-bit model publication is retired")
+    config_path = root / "config.json"
+    if root.is_symlink() or config_path.is_symlink() or not config_path.is_file():
+        return
+    config = read_data(config_path)
+    if isinstance(config, dict):
+        for key in ("quantization", "quantization_config"):
+            quantization = config.get(key)
+            if isinstance(quantization, dict) and (
+                quantization.get("bits") == 6
+                or any(
+                    isinstance(value, dict) and value.get("bits") == 6
+                    for value in quantization.values()
+                )
+            ):
+                raise PublishingError("6-bit model publication is retired")
+
+
 def require_publication_preconditions(*, model_dir: str | Path, repo_id: str) -> Path:
     """Run the artifact gates every publication track shares; return the resolved directory.
 
@@ -974,6 +999,7 @@ def republish_development_pack(
         raise PublishingError("republication execute control must be a boolean")
     if not is_immutable_revision(expected_parent):
         raise PublishingError("expected parent must be a 40-hex Hub commit")
+    _require_current_publication_format(model_dir, repo_id)
     directory = require_publication_preconditions(model_dir=model_dir, repo_id=repo_id)
     require_publication_privacy(directory)
     issues = development_pack_file_issues(directory)

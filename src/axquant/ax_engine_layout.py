@@ -28,7 +28,7 @@ from axquant.schema import (
     RuntimeMetadataV2,
 )
 
-DECLARED_LAYOUT_MODEL_TYPES = frozenset({"qwen4_exp"})
+DECLARED_LAYOUT_MODEL_TYPES = frozenset({"qwen4_exp", "qwen4_moe"})
 _MTP_SIDECAR_FILENAME = "mtp.safetensors"
 
 
@@ -79,13 +79,13 @@ def verified_weight_layout(pack: str | Path, model_type: str | None) -> AxEngine
         return None
     shapes = _trunk_conv1d_shapes(directory)
     if not shapes:
-        raise ArtifactError("qwen4_exp pack declares raw-delta norms but has no trunk conv1d")
+        raise ArtifactError(f"{model_type} pack declares raw-delta norms but has no trunk conv1d")
     misordered = sorted(
         name for name, shape in shapes.items() if not _is_mlx_depthwise_conv1d(shape)
     )
     if misordered:
         raise ArtifactError(
-            "qwen4_exp conv1d kernels are not in MLX (channels, kernel, 1) order: "
+            f"{model_type} conv1d kernels are not in MLX (channels, kernel, 1) order: "
             + ", ".join(misordered[:5])
         )
     return AxEngineWeightLayout(norm_weights="raw_delta", conv1d_axes="mlx")

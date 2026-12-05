@@ -61,11 +61,8 @@ pytestmark = [
     ),
 ]
 
-# The tiny llama checkpoint is inspected under a MiniCPM5 reference: the
-# MiniCPM5 dense family is a plain llama-arch export promoted to the
-# convertible tier, so planning and conversion pass the fail-closed scope
-# gates without weakening them.
-_MODEL_ID = "openbmb/MiniCPM5-1B"
+# Mistral's convertible adapter accepts this tiny llama-layout fixture.
+_MODEL_ID = "mistralai/Mistral-7B-Instruct-v0.3"
 _REVISION = "a" * 40
 _GROUP_SIZE = 32
 _BITS = (4,)

@@ -1,5 +1,8 @@
 # Publishing MLX affine6 catalog variants
 
+**Historical record.** AX Quant retired all 6-bit products and removed the final
+public packs on 2026-12-01. The commands below document the archived workflow.
+
 `scripts/publish_mlx_affine6_catalog.py` runs source-pinned factory jobs and keeps
 per-model conversion logs, task smoke receipts and immutable Hub publication
 receipts. It uses the native `6bit` preset: affine6/group32 with existing 8-bit

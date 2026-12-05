@@ -68,7 +68,7 @@ def source_dir(size: str) -> Path:
 
 
 def pack_name(size: str) -> str:
-    return cuda_pack_name(SOURCES[size]["base"], lane=LANE)
+    return cuda_pack_name(SOURCES[size]["base"], lane=LANE, cuda_tag="CUDA")
 
 
 def pack_dir(size: str) -> Path:

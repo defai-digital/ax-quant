@@ -35,7 +35,7 @@ from axquant.gemma4_assistant_compose import (
     validate_gemma4_assistant_composite,
 )
 from axquant.model_card import prepare_development_model_card
-from axquant.model_support import require_model_supported
+from axquant.model_support import is_retired_six_bit_pack, require_model_supported
 from axquant.publication_smoke import require_publication_smoke
 from axquant.runtime_compatibility import (
     require_runtime_compatibility_record,
@@ -1121,6 +1121,8 @@ or upstream benchmark/certification transfer is implied.
 
 
 def publish(job: dict[str, Any], directory: Path, state: Path, smoke: dict[str, Any]) -> None:
+    if is_retired_six_bit_pack(job["repo_id"]):
+        raise ValueError("6-bit model publication is retired")
     from huggingface_hub import HfApi
     from huggingface_hub.errors import RepositoryNotFoundError
 
@@ -1366,17 +1368,8 @@ def execute(
 ) -> None:
     validate_job(job)
     if do_publish:
-        import fcntl
-
-        state = root / job["key"]
-        state.mkdir(parents=True, exist_ok=True)
-        with (state / ".publication.lock").open("a+") as lock:
-            fcntl.flock(lock, fcntl.LOCK_EX)
-            _execute(
-                job, root, do_publish, publish_ready=publish_ready, smoke_timeout=smoke_timeout
-            )
-    else:
-        _execute(job, root, do_publish, publish_ready=publish_ready, smoke_timeout=smoke_timeout)
+        raise ValueError("6-bit model publication is retired")
+    _execute(job, root, do_publish, publish_ready=publish_ready, smoke_timeout=smoke_timeout)
 
 
 def main() -> int:

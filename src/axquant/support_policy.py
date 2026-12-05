@@ -5,7 +5,7 @@ Best practices (reviewed)
 1. **Primary track first.** Certify and deepen Qwen 3.6 + AX Engine before
    matching OptiQ's full Mac catalog breadth.
 2. **Thin secondary families.** Ship inspect/convert for high-ROI dense paths
-   (Mistral/Devstral, Gemma-4, MiniCPM5, Qwen 3.5) without overselling cert.
+   (Mistral/Devstral, Gemma-4, Qwen 3.5) without overselling cert.
 3. **Super-class streaming is explicit and family-scoped.** Qwen 3.8 and
    DeepSeek V4 Flash use the native AXQ + AX Engine layer-stack stream
    contract. Nemotron Super/Ultra stay inspect-only until their families have
@@ -32,7 +32,7 @@ class InvestmentPosture(StrEnum):
     """How much product investment this family should receive."""
 
     PRIMARY = "primary"  # Flagship cert / AX Engine focus (Qwen 3.6)
-    SECONDARY = "secondary"  # Convertible dense breadth (Devstral, Gemma, MiniCPM, …)
+    SECONDARY = "secondary"  # Convertible dense breadth (Devstral, Gemma, …)
     THIN = "thin"  # Limited convert scope (e.g. Nemotron Nano only)
     DEFERRED = "deferred"  # Explicitly not a convert product path yet
 
@@ -109,6 +109,17 @@ FAMILY_POLICIES: tuple[FamilySupportPolicy, ...] = (
             "Do not route this checkpoint through qwen38-moe-v1 or qwen38-dense-v1.",
             "Do not claim AX Engine certification or Super-class 2.4T stream policy.",
         ),
+    ),
+    FamilySupportPolicy(
+        product_family="qwen4-moe",
+        adapter_id="qwen4-moe-v1",
+        investment_posture=InvestmentPosture.THIN,
+        priority=6,
+        declared_tier=SupportTier.CONVERTIBLE,
+        cert_track=False,
+        summary="Qualify the released Qwen4-35B-A3B multimodal MoE for MLX and CUDA.",
+        do=("Bind the exact source, vision tower, PLE tables and native MTP tensors.",),
+        do_not=("Do not infer DFlash2 compatibility from the family name.",),
     ),
     FamilySupportPolicy(
         product_family="qwen3.5",
@@ -284,34 +295,24 @@ FAMILY_POLICIES: tuple[FamilySupportPolicy, ...] = (
     FamilySupportPolicy(
         product_family="minicpm5",
         adapter_id="minicpm5-dense-v1",
-        investment_posture=InvestmentPosture.SECONDARY,
+        investment_posture=InvestmentPosture.DEFERRED,
         priority=25,
-        declared_tier=SupportTier.CONVERTIBLE,
+        declared_tier=SupportTier.INSPECT_ONLY,
         cert_track=False,
-        summary="Small dense family with real convert evidence; good fixture host.",
-        do=("Use as low-cost convert/smoke fixture when possible.",),
-        do_not=("Do not expand MiniCPM scope into unrelated Llama models.",),
+        summary="Withdrawn model family. Historical checkpoints remain inspectable.",
+        do=("Inspect existing checkpoint files and preserve historical evidence.",),
+        do_not=("Create, qualify, or publish new packs.",),
     ),
     FamilySupportPolicy(
         product_family="minicpm-v-4.7",
         adapter_id="minicpm-v47-v1",
-        investment_posture=InvestmentPosture.THIN,
+        investment_posture=InvestmentPosture.DEFERRED,
         priority=26,
-        declared_tier=SupportTier.CONVERTIBLE,
+        declared_tier=SupportTier.INSPECT_ONLY,
         cert_track=False,
-        summary=(
-            "Exact MiniCPM-V 4.7 35B-A3B development convert through MLX-VLM; "
-            "vision, merger, and hybrid linear-attention tensors stay at source precision."
-        ),
-        do=(
-            "Use the pinned official 35B-A3B BF16 source and matching MLX-VLM implementation.",
-            "Verify modality and runtime behavior per immutable pack before making support claims.",
-        ),
-        do_not=(
-            "Do not include the separate 1B model or other MiniCPM checkpoints by association.",
-            "Do not claim MTP, video, quality, AX Engine, oMLX, or MTPLX support without "
-            "pack-specific evidence.",
-        ),
+        summary="Withdrawn model family. Historical checkpoints remain inspectable.",
+        do=("Inspect existing checkpoint files and preserve historical evidence.",),
+        do_not=("Create, qualify, or publish new packs.",),
     ),
     FamilySupportPolicy(
         product_family="qwen3-vl",
@@ -419,22 +420,13 @@ FAMILY_POLICIES: tuple[FamilySupportPolicy, ...] = (
     FamilySupportPolicy(
         product_family="muse-glimmer",
         adapter_id="muse-glimmer-v1",
-        investment_posture=InvestmentPosture.THIN,
+        investment_posture=InvestmentPosture.DEFERRED,
         priority=30,
-        declared_tier=SupportTier.CONVERTIBLE,
+        declared_tier=SupportTier.INSPECT_ONLY,
         cert_track=False,
-        summary=(
-            "Thin convert: Meta Muse-Glimmer-30B dense multimodal agent via MLX-VLM "
-            "muse_glimmer; language quantized, vision tower/adapter BF16-protected."
-        ),
-        do=(
-            "Convert from pinned BF16 Hub snapshot; require mlx-vlm with muse_glimmer.",
-            "Label packs development; protect vision at BF16.",
-        ),
-        do_not=(
-            "Do not claim agentic/coding-bench scores without measured evals.",
-            "Do not promote non-catalog Muse sizes by association.",
-        ),
+        summary="Withdrawn model family. Historical checkpoints remain inspectable.",
+        do=("Inspect existing checkpoint files and preserve historical evidence.",),
+        do_not=("Create, qualify, or publish new packs.",),
     ),
     FamilySupportPolicy(
         product_family="nemotron3",

@@ -1,5 +1,8 @@
 # Muse-Glimmer-30B — development AXQ 4/6-bit convert + Hugging Face publish
 
+**Historical runbook.** Muse Glimmer support was withdrawn on 2026-12-01.
+AX Quant retains checkpoint inspection for this family.
+
 **Host:** factory Mac Studio (M2 Ultra, 192 GB)
 **Adapter:** `muse-glimmer-v1` (MLX-VLM `muse_glimmer`)  
 **Claims:** **development evidence only** — no certified agentic/coding-bench scores  

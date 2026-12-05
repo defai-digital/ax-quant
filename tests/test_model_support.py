@@ -9,7 +9,7 @@ import pytest
 from axquant import converter, publisher
 from axquant.analyzer import architecture_prior_report
 from axquant.cuda import _verify_source, plan_cuda_nvfp4
-from axquant.errors import ArtifactError
+from axquant.errors import ArtifactError, PublishingError
 from axquant.inspector import inspect_model
 from axquant.manual import manual_quantization_plan
 from axquant.model_card import prepare_development_model_card
@@ -17,7 +17,7 @@ from axquant.model_support import model_support_withdrawal_reason, require_model
 from axquant.planner import plan_quantization
 from axquant.predicate import PlanPredicate
 from axquant.runtime import assert_conversion_scope, check_mlx_lm_generation
-from axquant.schema import ManualPlanRecipe, PlanRequest, ProfileName
+from axquant.schema import ManualPlanRecipe, PlanRequest, ProfileName, SupportTier
 from axquant.serde import load_model
 
 _WITHDRAWN = "ornith-ai/Ornith-1.5-397B"
@@ -27,6 +27,14 @@ _WITHDRAWN = "ornith-ai/Ornith-1.5-397B"
     "reference",
     [
         _WITHDRAWN,
+        "ukisai/Swift-1.5-Qwen3.8-27b",
+        "/models/swift-1.5-qwen38-27b/src",
+        "AutomatosX/AX-Swift-1.5-Qwen3.8-27B-MLX-AXQ-MXFP4-MTP",
+        "openbmb/MiniCPM5-1B",
+        "openbmb/MiniCPM-V-4.7-35B-A3B",
+        "AutomatosX/AX-MiniCPM-V-4.7-35B-A3B-CUDA-AXQ-NVFP4-W4A16",
+        "meta-models/Muse-Glimmer-30B",
+        "AutomatosX/AX-Muse-Glimmer-30B-CUDA-AXQ-NVFP4-W4A16",
         "AutomatosX/AX-Ornith-1.5-397B-MLX-AXQ-MXFP4-MTP",
         "AutomatosX/AX-Ornith-1.5-397B-MLX-AXQ-6bit-MTP",
         "/models/ornith-15-397b/src",
@@ -47,6 +55,8 @@ def test_withdrawn_identity_aliases_cannot_reenable_support(reference: str) -> N
         "ornith-ai/Ornith-1.5-35B-A3B",
         "Qwen/Qwen3.5-397B-A17B",
         "/data/ornith-research/Qwen3.5-397B-A17B",
+        "Qwen/Qwen3.8-27B",
+        "AutomatosX/AX-Qwen3.8-Flash-Next-MLX-AXQ-MXFP4-MTP",
     ],
 )
 def test_other_models_keep_their_existing_support(reference: str) -> None:
@@ -60,6 +70,9 @@ def test_other_models_keep_their_existing_support(reference: str) -> None:
         {"_name_or_path": _WITHDRAWN},
         {"text_config": {"_name_or_path": _WITHDRAWN}},
         {"source_model": {"model_id": _WITHDRAWN}},
+        {"model_type": "minicpmv4_7"},
+        {"model_type": "muse_glimmer"},
+        {"source_model": {"model_id": "ukisai/Swift-1.5-Qwen3.8-27b"}},
     ],
 )
 def test_local_generic_path_does_not_hide_withdrawn_config_identity(metadata: dict) -> None:
@@ -128,7 +141,7 @@ def test_publication_cannot_bypass_withdrawal_by_renaming_repo(
     original = json.dumps(manifest)
     (tmp_path / "axquant_manifest.json").write_text(original)
     repo = (
-        "AutomatosX/AX-Example-MLX-AXQ-6bit"
+        "AutomatosX/AX-Example-MLX-AXQ-MXFP4"
         if mask_target
         else "AutomatosX/AX-Ornith-1.5-397B-MLX-AXQ-6bit-MTP"
     )
@@ -156,6 +169,56 @@ def test_card_preparation_cannot_advertise_withdrawn_model(tmp_path: Path) -> No
             repo_id="AutomatosX/AX-Ornith-1.5-397B-MLX-AXQ-6bit-MTP",
         )
     assert not list(tmp_path.iterdir())
+
+
+def test_swift_inspection_keeps_qwen_tensor_classification(qwen36_model_dir: Path) -> None:
+    inventory = inspect_model(
+        qwen36_model_dir, model_id="ukisai/Swift-1.5-Qwen3.8-27b", revision="a" * 40
+    )
+    assert inventory.architecture_profile.support_tier is SupportTier.INSPECT_ONLY
+    assert inventory.tensors
+    assert any("Swift 1.5" in note and "withdrawn" in note for note in inventory.warnings)
+
+
+@pytest.mark.parametrize("renamed", [False, True])
+def test_six_bit_publication_is_refused_before_contacting_hub(
+    tmp_path: Path, renamed: bool
+) -> None:
+    if renamed:
+        (tmp_path / "config.json").write_text(json.dumps({"quantization": {"bits": 6}}))
+    repo = f"AutomatosX/AX-Example-MLX-AXQ-{'MXFP4' if renamed else '6bit'}"
+    with pytest.raises(PublishingError, match="6-bit model publication is retired"):
+        publisher.publish_model(
+            model_dir=tmp_path,
+            repo_id=repo,
+            validation_index_path="unused",
+            hardware_registry_path="unused",
+            pareto_report_path="unused",
+            execute=True,
+        )
+
+
+def test_six_bit_publication_is_refused_in_preview(tmp_path: Path) -> None:
+    with pytest.raises(PublishingError, match="6-bit model publication is retired"):
+        publisher.publish_model(
+            model_dir=tmp_path,
+            repo_id="AutomatosX/AX-Example-MLX-AXQ-6bit",
+            validation_index_path="unused",
+            hardware_registry_path="unused",
+            pareto_report_path="unused",
+            execute=False,
+        )
+
+
+def test_six_bit_parent_folder_does_not_refuse_current_pack(tmp_path: Path) -> None:
+    pack = tmp_path / "hub-6bit-removal-2026-11-24" / "AX-Example-MLX-AXQ-MXFP4-MTP"
+    pack.mkdir(parents=True)
+    (pack / "config.json").write_text(json.dumps({"quantization": {"mode": "mxfp4", "bits": 4}}))
+    publisher._require_current_publication_format(pack, "AutomatosX/AX-Example-MLX-AXQ-MXFP4-MTP")
+    with pytest.raises(PublishingError, match="6-bit model publication is retired"):
+        publisher._require_current_publication_format(
+            tmp_path / "AX-Example-MLX-AXQ-6bit-MTP", "AutomatosX/AX-Example-MLX-AXQ-MXFP4-MTP"
+        )
 
 
 def test_runtime_export_rejects_masked_withdrawn_source_before_writing(tmp_path: Path) -> None:

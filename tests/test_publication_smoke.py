@@ -113,13 +113,22 @@ def test_required_checks_follow_vision_and_qwen_mtp(tmp_path: Path) -> None:
     assert required_smoke_checks(nemotron) == ["ax-engine:mlx-lm-agreement", "mlx-lm:text"]
 
 
+@pytest.mark.parametrize(
+    ("model_type", "architecture"),
+    [
+        ("qwen4_exp", "Qwen4ExpForConditionalGeneration"),
+        ("qwen4_moe", "Qwen4MoeForConditionalGeneration"),
+    ],
+)
 def test_mlx_vlm_is_the_reference_when_mlx_lm_cannot_load_the_model_type(
     tmp_path: Path,
+    model_type: str,
+    architecture: str,
 ) -> None:
     flash = _pack(
         tmp_path / "flash",
-        model_type="qwen4_exp",
-        architectures=["Qwen4ExpForConditionalGeneration"],
+        model_type=model_type,
+        architectures=[architecture],
         vision=True,
         mtp=True,
     )

@@ -251,6 +251,20 @@ def _check(
 
 
 def _ax_engine_generate(args: argparse.Namespace, ids: list[int]) -> list[int]:
+    if args.ax_engine_qwen4:
+        completed = subprocess.run(
+            [args.ax_engine_qwen4, str(args.directory)],
+            input=json.dumps({"token_ids": ids, "max_new_tokens": AGREEMENT_MAX_TOKENS}),
+            capture_output=True,
+            text=True,
+            timeout=args.timeout,
+            env=_env(),
+            check=True,
+        )
+        tokens = json.loads(completed.stdout)["token_ids"]
+        if not isinstance(tokens, list) or any(type(token) is not int for token in tokens):
+            raise RuntimeError("Invalid Qwen4 AX Engine token output")
+        return tokens
     completed = subprocess.run(
         [
             args.ax_engine_bench,
@@ -470,6 +484,7 @@ def main() -> int:
     parser.add_argument("--directory", type=Path, required=True)
     parser.add_argument("--python", default=sys.executable, help="Python with mlx-lm/mlx-vlm")
     parser.add_argument("--ax-engine-bench", default="ax-engine-bench")
+    parser.add_argument("--ax-engine-qwen4", help="AX Engine qwen4_35b_infer binary for Qwen4 MoE")
     parser.add_argument("--omlx-python", help="Python of an oMLX install (required for MTP packs)")
     parser.add_argument("--image", type=Path, help="Image whose answer is the digit 7")
     parser.add_argument("--timeout", type=int, default=900)
@@ -490,7 +505,20 @@ def main() -> int:
         image = args.image.resolve() if args.image else _synthetic_digit(work / "digit.png")
         mlx_lm_version = _package_version(args.python, "mlx-lm")
         mlx_vlm_version = _package_version(args.python, "mlx-vlm")
-        engine = _ax_engine_version(args.ax_engine_bench)
+        if args.ax_engine_qwen4:
+            if (
+                json.loads((args.directory / "config.json").read_text()).get("model_type")
+                != "qwen4_moe"
+            ):
+                parser.error("--ax-engine-qwen4 requires a qwen4_moe model")
+            engine = subprocess.check_output(
+                [args.ax_engine_qwen4, "--version"],
+                text=True,
+                timeout=args.timeout,
+                env=_env(),
+            ).strip()
+        else:
+            engine = _ax_engine_version(args.ax_engine_bench)
         for name in required:
             if name in (AX_ENGINE_AGREEMENT_CHECK, AX_ENGINE_VLM_AGREEMENT_CHECK):
                 checks.append(_ax_engine_agreement(args, engine, name))

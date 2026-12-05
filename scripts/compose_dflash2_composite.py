@@ -4,8 +4,7 @@
 ``compose`` writes a new directory: the target pack's files unchanged (hard
 links when the filesystem allows) plus the admitted drafter's files under
 ``dflash2/`` and ``axquant_dflash2_companion.json``. ``verify`` re-checks an
-existing composite. Local pilot only: publishing a ``-DFlash2`` repository
-needs a separate owner direction (AXQ-071). No drafter bytes are changed.
+existing composite. The drafter files must match the admitted revision.
 """
 
 from __future__ import annotations

@@ -82,17 +82,7 @@ def _quality_dataset(path: Path) -> None:
     path.write_text("\n".join(json.dumps(task) for task in tasks), encoding="utf-8")
 
 
-def test_select_quality_backend_uses_mlx_vlm_for_muse_glimmer(tmp_path: Path) -> None:
-    pack = tmp_path / "glimmer"
-    pack.mkdir()
-    (pack / "config.json").write_text(json.dumps({"model_type": "muse_glimmer"}), encoding="utf-8")
-    backend = select_quality_backend(
-        ModelIdentity(
-            model_id="AutomatosX/AX-Muse-Glimmer-30B-MLX-AXQ-4bit",
-            local_path=str(pack),
-        )
-    )
-    assert isinstance(backend, MlxVlmQualityBackend)
+def test_select_quality_backend_uses_mlx_vlm_for_supported_vision_models(tmp_path: Path) -> None:
     assert isinstance(
         select_quality_backend(ModelIdentity(model_id="local/qwen")), MlxQualityBackend
     )
@@ -113,20 +103,6 @@ def test_select_quality_backend_uses_mlx_vlm_for_muse_glimmer(tmp_path: Path) ->
             ModelIdentity(
                 model_id="AutomatosX/AX-MiniMax-M3-MLX-AXQ-2bit",
                 local_path=str(mm),
-            )
-        ),
-        MlxVlmQualityBackend,
-    )
-    minicpm = tmp_path / "minicpm-v47"
-    minicpm.mkdir()
-    (minicpm / "config.json").write_text(
-        json.dumps({"model_type": "minicpmv4_7"}), encoding="utf-8"
-    )
-    assert isinstance(
-        select_quality_backend(
-            ModelIdentity(
-                model_id="AutomatosX/AX-MiniCPM-V-4.7-35B-A3B-MLX-AXQ-MXFP4",
-                local_path=str(minicpm),
             )
         ),
         MlxVlmQualityBackend,

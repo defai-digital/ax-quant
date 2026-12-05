@@ -60,7 +60,7 @@ The declaration is development metadata. It is not evidence that DFlash2
 loads, accepts drafts or runs faster with the pack, and it is not a quality
 certificate.
 
-## Composite packs (local pilot)
+## Composite packs
 
 AX Engine looks for a drafter in `dflash2/` inside the model directory before
 the Hugging Face cache. `scripts/compose_dflash2_composite.py` builds a local
@@ -80,4 +80,15 @@ mirrored pin; nothing is requantized. `axquant_dflash2_companion.json`
 (schema `axquant.dflash2_companion.v1`) binds the target manifest, the target
 declaration and the drafter files. A composite is named `<target>-DFlash2`,
 and publication refuses a tree whose name and bundled drafter disagree.
-Composites are a local pilot; none is published.
+The publication smoke receipt must bind the composite's own artifact manifest.
+
+## Qwen4-35B-A3B on Apple Silicon
+
+[DFlash2 for AX Engine (MLX)](https://huggingface.co/AutomatosX/AX-Qwen4-35B-A3B-MLX-DFlash2-Runtime)
+provides the shared AX Engine patches and launcher. Choose the
+[MLX MXFP4-MTP](https://huggingface.co/AutomatosX/AX-Qwen4-35B-A3B-MLX-AXQ-MXFP4-MTP)
+or [MLX MXFP8-MTP](https://huggingface.co/AutomatosX/AX-Qwen4-35B-A3B-MLX-AXQ-MXFP8-MTP)
+target and follow the corresponding pinned commands on the runtime card.
+The instructions also pin the external RadixArk BF16 drafter. The two
+weight packs preserve their native MTP sidecars. The shared DFlash2 launcher
+covers text-only greedy decoding.

@@ -1,4 +1,4 @@
-"""DFlash2 composite target + drafter packs (AXQ-067 DF-5, local pilot).
+"""DFlash2 composite target + drafter packs (AXQ-067 DF-5).
 
 A composite is a new directory holding the target pack's files unchanged plus
 the admitted upstream drafter's ``config.json`` and ``model.safetensors``
@@ -7,8 +7,6 @@ is requantized: the drafter bytes must equal the mirrored pin and the target
 bytes must equal the target's manifest. ``axquant_dflash2_companion.json``
 binds both. The target's certificates do not transfer, and the composite is
 development metadata; route, speed and quality need their own evidence.
-Publication of a ``-DFlash2`` repository needs a separate owner direction
-(AXQ-071).
 """
 
 from __future__ import annotations

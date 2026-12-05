@@ -15,6 +15,16 @@ Ornith 9B and 35B-A3B retain their model-specific support; the existing support
 for other Qwen 397B checkpoints is unchanged. Historical checkpoints and failed
 runtime evidence are retained. See the [native runtime failure](../reports/mlx-affine6-catalog-2026-10-24.md#ornith-397b-native-runtime-failure).
 
+Swift 1.5 Qwen3.8-27B, MiniCPM, and Muse Glimmer were withdrawn on
+2026-12-01. Local checkpoints remain inspectable. AutomatosX deleted all
+Swift Hub repositories. MiniCPM and Muse Glimmer packs were removed from
+the public catalog.
+
+All 6-bit packs have been removed from the public AutomatosX catalog,
+including the final Flash Next and Qwen3.6-35B-A3B variants. AX Quant
+retains historical inspection and validation. New 6-bit conversion and
+publication are disabled.
+
 ## Platforms
 
 | Platform | Status | Notes |
@@ -38,13 +48,12 @@ runtime evidence are retained. See the [native runtime failure](../reports/mlx-a
 | `mlx` | `>= 0.32.2` | capture-activations, analyze (measured), analyze-kv, convert, evaluate-quality, runtime paths |
 | `mlx-lm` | `>= 0.31` | same as above; DeepSeek V4 (`model_type=deepseek_v4`) requires a build that ships `mlx_lm.models.deepseek_v4` (not all PyPI 0.31.x releases) |
 | `mlx-audio` | `>= 0.4.7` | Qwen3-ASR BF16 normalization, conversion, and transcription smoke |
-| `mlx-vlm` | `>= 0.6.17` | Qwen3-VL; MiniCPM-V 4.7 needs its model module (tested with 0.7.9) |
+| `mlx-vlm` | `>= 0.6.17` | Qwen3-VL and other supported vision adapters |
 
-The AXQ MiniCPM-V 4.7 adapter is scoped to the official 35B-A3B checkpoint and its validated
-configuration signature. It quantizes the language path while preserving the vision tower, merger,
-and hybrid linear-attention tensors at source precision. The runtime path is MLX-VLM. AX Engine
-7.6.4's manifest generator rejects `minicpmv4_7`; other inference runtimes have not been tested.
-Conversion artifacts remain development evidence, without video, quality, or MTP claims.
+Qwen4-35B-A3B is convertible with the Qwen4 MoE loader in MLX-VLM. The tested
+revision is `f7fcdbe30c6258aee2c4cc0455f61ecfa0bd3c0d`. The MLX pack uses
+the official fast tokenizer, retains the vision tower and stores native MTP
+weights separately. The CUDA NVFP4 W4A16 pack retains MTP in its original tensor namespace.
 
 Without the `mlx` extra these commands fail closed with `BackendUnavailableError`; everything
 else (inspect, calibrate/tokenize, plan, plan-manual, reporting, release audit) runs anywhere.

@@ -716,21 +716,29 @@ def _declare_raw_mtp_runtime_contract(
     if "mtp_norm_layout" not in contract:
         contract["mtp_norm_layout"] = "raw_hf_delta"
         changed = True
-    if plan is not None and plan.architecture_profile.adapter_id == "qwen4-exp-v1":
+    if plan is not None and plan.architecture_profile.adapter_id in {
+        "qwen4-exp-v1",
+        "qwen4-moe-v1",
+    }:
         from axquant.mtp_sidecar import QWEN4_MTP_ARCH_ID
 
         _, header = _safetensor_header(output_dir / "mtp.safetensors")
         names = sorted(name for name in header if name != "__metadata__")
         if not names or not all(name.startswith("mtp.") for name in names):
-            raise ArtifactError("Flash-Next sidecar must contain native mtp.* tensors")
+            raise ArtifactError("Qwen4 sidecar must contain native mtp.* tensors")
         # Historical AX Quant exports incorrectly reused the dense Qwen importer
         # identity. Correct new outputs; never mutate the source bundle.
-        if contract.get("arch_id") not in (None, "", QWEN_NEXT_MTP_ARCH_ID, QWEN4_MTP_ARCH_ID):
-            raise ArtifactError("Flash-Next sidecar declares a foreign MTP architecture")
+        released_moe = plan.architecture_profile.adapter_id == "qwen4-moe-v1"
+        arch_id = "qwen4-moe-mtp" if released_moe else QWEN4_MTP_ARCH_ID
+        allowed_ids = (
+            (None, "", arch_id) if released_moe else (None, "", arch_id, QWEN_NEXT_MTP_ARCH_ID)
+        )
+        if contract.get("arch_id") not in allowed_ids:
+            raise ArtifactError("Qwen4 sidecar declares a foreign MTP architecture")
         contract.update(
-            arch_id=QWEN4_MTP_ARCH_ID,
+            arch_id=arch_id,
             mtp_tensor_count=len(names),
-            mtp_layout="native-qwen4-exp",
+            mtp_layout="native-qwen4-moe" if released_moe else "native-qwen4-exp",
             trunk_norm_layout="raw_hf_delta",
             runtime_verified=False,
             release_status="development-only",
@@ -1817,7 +1825,7 @@ def _shape_element_count(shape: tuple[int, ...]) -> int:
 # last dim != 1 (GDN linear_attn and, for qwen4_exp, PLE conv1d; MiniCPM-V 4.7
 # inherits the Qwen3.5 MoE transformation through MLX-VLM).
 _HYBRID_CONV1D_TYPES = frozenset(
-    {"qwen3_5", "qwen3_5_moe", "qwen3_next", "qwen4_exp", "minicpmv4_7"}
+    {"qwen3_5", "qwen3_5_moe", "qwen3_next", "qwen4_exp", "qwen4_moe", "minicpmv4_7"}
 )
 # Families that inherit mlx-vlm ``qwen3_vl.VisionModel.sanitize``:
 # PyTorch Conv3d ``(O, I, D, H, W)`` → MLX ``(O, D, H, W, I)``.
@@ -1830,6 +1838,7 @@ _QWEN_VL_PATCH_EMBED_TYPES = frozenset(
         "qwen3_next",
         "qwen3_omni_moe",
         "qwen4_exp",
+        "qwen4_moe",
     }
 )
 

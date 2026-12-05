@@ -323,6 +323,11 @@ def main() -> int:
         if not packs:
             raise SystemExit(f"no packs matched --only {args.only}")
 
+    from axquant.model_support import is_retired_six_bit_pack
+
+    if not skip_upload and any(is_retired_six_bit_pack(p["no_mtp_name"]) for p in packs):
+        raise SystemExit("6-bit model publication is retired; use --dry-run for historical work")
+
     for pack in packs:
         mtp_repo = pack["mtp_repo"]
         no_name = pack["no_mtp_name"]
