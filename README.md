@@ -25,8 +25,9 @@ published packs and check each card for its runtime and revision.
 
 Use a Python 3.12 or later virtual environment. The official toolkit release
 [`3.2.0`](https://github.com/defai-digital/ax-quant/releases/tag/v3.2.0) is
-stable (not a prerelease) and provides the wheel and its checksums. For Apple
-Silicon, install with the MLX extra.
+stable (not a prerelease). It provides the wheel, the source distribution
+and `SHA256SUMS.txt` for verifying both. For Apple Silicon, install with the
+MLX extra.
 
 ```bash
 python3.12 -m venv .venv
@@ -35,7 +36,7 @@ python -m pip install 'ax-quant[mlx] @ https://github.com/defai-digital/ax-quant
 ax-quant --version
 ```
 
-Use the same version pin once 3.2.0 is available on PyPI.
+Once 3.2.0 is published on PyPI, install it with a version pin.
 
 ```bash
 python -m pip install 'ax-quant[mlx]==3.2.0'
@@ -101,16 +102,22 @@ and MTP handling. For older affine packs and retired formats, see the
 A completed conversion gives you a pack to test. Its output is
 development evidence, not a certificate. Check load and generation on the
 exact model revision, runtime version and hardware you intend to deploy.
-Publishing the toolkit does not extend this frozen certification contract
-to new packs. Tier 1 covers the named checkpoint, and Tier 2 records scoped
-MTP acceleration. The public index currently lists no active certificates
-after the October 2026 withdrawal. [Certification index](docs/certifications/README.md) · [Historical inventory](docs/certifications/full-list.md) · [Certification contract](docs/contracts/certification-spec-v1.0.md)
 
-| Evidence | What was measured |
+Certificates follow the frozen
+[certification contract](docs/contracts/certification-spec-v1.0.md).
+A Tier 1 certificate covers the named checkpoint.
+A Tier 2 certificate records scoped MTP acceleration.
+Publishing the toolkit does not extend this frozen certification contract
+to new packs. A toolkit release grants no certificate, and each pack needs
+its own. All per-pack certificate records were withdrawn in October 2026
+pending re-certification, so the public index lists no active certificates.
+[Certification index and withdrawal notice](docs/certifications/README.md) · [Certificate inventory](docs/certifications/full-list.md)
+
+| Evidence | What it covers |
 | --- | --- |
 | [Qwen3.8-27B on MLX](docs/runbooks/qwen38-27b-mxfp4-flagship.md) | MXFP4 allocation with measured sensitivity and BF16 MTP weights. |
-| [CUDA loading and token checks](docs/guides/cuda-nvfp4.md#workstation-edition-development-run) | On a synthetic Qwen3 fixture, vLLM and both SGLang configurations agreed within each precision. TensorRT-LLM 1.3.0 loaded BF16 and rejected the NVFP4 pack. |
-| [DFlash2 target sensitivity](docs/guides/tendem-target-sensitivity.md) | Compare matched NVFP4 target variants while holding the drafter fixed. |
+| [CUDA loading and token checks](docs/guides/cuda-nvfp4.md#workstation-edition-development-run) | On a synthetic Qwen3 fixture, vLLM, stock SGLang and AX Engine for SGLang produced identical tokens within each precision. TensorRT-LLM 1.3.0 generated BF16 tokens with a different digest and rejected the NVFP4 pack at load. |
+| [Fixed-drafter target sensitivity](docs/guides/tendem-target-sensitivity.md) | A workflow for comparing matched NVFP4 target variants while the drafter stays fixed. The guide publishes no results. |
 
 ## CLI workflow
 
