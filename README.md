@@ -1,71 +1,78 @@
+<div align="center">
+
+<img src="docs/images/ax-quant-banner.svg" alt="" width="100%">
+
 # AX Quant
 
 [![CI](https://github.com/defai-digital/ax-quant/actions/workflows/ci.yml/badge.svg)](https://github.com/defai-digital/ax-quant/actions/workflows/ci.yml)
 [![Published release](https://img.shields.io/github/v/release/defai-digital/ax-quant?label=published%20release)](https://github.com/defai-digital/ax-quant/releases/latest)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-**Build reproducible MXFP and NVFP model packs for Apple Silicon and NVIDIA GPUs.**
+</div>
 
-AX Quant converts supported Safetensors checkpoints into AXQ packs. It
-allocates precision per tensor, protects sensitive weights, and records the
-source, plan and output checksums so you can reproduce and verify a pack.
+Convert supported Safetensors checkpoints into AXQ model packs for Apple
+Silicon and NVIDIA GPUs. AX Quant chooses precision per tensor, keeps
+sensitive weights at their protection floors, and records the source,
+allocation plan and output checksums.
 
-[Convert a model](#convert) · [Browse model packs](https://huggingface.co/AutomatosX) ·
-[Read the documentation](docs/README.md)
+[Install](#install) · [Convert a checkpoint](#convert) · [Check the evidence](#validation-and-benchmarks) · [Documentation](docs/README.md)
+
+If you already have a compatible model pack, load it with your inference
+engine. Use [the model catalog](https://huggingface.co/AutomatosX) to find
+published packs and check each card for its runtime and revision.
 
 ## Install
 
-Use Python 3.12 or later for the quick start. The official toolkit release
-[`3.2.0`](https://github.com/defai-digital/ax-quant/releases/tag/v3.2.0) is stable
-(not a prerelease) and uses the `ax-quant` package and CLI name. On Apple
-Silicon, install the MLX extra in a virtual environment:
+Use a Python 3.12 or later virtual environment. The
+[3.2.0 GitHub release](https://github.com/defai-digital/ax-quant/releases/tag/v3.2.0)
+provides the wheel and its checksums. For Apple Silicon, install with the
+MLX extra.
 
 ```bash
-python3 --version
-python3 -m venv .venv
+python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install 'ax-quant[mlx] @ https://github.com/defai-digital/ax-quant/releases/download/v3.2.0/ax_quant-3.2.0-py3-none-any.whl'
 ax-quant --version
 ```
 
-When the release is available on PyPI, you can use the same version pin:
+Use the same version pin once 3.2.0 is available on PyPI.
 
 ```bash
 python -m pip install 'ax-quant[mlx]==3.2.0'
 ```
 
-For NVIDIA GPUs, follow the [CUDA installation guide](docs/guides/cuda-nvfp4.md#install-and-convert).
-For CPU-only inspection and planning, omit `[mlx]`.
-For an editable or source installation, see the
-[source checkout guide](docs/guides/axq-ecosystem.md#install-from-source).
+For CUDA conversion, install the `cuda` extra and a CUDA-enabled PyTorch
+build. The base wheel suffices for CPU-only inspection and planning.
+[CUDA installation](docs/guides/cuda-nvfp4.md#install-and-convert) · [Install from source](docs/guides/axq-ecosystem.md#install-from-source)
 
 ## Convert
 
 ### Apple Silicon with MLX
 
-Pass a local BF16 Safetensors checkpoint and an output path:
+Inspect a local source checkpoint, then create a development pack.
 
 ```bash
+ax-quant inspect --model /path/to/model-bf16 --output ./architecture_report.json
 ax-quant quantize /path/to/model-bf16 --format mxfp4 --output ./model-mxfp4
 ```
 
-Choose `--format mxfp8` for an MXFP8 trunk. With no format preset, the
-planner targets 4.8 bits per weight while enforcing the model's protection
-floors. Hub IDs require `--allow-download`. Conversion also checks the
-identity of [DFlash2 targets](docs/guides/dflash2-targets.md).
+Choose `--format mxfp8` for an MXFP8 trunk. MXFP4 plans target 4.8 bits
+per weight by default, including higher-precision weights. Hub inputs
+require `--allow-download`. [MLX format presets](docs/guides/axq-ecosystem.md#choose-an-mlx-format) · [DFlash2 target identity](docs/guides/dflash2-targets.md)
 
 ### NVIDIA with CUDA
 
-After installing the CUDA extra with a compatible CUDA-enabled PyTorch
-build, convert a local unquantized checkpoint:
+Use a local unquantized Safetensors checkpoint.
 
 ```bash
 ax-quant quantize-cuda /path/to/model-bf16 \
   --device cuda:0 --allow-unmeasured --output ./model-nvfp4
 ```
 
-This creates an NVFP4 W4A16 development pack. For staged planning or
-calibrated W4A4, use the [CUDA conversion guide](docs/guides/cuda-nvfp4.md).
+The default NVFP4 W4A16 route packs eligible weights in 4 bits and keeps
+16-bit activations. The flag accepts an unmeasured round-to-nearest
+allocation for development. The W4A4 route also quantizes activations and
+requires calibration. [Review a CUDA plan or calibrate W4A4](docs/guides/cuda-nvfp4.md)
 
 ## Formats and runtimes
 
@@ -82,25 +89,17 @@ and MTP handling. For older affine packs and retired formats, see the
 
 ## Validation and benchmarks
 
-- **Model validation.** Conversion produces development evidence. Generation,
-  quality and speed claims require evidence for the exact pack revision.
-  Publishing the toolkit does not extend this frozen certification contract.
-  See the [certification spec](docs/contracts/certification-spec-v1.0.md). The
-  [certification index](docs/certifications/README.md) and
-  [complete inventory](docs/certifications/full-list.md) track pack-level
-  verdicts. Tier 1 covers the checkpoint. Tier 2 covers scoped MTP acceleration.
-- **MLX development.** The [Qwen3.8-27B MXFP4 study](docs/runbooks/qwen38-27b-mxfp4-flagship.md)
-  uses measured allocation and protects BF16 MTP weights. For speculative
-  route checks, see [DFlash2 target identity](docs/guides/dflash2-targets.md).
-- **CUDA development.** On the RTX PRO 6000 Blackwell Workstation Edition
-  (96 GB), vLLM, stock SGLang and AX Engine for SGLang generated matching
-  tokens for each precision of a synthetic Qwen3 fixture. TensorRT-LLM
-  1.3.0 ran BF16 with different output tokens and failed to load the
-  NVFP4 W4A16 pack. See the [measured results](docs/guides/cuda-nvfp4.md#workstation-edition-development-run)
-  and [benchmark setup](docs/guides/cuda-nvfp4.md#compare-cuda-runtimes).
-- **Fixed-drafter research.** Prepare NVFP4 target ablations with one layer
-  retained in BF16 and compare matched replay and serving captures.
-  [Tendem target sensitivity guide](docs/guides/tendem-target-sensitivity.md)
+A completed conversion gives you a pack to test. Check load and generation
+on the exact model revision, runtime version and hardware you intend to
+deploy. Tier 1 covers the named checkpoint, and Tier 2 records scoped
+MTP acceleration. The public index currently lists no active certificates
+after the October 2026 withdrawal. [Certification index](docs/certifications/README.md) · [Historical inventory](docs/certifications/full-list.md) · [Certification contract](docs/contracts/certification-spec-v1.0.md)
+
+| Evidence | What was measured |
+| --- | --- |
+| [Qwen3.8-27B on MLX](docs/runbooks/qwen38-27b-mxfp4-flagship.md) | MXFP4 allocation with measured sensitivity and BF16 MTP weights. |
+| [CUDA loading and token checks](docs/guides/cuda-nvfp4.md#workstation-edition-development-run) | On a synthetic Qwen3 fixture, vLLM and both SGLang configurations agreed within each precision. TensorRT-LLM 1.3.0 loaded BF16 and rejected the NVFP4 pack. |
+| [DFlash2 target sensitivity](docs/guides/tendem-target-sensitivity.md) | Compare matched NVFP4 target variants while holding the drafter fixed. |
 
 ## CLI workflow
 
