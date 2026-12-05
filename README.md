@@ -23,10 +23,10 @@ published packs and check each card for its runtime and revision.
 
 ## Install
 
-Use a Python 3.12 or later virtual environment. The
-[3.2.0 GitHub release](https://github.com/defai-digital/ax-quant/releases/tag/v3.2.0)
-provides the wheel and its checksums. For Apple Silicon, install with the
-MLX extra.
+Use a Python 3.12 or later virtual environment. The official toolkit release
+[`3.2.0`](https://github.com/defai-digital/ax-quant/releases/tag/v3.2.0) is
+stable (not a prerelease) and provides the wheel and its checksums. For Apple
+Silicon, install with the MLX extra.
 
 ```bash
 python3.12 -m venv .venv
@@ -98,9 +98,11 @@ and MTP handling. For older affine packs and retired formats, see the
 
 ## Validation and benchmarks
 
-A completed conversion gives you a pack to test. Check load and generation
-on the exact model revision, runtime version and hardware you intend to
-deploy. Tier 1 covers the named checkpoint, and Tier 2 records scoped
+A completed conversion gives you a pack to test. Its output is
+development evidence, not a certificate. Check load and generation on the
+exact model revision, runtime version and hardware you intend to deploy.
+Publishing the toolkit does not extend this frozen certification contract
+to new packs. Tier 1 covers the named checkpoint, and Tier 2 records scoped
 MTP acceleration. The public index currently lists no active certificates
 after the October 2026 withdrawal. [Certification index](docs/certifications/README.md) · [Historical inventory](docs/certifications/full-list.md) · [Certification contract](docs/contracts/certification-spec-v1.0.md)
 
