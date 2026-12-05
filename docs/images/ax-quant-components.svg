@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 646" width="960" height="646" role="img" aria-labelledby="title desc">
+  <title id="title">AX Quant components and workflow</title>
+  <desc id="desc">Inspect and bind a source checkpoint, then plan tensor precision with protection floors and calibration evidence when available. Convert through either MLX or CUDA. The output includes weights, runtime metadata and provenance. Check load and generation separately for the exact pack and runtime.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1 1 L9 5 L1 9 Z" fill="#70869c"/>
+    </marker>
+    <style>
+      text { font-family: Helvetica, Arial, sans-serif; }
+      .heading { fill: #142033; font-size: 28px; font-weight: 700; }
+      .subhead { fill: #142033; font-size: 21px; font-weight: 700; }
+      .body { fill: #3d4c5c; font-size: 18px; }
+      .section { fill: #1b3a4b; font-size: 15px; font-weight: 700; letter-spacing: 1.3px; }
+      .node { fill: #fff; stroke: #c5d4e4; }
+      .edge { fill: none; stroke: #70869c; stroke-width: 2; }
+    </style>
+  </defs>
+  <rect width="960" height="646" rx="16" fill="#f5f8fc"/>
+  <text class="heading" x="40" y="49">AX Quant components and workflow</text>
+
+  <rect x="40" y="72" width="880" height="76" rx="12" fill="#f8f4ef" stroke="#e4d5c4"/>
+  <text class="subhead" x="62" y="104">Source checkpoint</text>
+  <text class="body" x="62" y="130">Safetensors weights, model configuration, and tokenizer or processor files.</text>
+  <path class="edge" d="M480 148 V171" marker-end="url(#arrow)"/>
+
+  <rect x="40" y="177" width="880" height="271" rx="14" fill="#e8f6ee" stroke="#b7e0c8"/>
+  <text class="section" x="62" y="206">AX QUANT CLI</text>
+  <rect class="node" x="62" y="223" width="836" height="78" rx="10"/>
+  <text class="subhead" x="82" y="255">Inspect and plan</text>
+  <text class="body" x="82" y="282">Check the source and assign tensor precision, honoring protection floors.</text>
+
+  <path class="edge" d="M480 301 V321 M263 321 H697"/>
+  <path class="edge" d="M263 321 V340" marker-end="url(#arrow)"/>
+  <path class="edge" d="M697 321 V340" marker-end="url(#arrow)"/>
+  <rect class="node" x="62" y="346" width="402" height="80" rx="10"/>
+  <text class="subhead" x="82" y="378">MLX conversion</text>
+  <text class="body" x="82" y="405">MXFP4 / MXFP8 on Apple Silicon.</text>
+  <rect class="node" x="496" y="346" width="402" height="80" rx="10"/>
+  <text class="subhead" x="516" y="378">CUDA conversion</text>
+  <text class="body" x="516" y="405">NVFP4 W4A16 or calibrated W4A4.</text>
+
+  <path class="edge" d="M263 426 V463 H697 V426"/>
+  <path class="edge" d="M480 463 V482" marker-end="url(#arrow)"/>
+  <rect x="40" y="488" width="880" height="70" rx="12" fill="#e8f1fb" stroke="#c5d4ea"/>
+  <text class="subhead" x="62" y="518">AXQ model pack</text>
+  <text class="body" x="62" y="543">Weights, runtime metadata, and provenance with checksums.</text>
+  <path class="edge" d="M480 558 V579" marker-end="url(#arrow)"/>
+
+  <rect class="node" x="40" y="585" width="880" height="44" rx="10"/>
+  <text class="body" x="62" y="613">Runtime checks verify load and generation for the exact pack revision.</text>
+</svg>

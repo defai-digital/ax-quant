@@ -15,7 +15,7 @@ Silicon and NVIDIA GPUs. AX Quant chooses precision per tensor, keeps
 sensitive weights at their protection floors, and records the source,
 allocation plan and output checksums.
 
-[Install](#install) · [Convert a checkpoint](#convert) · [Check the evidence](#validation-and-benchmarks) · [Documentation](docs/README.md)
+[Install](#install) · [Convert a checkpoint](#convert) · [Components and workflow](#components-and-workflow) · [Check the evidence](#validation-and-benchmarks) · [Documentation](docs/README.md)
 
 If you already have a compatible model pack, load it with your inference
 engine. Use [the model catalog](https://huggingface.co/AutomatosX) to find
@@ -73,6 +73,15 @@ The default NVFP4 W4A16 route packs eligible weights in 4 bits and keeps
 16-bit activations. The flag accepts an unmeasured round-to-nearest
 allocation for development. The W4A4 route also quantizes activations and
 requires calibration. [Review a CUDA plan or calibrate W4A4](docs/guides/cuda-nvfp4.md)
+
+## Components and workflow
+
+![AX Quant inspects a source checkpoint, plans tensor precision, converts through MLX or CUDA, and emits a pack for runtime checks.](docs/images/ax-quant-components.svg)
+
+Use `quantize` or `quantize-cuda` to plan and convert in one command.
+Use [the staged workflow](#cli-workflow) when you want to review the
+precision plan first. After conversion, [check the exact pack in your
+target runtime](#validation-and-benchmarks).
 
 ## Formats and runtimes
 
