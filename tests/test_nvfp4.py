@@ -178,3 +178,33 @@ def test_real_cuda_matches_reference(rows_per_chunk: int, global_scale: float | 
     assert actual.global_scale == reference.global_scale
     np.testing.assert_array_equal(actual.packed, reference.packed)
     np.testing.assert_array_equal(actual.scale_bytes, reference.scale_bytes)
+
+
+def test_calibrated_neighbour_scales_preserve_layout_and_lower_block_error() -> None:
+    from axquant.nvfp4_refinement import refine_nvfp4_scales
+
+    rng = np.random.default_rng(8)
+    weight = rng.normal(size=(7, 48)).astype(np.float32)
+    moment = np.linspace(0.1, 5, 48)
+    moment[16:32] = 0
+    old = quantize_nvfp4_reference(weight)
+    new = refine_nvfp4_scales(weight, old, moment, rows_per_chunk=2)
+    repeated = refine_nvfp4_scales(weight, old, moment, rows_per_chunk=7)
+    np.testing.assert_array_equal(new.scale_bytes, repeated.scale_bytes)
+    np.testing.assert_array_equal(new.packed, repeated.packed)
+    assert new.global_scale == old.global_scale
+    assert new.shape == old.shape
+    np.testing.assert_array_equal(new.scale_bytes[:, 1], old.scale_bytes[:, 1])
+    np.testing.assert_array_equal(new.packed[:, 8:16], old.packed[:, 8:16])
+
+    def error(encoded: Nvfp4Tensor) -> np.ndarray:
+        return (
+            ((weight.astype(np.float64) - dequantize_nvfp4(encoded)) ** 2 * moment)
+            .reshape(7, 3, 16)
+            .sum(2)
+        )
+
+    assert np.all(error(new) <= error(old))
+    assert error(new).sum() < error(old).sum()
+    with pytest.raises(ArtifactError, match="second moment"):
+        refine_nvfp4_scales(weight, old, -moment)
