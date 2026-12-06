@@ -109,6 +109,35 @@ def test_select_quality_backend_uses_mlx_vlm_for_supported_vision_models(tmp_pat
     )
 
 
+@pytest.mark.parametrize(
+    ("model_type", "model_id"),
+    [
+        ("qwen4_moe", "Qwen/Qwen4-35B-A3B"),
+        ("qwen4_exp", "Qwen/Qwen3.8-Flash-Next"),
+    ],
+)
+def test_select_quality_backend_uses_mlx_vlm_for_qwen4(
+    tmp_path: Path, model_type: str, model_id: str
+) -> None:
+    (tmp_path / "config.json").write_text(json.dumps({"model_type": model_type}), encoding="utf-8")
+    backend = select_quality_backend(ModelIdentity(model_id=model_id, local_path=str(tmp_path)))
+    assert isinstance(backend, MlxVlmQualityBackend)
+
+
+@pytest.mark.parametrize(
+    "model_id",
+    [
+        "Qwen/Qwen4-35B-A3B",
+        "AutomatosX/AX-Qwen4-35B-A3B-MLX-AXQ-MXFP4-MTP",
+        "Qwen/Qwen3.8-Flash-Next",
+        "AutomatosX/AX-Qwen3.8-Flash-Next-MLX-AXQ-MXFP4-MTP",
+    ],
+)
+def test_select_quality_backend_uses_mlx_vlm_for_qwen4_hub_ids(model_id: str) -> None:
+    backend = select_quality_backend(ModelIdentity(model_id=model_id))
+    assert isinstance(backend, MlxVlmQualityBackend)
+
+
 def test_mlx_vlm_backend_unwraps_logits_and_generation_text(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

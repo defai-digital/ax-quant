@@ -150,7 +150,9 @@ class MlxQualityBackend:
         )
 
 
-_MLX_VLM_QUALITY_MODEL_TYPES = frozenset({"qwen3_vl", "minimax_m3_vl", "minimax_m3"})
+_MLX_VLM_QUALITY_MODEL_TYPES = frozenset(
+    {"qwen3_vl", "qwen4_exp", "qwen4_moe", "minimax_m3_vl", "minimax_m3"}
+)
 
 
 def _local_model_config(model: str) -> dict[str, Any] | None:
@@ -183,6 +185,8 @@ def select_quality_backend(model: ModelIdentity | str) -> QualityBackend:
         or "minimax-m3" in lowered
         or "minimax_m3" in lowered
         or ("qwen3-vl" in lowered and "embedding" not in lowered)
+        or "qwen4-35b-a3b" in lowered
+        or "qwen3.8-flash-next" in lowered
     ):
         return MlxVlmQualityBackend()
     return MlxQualityBackend()
