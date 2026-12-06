@@ -87,6 +87,11 @@ Bind all four captures before running `serving`. Select the actual
 The report counts each speculative lane's exact output matches against its
 own target's direct lane. It records output tokens per wall second,
 nearest-rank P95 request latency, and emitted tokens per reported verify.
+Each matched pass also reports `speculative_speedup_ratio_of_ratios`.
+Divide speculative throughput by direct throughput on each target, then
+divide the candidate speedup by the baseline speedup. A value of 1.0 means
+the two targets receive the same proportional benefit from drafting.
+Read it alongside absolute throughput, output agreement and task quality.
 The emitted-token metric includes target tokens. Measure task quality
 against the BF16 direct reference and record peak GPU memory separately.
 

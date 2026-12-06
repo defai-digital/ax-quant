@@ -660,14 +660,25 @@ def serving_comparison(
     series = []
     for concurrency, repeat in sorted(runs[0]):
         matched = [run[(concurrency, repeat)] for run in runs]
+        baseline = summarize(matched[0], matched[1])
+        candidate_metrics = summarize(matched[2], matched[3])
+        baseline_speedup = (
+            baseline["speculative_output_tokens_per_second"]
+            / baseline["direct_output_tokens_per_second"]
+        )
+        candidate_speedup = (
+            candidate_metrics["speculative_output_tokens_per_second"]
+            / candidate_metrics["direct_output_tokens_per_second"]
+        )
         series.append(
             {
                 "concurrency": concurrency,
                 "repeat": repeat,
                 "requests": len(prompt_ids),
                 "output_tokens_per_request": len(matched[0].rows[0].output_ids),
-                "baseline": summarize(matched[0], matched[1]),
-                "candidate": summarize(matched[2], matched[3]),
+                "baseline": baseline,
+                "candidate": candidate_metrics,
+                "speculative_speedup_ratio_of_ratios": candidate_speedup / baseline_speedup,
             }
         )
     report = {

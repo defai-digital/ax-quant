@@ -497,6 +497,7 @@ def test_serving_compares_each_target_to_its_own_direct_control(
     assert record["baseline"]["exact_matches"] == record["candidate"]["exact_matches"] == 1
     assert record["candidate"]["emitted_tokens_per_verify"] == 2
     assert record["candidate"]["speculative_output_tokens_per_second"] == 4
+    assert record["speculative_speedup_ratio_of_ratios"] == pytest.approx(3)
 
 
 def test_binding_checks_pack_contents(
