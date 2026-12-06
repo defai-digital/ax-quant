@@ -24,7 +24,7 @@ published packs and check each card for its runtime and revision.
 ## Install
 
 Use a Python 3.12 or later virtual environment. The official toolkit release
-[`3.2.0`](https://github.com/defai-digital/ax-quant/releases/tag/v3.2.0) is
+[`3.2.1`](https://github.com/defai-digital/ax-quant/releases/tag/v3.2.1) is
 stable (not a prerelease). It provides the wheel, the source distribution
 and `SHA256SUMS.txt` for verifying both. For Apple Silicon, install with the
 MLX extra.
@@ -32,14 +32,14 @@ MLX extra.
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate
-python -m pip install 'ax-quant[mlx] @ https://github.com/defai-digital/ax-quant/releases/download/v3.2.0/ax_quant-3.2.0-py3-none-any.whl'
+python -m pip install 'ax-quant[mlx] @ https://github.com/defai-digital/ax-quant/releases/download/v3.2.1/ax_quant-3.2.1-py3-none-any.whl'
 ax-quant --version
 ```
 
-Once 3.2.0 is published on PyPI, install it with a version pin.
+If this version is available on PyPI, install it with a version pin.
 
 ```bash
-python -m pip install 'ax-quant[mlx]==3.2.0'
+python -m pip install 'ax-quant[mlx]==3.2.1'
 ```
 
 For CUDA conversion, install the `cuda` extra and a CUDA-enabled PyTorch
