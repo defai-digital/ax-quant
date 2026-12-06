@@ -231,3 +231,25 @@ Repeat the shortlisted plan and baseline on the untouched holdout before
 using the result. Consider Optuna TPE for combining layers once this screen
 identifies useful groups. Compare TPE with simple search under the same GPU
 time budget.
+
+## Qwen4-35B PLE table precision
+
+Qwen4 hashes token pairs and triples into a learned table at layer two. On
+the tested CUDA BF16 and AX Quant NVFP4-expert targets, all 137 PLE tensors
+had identical payloads. The 128 lookup shards alone occupied 38.15 GiB in
+BF16. Both targets used pinned host memory. The compatible drafter receives
+five later target features, at taps 19, 23, 27, 31 and 35. The published MLX
+MXFP4 pack stores all 128 lookup shards in MXFP8. The MXFP8 pack stores 120
+in MXFP8 and eight in BF16. Read the actual table and scales when comparing
+pack sizes. [Pack inspection and GPU placement results](https://github.com/defai-digital/ax-tendem/blob/v0.3.57/backends/sglang/benchmarks/qwen4_35b/stable/README.md#ple-table-placement-on-the-rtx-pro-6000)
+
+For an offline precision screen, run
+`scripts/measure_qwen4_ple_precision.py --tendem TENDEM --target TARGET --capture CAPTURE --calibration CALIBRATION`
+with a matching verifier capture, its original split, and the corresponding
+target checkpoint. This measures the reconstructed lookup and its key and
+value projections on the reached prefixes. With one BF16 scale per
+128-channel INT8 row, lookup error was 0.663% on 377 positions compared
+with 2.663% for unit-scale FP8. Before choosing a serving format, compare
+direct target scores at identical token prefixes and grade generated answers.
+Then measure both public DFlash2 and Tendem against the same target table.
+[Reconstruction study and method](https://github.com/defai-digital/ax-tendem/blob/v0.3.57/backends/sglang/benchmarks/qwen4_35b/stable/README.md#ple-table-reconstruction-on-reached-prefixes)
