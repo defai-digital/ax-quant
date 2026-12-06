@@ -2,8 +2,10 @@ from __future__ import annotations
 
 import json
 import math
+import sys
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 
@@ -109,19 +111,27 @@ def test_select_quality_backend_uses_mlx_vlm_for_supported_vision_models(tmp_pat
     )
 
 
-@pytest.mark.parametrize(
-    ("model_type", "model_id"),
-    [
-        ("qwen4_moe", "Qwen/Qwen4-35B-A3B"),
-        ("qwen4_exp", "Qwen/Qwen3.8-Flash-Next"),
-    ],
-)
-def test_select_quality_backend_uses_mlx_vlm_for_qwen4(
-    tmp_path: Path, model_type: str, model_id: str
-) -> None:
+@pytest.mark.parametrize("model_type", ["qwen4_moe", "qwen4_exp"])
+def test_select_quality_backend_uses_mlx_vlm_for_qwen4(tmp_path: Path, model_type: str) -> None:
     (tmp_path / "config.json").write_text(json.dumps({"model_type": model_type}), encoding="utf-8")
-    backend = select_quality_backend(ModelIdentity(model_id=model_id, local_path=str(tmp_path)))
+    backend = select_quality_backend(
+        ModelIdentity(model_id="local/checkpoint", local_path=str(tmp_path))
+    )
     assert isinstance(backend, MlxVlmQualityBackend)
+
+
+def test_select_quality_backend_prefers_local_type_over_model_id(tmp_path: Path) -> None:
+    (tmp_path / "config.json").write_text('{"model_type": "qwen3_5"}', encoding="utf-8")
+    backend = select_quality_backend(
+        ModelIdentity(model_id="local/Qwen4-35B-A3B-baseline", local_path=str(tmp_path))
+    )
+    assert isinstance(backend, MlxQualityBackend)
+
+
+def test_select_quality_backend_ignores_parent_directory_names(tmp_path: Path) -> None:
+    checkpoint = tmp_path / "Qwen4-35B-A3B-migration" / "text-baseline"
+    checkpoint.mkdir(parents=True)
+    assert isinstance(select_quality_backend(str(checkpoint)), MlxQualityBackend)
 
 
 @pytest.mark.parametrize(
@@ -176,6 +186,33 @@ def test_mlx_vlm_backend_unwraps_logits_and_generation_text(
     assert tokens == 3
     assert loss >= 0.0
     assert backend.generate("hello", 8, 0) == "needle"
+
+
+def test_mlx_vlm_quality_generation_disables_thinking(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("AXQUANT_FORCE_CPU", raising=False)
+    monkeypatch.delenv("MLX_FORCE_CPU", raising=False)
+    render = Mock(return_value="rendered prompt")
+    tokenizer = SimpleNamespace(chat_template="template", apply_chat_template=render)
+    processor = SimpleNamespace(tokenizer=tokenizer)
+    model = SimpleNamespace(parameters=list)
+    generate = Mock(return_value=SimpleNamespace(text="42"))
+    fake_mx = SimpleNamespace(eval=Mock(), random=SimpleNamespace(seed=Mock()))
+    fake_vlm = SimpleNamespace(load=Mock(return_value=(model, processor)), generate=generate)
+    monkeypatch.setitem(sys.modules, "mlx.core", fake_mx)
+    monkeypatch.setitem(sys.modules, "mlx_vlm", fake_vlm)
+
+    backend = MlxVlmQualityBackend()
+    backend.load_model("local/checkpoint", None)
+    assert backend.generate("What is 6*7?", 8, 0) == "42"
+    render.assert_called_once_with(
+        [{"role": "user", "content": "What is 6*7?"}],
+        tokenize=False,
+        add_generation_prompt=True,
+        enable_thinking=False,
+    )
+    generate.assert_called_once_with(
+        model, processor, "rendered prompt", image=None, verbose=False, max_tokens=8, temp=0.0
+    )
 
 
 def test_quality_evaluation_scores_tasks_and_perplexity(tmp_path: Path) -> None:

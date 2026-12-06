@@ -168,27 +168,27 @@ def _local_model_config(model: str) -> dict[str, Any] | None:
 
 
 def select_quality_backend(model: ModelIdentity | str) -> QualityBackend:
-    """Pick mlx-lm or mlx-vlm from the checkpoint ``model_type``."""
+    """Prefer the checkpoint's local model type over name-based routing."""
 
-    if isinstance(model, ModelIdentity):
-        local = model.local_path or model.model_id
-        identity = f"{model.model_id} {model.local_path or ''}"
-    else:
-        local = model
-        identity = model
+    model_id = model.model_id if isinstance(model, ModelIdentity) else model
+    local = (model.local_path or model_id) if isinstance(model, ModelIdentity) else model_id
     config = _local_model_config(local) or {}
-    require_model_supported(identity, config=config)
+    require_model_supported(model_id, local, config=config)
     model_type = config.get("model_type")
-    lowered = identity.casefold()
-    if (
-        (isinstance(model_type, str) and model_type in _MLX_VLM_QUALITY_MODEL_TYPES)
-        or "minimax-m3" in lowered
-        or "minimax_m3" in lowered
-        or ("qwen3-vl" in lowered and "embedding" not in lowered)
-        or "qwen4-35b-a3b" in lowered
-        or "qwen3.8-flash-next" in lowered
-    ):
-        return MlxVlmQualityBackend()
+    if isinstance(model_type, str) and model_type.strip():
+        if model_type in _MLX_VLM_QUALITY_MODEL_TYPES:
+            return MlxVlmQualityBackend()
+        return MlxQualityBackend()
+    for reference in (model_id, local):
+        name = Path(reference).name.casefold()
+        if (
+            "minimax-m3" in name
+            or "minimax_m3" in name
+            or ("qwen3-vl" in name and "embedding" not in name)
+            or "qwen4-35b-a3b" in name
+            or "qwen3.8-flash-next" in name
+        ):
+            return MlxVlmQualityBackend()
     return MlxQualityBackend()
 
 
@@ -215,7 +215,7 @@ class MlxVlmQualityBackend:
             self._mlx_vlm = importlib.import_module("mlx_vlm")
         except ImportError as exc:
             raise BackendUnavailableError(
-                f"muse_glimmer quality evaluation requires mlx and mlx-vlm: {exc}"
+                f"multimodal quality evaluation requires mlx and mlx-vlm: {exc}"
             ) from exc
         force_cpu = os.environ.get("AXQUANT_FORCE_CPU", "").strip().lower() in {
             "1",
@@ -275,6 +275,7 @@ class MlxVlmQualityBackend:
                     [{"role": "user", "content": prompt}],
                     tokenize=False,
                     add_generation_prompt=True,
+                    enable_thinking=False,
                 )
             )
         self._mx.random.seed(random_seed)
