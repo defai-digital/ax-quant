@@ -25,6 +25,18 @@ def relative_rmse(predicted, reference):
 def reconstructed(rows, mode):
     if mode == "cuda_fp8_unit_scale":
         return rows.to(torch.float8_e4m3fn).float()
+    # Scale each 128-channel head row separately, including all-zero rows.
+    if mode == "int8_row_bf16_scale":
+        heads = rows.reshape(-1, 128)
+        scale = (heads.abs().amax(dim=1, keepdim=True) / 127).bfloat16().float()
+        divisor = torch.where(scale > 0, scale, 1.0)
+        codes = (heads / divisor).round().clamp(-127, 127).to(torch.int8)
+        return (codes.float() * scale).bfloat16().float().reshape_as(rows)
+    if mode == "mlx_affine8_group128":
+        inputs = mx.array(rows.reshape(-1, 128).numpy()).astype(mx.bfloat16)
+        packed, scales, biases = mx.quantize(inputs, group_size=128, bits=8, mode="affine")
+        result = mx.dequantize(packed, scales, biases, group_size=128, bits=8, mode="affine")
+        return torch.from_numpy(np.array(result.astype(mx.float32))).reshape_as(rows)
     # Each independently stored head row spans 128 channels.
     bits = {"mxfp4": 4, "mxfp8": 8}[mode]
     inputs = mx.array(rows.reshape(-1, 128).numpy()).astype(mx.bfloat16)
@@ -74,7 +86,13 @@ def main():
         with safe_open(args.target / weights[key], framework="pt") as f:
             projections[name] = f.get_tensor(key).float()
     metrics = {}
-    for mode in ("cuda_fp8_unit_scale", "mxfp8", "mxfp4"):
+    for mode in (
+        "cuda_fp8_unit_scale",
+        "mxfp8",
+        "mxfp4",
+        "int8_row_bf16_scale",
+        "mlx_affine8_group128",
+    ):
         estimate = reconstructed(rows, mode)
         metrics[mode] = {"lookup_relative_rmse": relative_rmse(estimate, rows)}
         metrics[mode]["nonzero_values_rounded_to_zero"] = int(((rows != 0) & (estimate == 0)).sum())
