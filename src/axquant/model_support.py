@@ -9,11 +9,22 @@ from typing import Any
 
 from axquant.errors import ArtifactError
 
-_ORNITH_397B = re.compile(r"ornith[^/\\]*?397b(?=$|[^a-z0-9])", re.IGNORECASE)
-_ORNITH_397B_REASON = (
-    "Ornith 397B support was withdrawn by the user on 2026-10-24; "
-    "inspection only. Conversion and publication are disabled."
+_WITHDRAWALS = (
+    (r"ornith[^/\\]*?397b(?=$|[^a-z0-9])", "Ornith 397B", "2026-10-24"),
+    (
+        r"(?<![a-z0-9])swift[._-]?1[._-]?5[._-]qwen[._-]?3[._-]?8[._-]27b"
+        r"(?=$|[^a-z0-9])",
+        "Swift 1.5 Qwen3.8-27B",
+        "2026-12-01",
+    ),
+    (r"(?<![a-z0-9])minicpm(?=$|[0-9._-]|[vo](?=$|[0-9._-]))", "MiniCPM", "2026-12-01"),
+    (r"(?<![a-z0-9])muse[._ -]+glimmer(?=$|[^a-z0-9])", "Muse Glimmer", "2026-12-01"),
 )
+_RETIRED_SIX_BIT = re.compile(r"(?<![a-z0-9])(?:6[-_ ]?bit|mxfp6)(?![a-z0-9])", re.IGNORECASE)
+
+
+def is_retired_six_bit_pack(reference: str | Path) -> bool:
+    return bool(_RETIRED_SIX_BIT.search(str(reference)))
 
 
 def model_support_withdrawal_reason(
@@ -25,11 +36,17 @@ def model_support_withdrawal_reason(
     if config is not None:
         for metadata in (config, config.get("text_config"), config.get("source_model")):
             if isinstance(metadata, Mapping):
-                for key in ("_name_or_path", "model_id"):
+                for key in ("_name_or_path", "model_id", "model_type"):
                     value = metadata.get(key)
                     if isinstance(value, str):
                         names.append(value)
-    return _ORNITH_397B_REASON if any(_ORNITH_397B.search(name) for name in names) else None
+    for pattern, family, date in _WITHDRAWALS:
+        if any(re.search(pattern, name, re.IGNORECASE) for name in names):
+            return (
+                f"{family} support was withdrawn by the user on {date}; "
+                "inspection only. Conversion and publication are disabled."
+            )
+    return None
 
 
 def require_model_supported(

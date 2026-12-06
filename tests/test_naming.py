@@ -170,16 +170,22 @@ def test_distinct_4bit_sibling_requires_five_percent_complete_weight_savings() -
         distinct_4bit_sibling_allowed(0, 100)
 
 
-def test_cuda_pack_name_matches_published_lanes() -> None:
+def test_cuda_pack_name_identifies_format_and_activation_precision() -> None:
     assert frozenset({"NVFP4-W4A16", "NVFP4-W4A4"}) == CUDA_LANES
     assert cuda_pack_name("baidu/Unlimited-OCR", lane="NVFP4-W4A16") == (
-        "AX-Unlimited-OCR-CUDA-AXQ-NVFP4-W4A16"
+        "AX-Unlimited-OCR-AXQ-NVFP4-W4A16"
     )
     assert cuda_pack_name("Unlimited-OCR-3B-MoE", lane="NVFP4-W4A4") == (
-        "AX-Unlimited-OCR-3B-MoE-CUDA-AXQ-NVFP4-W4A4"
+        "AX-Unlimited-OCR-3B-MoE-AXQ-NVFP4-W4A4"
     )
     assert cuda_pack_name("deepseek-ai/DeepSeek-OCR-2", lane="NVFP4-W4A16", mtp=True).endswith(
-        "-CUDA-AXQ-NVFP4-W4A16-MTP"
+        "-AXQ-NVFP4-W4A16-MTP"
+    )
+
+
+def test_cuda_pack_name_preserves_explicit_legacy_tag() -> None:
+    assert cuda_pack_name("baidu/Unlimited-OCR", lane="NVFP4-W4A16", cuda_tag="CUDA") == (
+        "AX-Unlimited-OCR-CUDA-AXQ-NVFP4-W4A16"
     )
 
 

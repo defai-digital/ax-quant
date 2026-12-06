@@ -13,6 +13,7 @@ from typing import Any, Protocol
 import structlog
 
 from axquant.errors import BackendUnavailableError, BenchmarkError
+from axquant.model_support import require_model_supported
 from axquant.schema import (
     ModelIdentity,
     QualityCheck,
@@ -150,11 +151,11 @@ class MlxQualityBackend:
 
 
 _MLX_VLM_QUALITY_MODEL_TYPES = frozenset(
-    {"muse_glimmer", "qwen3_vl", "minimax_m3_vl", "minimax_m3", "minicpmv4_7"}
+    {"qwen3_vl", "qwen4_exp", "qwen4_moe", "minimax_m3_vl", "minimax_m3"}
 )
 
 
-def _config_model_type(model: str) -> str | None:
+def _local_model_config(model: str) -> dict[str, Any] | None:
     path = Path(model)
     config_path = path / "config.json" if path.is_dir() else None
     if config_path is None or not config_path.is_file():
@@ -163,10 +164,7 @@ def _config_model_type(model: str) -> str | None:
         payload = json.loads(config_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
         return None
-    if not isinstance(payload, dict):
-        return None
-    raw = payload.get("model_type")
-    return raw if isinstance(raw, str) else None
+    return payload if isinstance(payload, dict) else None
 
 
 def select_quality_backend(model: ModelIdentity | str) -> QualityBackend:
@@ -178,21 +176,24 @@ def select_quality_backend(model: ModelIdentity | str) -> QualityBackend:
     else:
         local = model
         identity = model
-    model_type = _config_model_type(local)
+    config = _local_model_config(local) or {}
+    require_model_supported(identity, config=config)
+    model_type = config.get("model_type")
     lowered = identity.casefold()
     if (
-        model_type in _MLX_VLM_QUALITY_MODEL_TYPES
-        or "muse-glimmer" in lowered
+        (isinstance(model_type, str) and model_type in _MLX_VLM_QUALITY_MODEL_TYPES)
         or "minimax-m3" in lowered
         or "minimax_m3" in lowered
         or ("qwen3-vl" in lowered and "embedding" not in lowered)
+        or "qwen4-35b-a3b" in lowered
+        or "qwen3.8-flash-next" in lowered
     ):
         return MlxVlmQualityBackend()
     return MlxQualityBackend()
 
 
 class MlxVlmQualityBackend:
-    """Text quality via public MLX-VLM generate/forward (Muse Glimmer)."""
+    """Text quality via public MLX-VLM generate/forward."""
 
     def __init__(self) -> None:
         self._model: Any = None
@@ -472,7 +473,10 @@ def evaluate_quality(
         if max_samples < 1:
             raise BenchmarkError("max_samples must be at least one")
         tasks = tasks[:max_samples]
-    active_backend = backend or select_quality_backend(model)
+    active_backend = select_quality_backend(model) if backend is None else backend
+    if backend is not None:
+        local = model.local_path or model.model_id
+        require_model_supported(model.model_id, local, config=_local_model_config(local))
     active_backend.load_model(model.local_path or model.model_id, model.revision)
     prompt_format, chat_template_sha256 = active_backend.generation_metadata()
 

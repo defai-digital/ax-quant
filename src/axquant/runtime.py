@@ -754,7 +754,7 @@ def build_runtime_metadata(
             ],
         )
         compatible_runtimes = []
-    elif adapter_id in {"qwen3-vl-v1", "qwen4-exp-v1", "minicpm-v47-v1"}:
+    elif adapter_id in {"qwen3-vl-v1", "qwen4-exp-v1", "qwen4-moe-v1", "minicpm-v47-v1"}:
         primary_runtime = RuntimeProfile(
             name=RuntimeName.MLX_VLM,
             compatibility_level="A",

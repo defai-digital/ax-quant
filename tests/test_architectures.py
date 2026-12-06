@@ -75,8 +75,8 @@ def test_minicpmv47_adapter_is_scoped_to_official_35b_a3b_signature() -> None:
     assert registered.adapter_id == adapter.adapter_id
     profile = adapter.profile(reference, config)
     assert profile.adapter_id == "minicpm-v47-v1"
-    assert profile.support_tier is SupportTier.CONVERTIBLE
-    assert profile.optimization_scope is OptimizationScope.TEXT_PATH
+    assert profile.support_tier is SupportTier.INSPECT_ONLY
+    assert profile.optimization_scope is OptimizationScope.INVENTORY_ONLY
     assert profile.dense is False
     assert profile.text_layer_count == 40
     assert profile.mtp_declared is True
@@ -458,6 +458,40 @@ def test_registry_resolves_embedding_gemma2() -> None:
         assert adapter.classify_tensor(name, "model.safetensors") is role, name
 
 
+def test_qwen4_35b_moe_is_distinct_from_flash_next() -> None:
+    config = {
+        "model_type": "qwen4_moe",
+        "text_config": {
+            "model_type": "qwen4_moe_text",
+            "num_experts": 256,
+            "num_hidden_layers": 40,
+            "mtp_num_hidden_layers": 1,
+        },
+        "vision_config": {"depth": 27},
+    }
+    model = "Qwen/Qwen4-35B-A3B"
+    adapter = adapter_for(model, config)
+    assert adapter is not None
+    assert adapter.adapter_id == "qwen4-moe-v1"
+    profile = adapter.profile(model, config)
+    assert profile.mtp_declared and profile.vision_present and not profile.dense
+    assert profile.text_layer_count == 40
+    assert adapter_for("Qwen/Qwen3.8-Flash-Next", config) is None
+    assert adapter_for("Qwen/Qwen4-35B-A3B-unrelated", config) is None
+    trunk = "model.language_model.layers"
+    for path, role in {
+        f"{trunk}.1.ple.norm_key.weight": TensorRole.NORM,
+        f"{trunk}.1.ple.ple_embedding.ngram_embedding.shard_0.weight": TensorRole.EMBEDDING,
+        f"{trunk}.3.self_attn.indexer.index_qk_proj.weight": TensorRole.ATTENTION,
+        f"{trunk}.3.mlp.experts.gate_up_proj": TensorRole.EXPERT,
+        f"{trunk}.3.mlp.shared_expert_gate.weight": TensorRole.ROUTER,
+        "mtp.fc_hidden.weight": TensorRole.MTP_BLOCK,
+        "model.visual.blocks.1.attn.qkv.weight": TensorRole.VISION,
+    }.items():
+        assert adapter.classify_tensor(path, "model.safetensors") is role
+    assert adapter.classify_tensor("model.layers.3.self_attn.unknown.weight", "model") is None
+
+
 def test_registry_resolves_qwen38_flash_next_as_qwen4_exp() -> None:
     config = _qwen4_exp_config()
     adapter = adapter_for("Qwen/Qwen3.8-Flash-Next", config)
@@ -804,8 +838,8 @@ def test_qwen35_spec_declines_qwen36_references() -> None:
     [
         ("google/gemma-4-12b", "gemma4", "gemma4-dense-v1", SupportTier.CONVERTIBLE),
         ("google/gemma-4-12b", "gemma4_unified", "gemma4-dense-v1", SupportTier.CONVERTIBLE),
-        ("openbmb/MiniCPM5-8B", "minicpm5", "minicpm5-dense-v1", SupportTier.CONVERTIBLE),
-        ("openbmb/MiniCPM5-1B", "llama", "minicpm5-dense-v1", SupportTier.CONVERTIBLE),
+        ("openbmb/MiniCPM5-8B", "minicpm5", "minicpm5-dense-v1", SupportTier.INSPECT_ONLY),
+        ("openbmb/MiniCPM5-1B", "llama", "minicpm5-dense-v1", SupportTier.INSPECT_ONLY),
         (
             "mistralai/Devstral-Small-2505",
             "mistral",
@@ -1133,6 +1167,7 @@ def test_support_matrix_lists_every_registered_family(tmp_path: Path) -> None:
         "qwen35-dense-v1": SupportTier.CONVERTIBLE,
         "qwen38-dense-v1": SupportTier.CONVERTIBLE,
         "qwen4-exp-v1": SupportTier.CONVERTIBLE,
+        "qwen4-moe-v1": SupportTier.CONVERTIBLE,
         "qwen3-next-v1": SupportTier.CONVERTIBLE,
         "qwen3-dense-v1": SupportTier.CONVERTIBLE,
         "qwen3-asr-v1": SupportTier.CONVERTIBLE,
@@ -1142,12 +1177,12 @@ def test_support_matrix_lists_every_registered_family(tmp_path: Path) -> None:
         "deepseek-ocr2-v1": SupportTier.CONVERTIBLE,
         "unlimited-ocr-v1": SupportTier.CONVERTIBLE,
         "unlimited-ocr2-v1": SupportTier.CONVERTIBLE,
-        "muse-glimmer-v1": SupportTier.CONVERTIBLE,
+        "muse-glimmer-v1": SupportTier.INSPECT_ONLY,
         # gemma4_unified converts via prepared gemma4 text-path (source_prep).
         "gemma4-dense-v1": SupportTier.CONVERTIBLE,
         "embedding-gemma2-v1": SupportTier.CONVERTIBLE,
-        "minicpm5-dense-v1": SupportTier.CONVERTIBLE,
-        "minicpm-v47-v1": SupportTier.CONVERTIBLE,
+        "minicpm5-dense-v1": SupportTier.INSPECT_ONLY,
+        "minicpm-v47-v1": SupportTier.INSPECT_ONLY,
         "mistral-devstral-dense-v1": SupportTier.CONVERTIBLE,
         "mistral3-dense-v1": SupportTier.CONVERTIBLE,
         "deepseek-v4-v1": SupportTier.CONVERTIBLE,
@@ -1430,7 +1465,7 @@ def _moe_35b_a3b_config(*, name_or_path: str) -> dict:
     }
 
 
-def test_muse_glimmer_30b_is_convertible_via_mlx_vlm() -> None:
+def test_muse_glimmer_30b_is_inspection_only() -> None:
     config = {
         "model_type": "muse_glimmer",
         "architectures": ["MuseGlimmerForConditionalGeneration"],
@@ -1456,11 +1491,11 @@ def test_muse_glimmer_30b_is_convertible_via_mlx_vlm() -> None:
         assert adapter is not None
         assert adapter.adapter_id == "muse-glimmer-v1"
         profile = adapter.profile(reference, config)
-        assert profile.support_tier is SupportTier.CONVERTIBLE
+        assert profile.support_tier is SupportTier.INSPECT_ONLY
         assert profile.dense is True
         assert profile.text_layer_count == 52
         assert profile.vision_present is True
-        assert profile.optimization_scope is OptimizationScope.TEXT_PATH
+        assert profile.optimization_scope is OptimizationScope.INVENTORY_ONLY
     adapter = adapter_for("meta-models/Muse-Glimmer-30B", config)
     assert adapter is not None
     assert (

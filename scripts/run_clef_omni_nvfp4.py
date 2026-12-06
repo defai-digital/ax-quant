@@ -31,7 +31,7 @@ SOURCE = {
 }
 JOINT_HEAD = "joint_head.safetensors"
 LANE = "NVFP4-W4A16"
-PACK_NAME = cuda_pack_name("Clef-Omni-30B-A3B", lane=LANE)
+PACK_NAME = cuda_pack_name("Clef-Omni-30B-A3B", lane=LANE, cuda_tag="CUDA")
 
 
 def log(message: str) -> None:

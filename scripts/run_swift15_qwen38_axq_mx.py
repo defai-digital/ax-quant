@@ -30,6 +30,7 @@ from axquant.factory import (  # noqa: E402
     FACTORY_MODELS,
     require_factory_host,
 )
+from axquant.model_support import require_model_supported  # noqa: E402
 
 SOURCE = {
     "id": "ukisai/Swift-1.5-Qwen3.8-27b",
@@ -149,6 +150,7 @@ def sha256(path: Path) -> str:
 
 
 def cmd_download() -> None:
+    require_model_supported("ukisai/Swift-1.5-Qwen3.8-27b")
     dest = source_dir()
     dest.parent.mkdir(parents=True, exist_ok=True)
     if source_ready() and (dest / "model.safetensors.index.json").is_file():
@@ -184,6 +186,7 @@ def cmd_download() -> None:
 
 
 def cmd_convert(key: str) -> None:
+    require_model_supported("ukisai/Swift-1.5-Qwen3.8-27b")
     require_factory_host(socket.gethostname())
     item = PACKS[key]
     src = source_dir()
@@ -312,6 +315,7 @@ def _reject_local_paths(pack: Path) -> None:
 
 
 def cmd_smoke(key: str) -> None:
+    require_model_supported("ukisai/Swift-1.5-Qwen3.8-27b")
     require_factory_host(socket.gethostname())
     attach_sidecars(key)
     pack = pack_dir(key)
@@ -354,6 +358,7 @@ def cmd_smoke(key: str) -> None:
 
 
 def cmd_publish(key: str) -> None:
+    require_model_supported("ukisai/Swift-1.5-Qwen3.8-27b")
     require_factory_host(socket.gethostname())
     attach_sidecars(key)
     item = PACKS[key]
@@ -404,6 +409,7 @@ def cmd_publish(key: str) -> None:
 
 
 def cmd_all(key: str) -> None:
+    require_model_supported("ukisai/Swift-1.5-Qwen3.8-27b")
     cmd_download()
     cmd_convert(key)
     cmd_smoke(key)
@@ -411,6 +417,7 @@ def cmd_all(key: str) -> None:
 
 
 def main() -> int:
+    require_model_supported("ukisai/Swift-1.5-Qwen3.8-27b")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pack", choices=[*sorted(PACKS), "all"], required=True)
     parser.add_argument(

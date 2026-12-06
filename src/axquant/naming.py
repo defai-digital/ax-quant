@@ -148,11 +148,12 @@ def cuda_pack_name(
     mtp: bool = False,
     prefix: str = "AX-",
     quant_brand: str = _DEFAULT_QUANT_BRAND,
-    cuda_tag: str = "CUDA",
+    cuda_tag: str | None = None,
 ) -> str:
     """Return the Hub name for a CUDA pack from its quantization lane.
 
-    CUDA packs stay format-qualified. ``lane`` must be ``NVFP4-W4A16`` or
+    Existing publishers may pass `cuda_tag="CUDA"` to retain their Hub IDs.
+    New NVFP4 names omit the redundant platform tag. ``lane`` must be ``NVFP4-W4A16`` or
     ``NVFP4-W4A4`` (AXQ-070: FP8 and mixed budget lanes are retired).
     """
 
@@ -162,7 +163,10 @@ def cuda_pack_name(
     base = _QUANT_SUFFIX.sub("", base)
     if not _VALID_NAME.fullmatch(base):
         raise ArtifactError(f"cannot derive a safe model name from {base_model}")
-    parts = [f"{prefix}{base}", cuda_tag, quant_brand, lane]
+    parts = [f"{prefix}{base}"]
+    if cuda_tag is not None:
+        parts.append(cuda_tag)
+    parts.extend((quant_brand, lane))
     if mtp:
         parts.append("MTP")
     result = "-".join(parts)

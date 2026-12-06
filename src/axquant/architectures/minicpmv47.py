@@ -7,8 +7,6 @@ from typing import Any
 from axquant.architectures.dense_family import classify_dense_tensor, valid_layer_count
 from axquant.schema import (
     ArchitectureProfile,
-    ArchitectureSupportLevel,
-    OptimizationScope,
     SupportTier,
     TensorRole,
 )
@@ -45,11 +43,11 @@ def _matches_signature(value: object, expected: dict[str, object]) -> bool:
 
 
 class MiniCPMV47Adapter:
-    """Convert only the exact 35B-A3B V4.7 multimodal checkpoint signature."""
+    """Inspect the MiniCPM-V 4.7 35B-A3B checkpoint signature."""
 
     adapter_id = "minicpm-v47-v1"
     product_family = "minicpm-v-4.7"
-    declared_tier = SupportTier.CONVERTIBLE
+    declared_tier = SupportTier.INSPECT_ONLY
 
     def matches(self, model_reference: str, config: dict[str, Any]) -> bool:
         return (
@@ -72,7 +70,7 @@ class MiniCPMV47Adapter:
             else None
         )
         notes = [
-            "Exact MiniCPM-V 4.7 35B-A3B development conversion through MLX-VLM.",
+            "MiniCPM-V 4.7 35B-A3B is retained for checkpoint inspection.",
             "Vision tower and merger stay at source precision; "
             "image/video quality is not certified.",
             "Hybrid linear-attention tensors stay at source precision to match the "
@@ -83,26 +81,13 @@ class MiniCPMV47Adapter:
         ]
         if not signature_supported:
             notes.append(
-                "This MiniCPM-V reference is inventory-only until its exact signature is validated."
+                "This checkpoint does not match the archived MiniCPM-V reference signature."
             )
         return ArchitectureProfile(
             adapter_id=self.adapter_id,
             product_family=self.product_family,
             config_model_type=(
                 config.get("model_type") if isinstance(config.get("model_type"), str) else None
-            ),
-            support_level=(
-                ArchitectureSupportLevel.SUPPORTED
-                if signature_supported
-                else ArchitectureSupportLevel.INVENTORY_ONLY
-            ),
-            support_tier=(
-                SupportTier.CONVERTIBLE if signature_supported else SupportTier.INSPECT_ONLY
-            ),
-            optimization_scope=(
-                OptimizationScope.TEXT_PATH
-                if signature_supported
-                else OptimizationScope.INVENTORY_ONLY
             ),
             dense=False,
             text_layer_count=layer_count,

@@ -25,22 +25,24 @@ def test_publication_privacy_accepts_claim_safe_package(tmp_path: Path) -> None:
     require_publication_privacy(tmp_path)
 
 
-def test_publication_privacy_scans_large_tokenizer_but_rejects_large_evidence(
+@pytest.mark.parametrize("filename", ["tokenizer.json", "model.safetensors.index.json"])
+def test_publication_privacy_scans_large_model_metadata_but_rejects_large_evidence(
+    filename: str,
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(publisher, "_MAX_PUBLIC_TEXT_SCAN_BYTES", 32)
-    (tmp_path / "tokenizer.json").write_text('{"vocab":"' + ("x" * 64) + '"}\n', encoding="utf-8")
+    (tmp_path / filename).write_text('{"vocab":"' + ("x" * 64) + '"}\n', encoding="utf-8")
 
     assert publication_privacy_issues(tmp_path) == []
 
-    (tmp_path / "tokenizer.json").write_text(
+    (tmp_path / filename).write_text(
         '{"vocab":"' + ("x" * 64) + ' /Users/operator/private"}\n',
         encoding="utf-8",
     )
     assert any("macOS home path" in issue for issue in publication_privacy_issues(tmp_path))
 
-    (tmp_path / "tokenizer.json").write_text('{"vocab":"' + ("x" * 64) + '"}\n', encoding="utf-8")
+    (tmp_path / filename).write_text('{"vocab":"' + ("x" * 64) + '"}\n', encoding="utf-8")
     (tmp_path / "evidence.json").write_text('{"payload":"' + ("x" * 64) + '"}\n', encoding="utf-8")
     issues = publication_privacy_issues(tmp_path)
     assert any("exceeds privacy-scan limit" in issue for issue in issues)

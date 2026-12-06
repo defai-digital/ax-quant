@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from axquant.cuda import convert_cuda_nvfp4, plan_cuda_nvfp4  # noqa: E402
+from axquant.model_support import require_model_supported  # noqa: E402
 from axquant.naming import cuda_pack_name  # noqa: E402
 from axquant.schema.cuda import CudaPackManifest  # noqa: E402
 from axquant.serde import file_sha256, load_model, stable_sha256, write_data  # noqa: E402
@@ -31,7 +32,7 @@ SOURCE = {
     "rev": "b4c84d42903a8646b25857eb2827288d92ed85a4",
 }
 LANE = "NVFP4-W4A16"
-PACK_NAME = cuda_pack_name("Swift-1.5-Qwen3.8-27B", lane=LANE, mtp=True)
+PACK_NAME = cuda_pack_name("Swift-1.5-Qwen3.8-27B", lane=LANE, mtp=True, cuda_tag="CUDA")
 LICENSE_FILES = ("LICENSE", "LICENSE-APACHE-2.0", "NOTICE")
 NOTICE = f"""AXQuant changes
 
@@ -182,6 +183,7 @@ def _assert_plan(plan) -> None:
 
 
 def cmd_convert() -> None:
+    require_model_supported("ukisai/Swift-1.5-Qwen3.8-27b")
     src = source_dir()
     if not (src / "config.json").is_file() or not (src / "model.safetensors.index.json").is_file():
         raise SystemExit(f"missing BF16 source {src}")
@@ -244,6 +246,7 @@ def cmd_convert() -> None:
 
 
 def cmd_publish() -> None:
+    require_model_supported("ukisai/Swift-1.5-Qwen3.8-27b")
     from huggingface_hub import HfApi
 
     pack = pack_dir()
@@ -266,6 +269,7 @@ def cmd_publish() -> None:
 
 
 def main() -> int:
+    require_model_supported("ukisai/Swift-1.5-Qwen3.8-27b")
     if len(sys.argv) != 2 or sys.argv[1] not in {"convert", "publish"}:
         raise SystemExit("usage: run_swift15_qwen38_nvfp4.py convert|publish")
     if sys.argv[1] == "convert":

@@ -100,7 +100,10 @@ def test_flash_next_protected_roles_are_never_quantizable() -> None:
 
 
 def test_only_the_qwen4_family_uses_a_closed_grammar() -> None:
-    assert [s.adapter_id for s in DENSE_FAMILY_SPECS if s.role_grammar] == ["qwen4-exp-v1"]
+    assert {s.adapter_id for s in DENSE_FAMILY_SPECS if s.role_grammar} == {
+        "qwen4-exp-v1",
+        "qwen4-moe-v1",
+    }
 
 
 @pytest.mark.parametrize(

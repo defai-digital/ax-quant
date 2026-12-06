@@ -32,6 +32,7 @@ from axquant.factory import (  # noqa: E402
     FACTORY_MODELS,
     require_factory_host,
 )
+from axquant.model_support import require_model_supported  # noqa: E402
 
 SOURCE_ID = "meta-models/Muse-Glimmer-30B"
 SOURCE_REV = "a4e59da52a7bc87ae7251dd5545c0dd437c44b68"
@@ -145,6 +146,7 @@ def _retention(cmp: dict[str, Any]) -> float | None:
 
 
 def cmd_download() -> None:
+    require_model_supported("meta-models/Muse-Glimmer-30B")
     dest = source_dir()
     dest.parent.mkdir(parents=True, exist_ok=True)
     if (dest / "config.json").is_file():
@@ -166,6 +168,7 @@ def cmd_download() -> None:
 
 
 def cmd_quality(bits: str | None = None) -> None:
+    require_model_supported("meta-models/Muse-Glimmer-30B")
     require_factory_host(socket.gethostname())
     work = work_dir()
     qroot = work / "quality"
@@ -250,6 +253,7 @@ def cmd_quality(bits: str | None = None) -> None:
 
 
 def cmd_runtime(bits: str | None = None) -> None:
+    require_model_supported("meta-models/Muse-Glimmer-30B")
     require_factory_host(socket.gethostname())
     work = work_dir()
     rdir = work / "runtime"
@@ -288,6 +292,7 @@ def cmd_runtime(bits: str | None = None) -> None:
 
 
 def cmd_write_certs(bits: str | None = None) -> None:
+    require_model_supported("meta-models/Muse-Glimmer-30B")
     require_factory_host(socket.gethostname())
     from axquant.modality_certification import (
         build_modalities_block,
@@ -451,6 +456,7 @@ def cmd_write_certs(bits: str | None = None) -> None:
 
 
 def cmd_publish(bits: str | None = None) -> None:
+    require_model_supported("meta-models/Muse-Glimmer-30B")
     require_factory_host(socket.gethostname())
     py = ROOT / ".venv" / "bin" / "python"
     hf = ROOT / ".venv" / "bin" / "hf"
@@ -489,6 +495,7 @@ def cmd_publish(bits: str | None = None) -> None:
 
 
 def cmd_all() -> None:
+    require_model_supported("meta-models/Muse-Glimmer-30B")
     cmd_download()
     cmd_quality()
     cmd_runtime()
@@ -497,6 +504,7 @@ def cmd_all() -> None:
 
 
 def main() -> int:
+    require_model_supported("meta-models/Muse-Glimmer-30B")
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "step",

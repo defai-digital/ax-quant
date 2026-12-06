@@ -43,7 +43,7 @@ AGREEMENT_CHECKS: Final[frozenset[PublicationSmokeCheckId]] = frozenset(
 )
 # Model types MLX-LM has no model for (MLX-LM 0.32.2). MLX-VLM loads their text
 # path, so it is the reference runtime for vision packs of these types.
-MLX_LM_UNSUPPORTED_MODEL_TYPES: Final = frozenset({"qwen4_exp"})
+MLX_LM_UNSUPPORTED_MODEL_TYPES: Final = frozenset({"qwen4_exp", "qwen4_moe"})
 AGREEMENT_MAX_TOKENS = 16
 AGREEMENT_MIN_RATIO = 0.9
 AGREEMENT_PROMPTS = (

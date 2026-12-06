@@ -12,13 +12,15 @@ from tempfile import TemporaryDirectory
 from pydantic import ValidationError
 
 from axquant.errors import AxquantError
-from axquant.serde import load_model, write_data
+from axquant.serde import load_model, read_data, write_data
+from axquant.tendem_grid import GridGates, prepare_grid, rank_grid
 from axquant.tendem_sensitivity import (
     Study,
     bind_capture,
     collect_serving,
     prepare_study,
     replay_report,
+    serving_preflight,
     serving_report,
 )
 
@@ -35,6 +37,23 @@ def main() -> int:
     prepare.add_argument("--preserve-layer", type=int, required=True)
     prepare.add_argument("--output", type=Path, required=True)
     prepare.add_argument("--allow-unmeasured", action="store_true", required=True)
+
+    grid = commands.add_parser("prepare-grid", help="pre-register a fixed CUDA layer search")
+    for key in ("source", "drafter", "gates", "prompts", "regime", "quality-protocol", "output"):
+        grid.add_argument(f"--{key}", type=Path, required=True)
+    grid.add_argument("--model-id", required=True)
+    grid.add_argument("--revision", required=True)
+    grid.add_argument("--tap-layers", nargs="+", type=int, required=True)
+    grid.add_argument("--preserve-layers", nargs="+", type=int, required=True)
+    grid.add_argument("--allow-unmeasured", action="store_true", required=True)
+    rank = commands.add_parser("rank-grid", help="rank completed candidates under registered gates")
+    for key in ("grid-dir", "prompts", "output"):
+        rank.add_argument(f"--{key}", type=Path, required=True)
+    preflight = commands.add_parser(
+        "preflight-serving", help="check one target's direct and speculative repeatability"
+    )
+    for key in ("study", "prompts", "direct", "speculative", "output"):
+        preflight.add_argument(f"--{key}", type=Path, required=True)
 
     bind = commands.add_parser("bind", help="bind captured data to verified local artifacts")
     bind.add_argument("--target", choices=("bf16", "baseline", "candidate"), required=True)
@@ -69,6 +88,27 @@ def main() -> int:
     collect.add_argument("--speculative", action="store_true")
     args = parser.parse_args()
     try:
+        if args.command == "prepare-grid":
+            prepare_grid(
+                source=args.source,
+                drafter=args.drafter,
+                model_id=args.model_id,
+                revision=args.revision,
+                tap_layers=args.tap_layers,
+                layers=args.preserve_layers,
+                gates=GridGates.model_validate(read_data(args.gates)),
+                prompts=args.prompts,
+                regime=args.regime,
+                quality_protocol=args.quality_protocol,
+                output=args.output,
+            )
+            return 0
+        if args.command == "rank-grid":
+            output = args.output.resolve()
+            if output.exists():
+                raise ValueError("report output must be a new file")
+            write_data(output, rank_grid(args.grid_dir, args.prompts))
+            return 0
         if args.command == "collect-serving":
             output = args.capture_dir / "passes.json"
             if (
@@ -139,11 +179,15 @@ def main() -> int:
             raise ValueError("report output must be a new file")
         if args.command == "replay":
             report = replay_report(study, args.workload, args.reference, args.candidate)
+        elif args.command == "preflight-serving":
+            report = serving_preflight(study, args.prompts, args.direct, args.speculative)
+            write_data(output, report)
+            return 0 if report["eligible"] else 1
         else:
             report = serving_report(study, args.prompts, args.captures)
         write_data(output, report)
     except ValidationError as exc:
-        print(f"refused: malformed study or capture ({exc.error_count()} errors)", file=sys.stderr)
+        print(f"refused: malformed experiment input ({exc.error_count()} errors)", file=sys.stderr)
         return 2
     except (AxquantError, OSError, ValueError, HTTPException) as exc:
         print(f"refused: {exc}", file=sys.stderr)

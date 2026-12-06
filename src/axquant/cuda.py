@@ -8,14 +8,18 @@ import os
 import re
 import shutil
 import tempfile
+from collections.abc import Iterator
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any, Literal, Protocol
 
+from axquant import cuda_qwen4
 from axquant.errors import ArtifactError, PlanningError
-from axquant.inspector import inspect_model
+from axquant.inspector import hub_cache_identity, inspect_model
 from axquant.model_support import require_model_supported
 from axquant.mtp_sidecar import EXTERNAL_MTP_SIDECAR_FILENAMES
 from axquant.nvfp4 import _global_scale, quantize_nvfp4_cuda, quantize_nvfp4_reference
+from axquant.schema import Inventory
 from axquant.schema.cuda import (
     NVFP4_ROLES,
     CudaFileDigest,
@@ -63,9 +67,31 @@ class SourceBoundPlan(Protocol):
 
 def _digest(root: Path, relative: str) -> CudaFileDigest:
     path = root / relative
-    if path.is_symlink() or not path.is_file() or not path.resolve().is_relative_to(root):
+    valid = not path.is_symlink() and path.resolve().is_relative_to(root)
+    if path.is_symlink() and _qwen4_cache(root):
+        # HF snapshots link to a repo blob, optionally backed by the shared Hub blob store.
+        blob = Path(os.path.abspath(path.parent / path.readlink()))
+        store = root.parent.parent / "blobs"
+        resolved = blob.resolve()
+        shared = store.parent.parent / "blobs" / resolved.name[:2] / resolved.name
+        valid = (
+            path.parent.resolve() == path.parent
+            and path.resolve() == resolved
+            and blob.parent == store
+            and re.fullmatch(r"[0-9a-f]{40}(?:[0-9a-f]{24})?", blob.name) is not None
+            and (
+                resolved == blob
+                or (resolved == shared and re.fullmatch(r"[0-9a-f]{64}", resolved.name) is not None)
+            )
+        )
+    if not valid or not path.is_file():
         raise ArtifactError(f"CUDA source requires regular files within the checkpoint: {relative}")
     return CudaFileDigest(path=relative, sha256=file_sha256(path), size_bytes=path.stat().st_size)
+
+
+def _qwen4_cache(source: Path) -> bool:
+    identity = hub_cache_identity(source)
+    return identity is not None and identity[0] == "Qwen/Qwen4-35B-A3B"
 
 
 def _require_unmeasured(allowed: bool) -> None:
@@ -113,6 +139,48 @@ def plan_cuda_nvfp4(
     allow_unmeasured: bool = False,
 ) -> CudaQuantizationPlan:
     """Allocate eligible text matrices to NVFP4 and preserve every other tensor."""
+    planner = prepare_cuda_nvfp4(
+        model_dir, model_id=model_id, revision=revision, allow_unmeasured=allow_unmeasured
+    )
+    return planner.plan(keep_patterns, embedding_protection=embedding_protection)
+
+
+@dataclass(frozen=True)
+class CudaNvfp4Planner:
+    """Reuse one inspected and source-bound checkpoint for related precision variants."""
+
+    source: Path
+    inventory: Inventory
+    model_id: str
+    source_files: list[CudaFileDigest]
+    activation_dtype: Literal["float16", "bfloat16"]
+
+    def plan(
+        self, keep_patterns: list[str] | None = None, *, embedding_protection: bool = False
+    ) -> CudaQuantizationPlan:
+        allocations, patterns, estimated_bytes = _allocate_nvfp4(
+            self.source, self.inventory, keep_patterns, embedding_protection=embedding_protection
+        )
+        return CudaQuantizationPlan(
+            activation_dtype=self.activation_dtype,
+            model_id=self.model_id,
+            revision=self.inventory.model.revision,
+            model_type=self.inventory.architecture_profile.config_model_type or "unknown",
+            config_sha256=self.inventory.config_sha256,
+            source_files=self.source_files,
+            allocations=allocations,
+            keep_patterns=patterns,
+            estimated_weight_bytes=estimated_bytes,
+        )
+
+
+def prepare_cuda_nvfp4(
+    model_dir: str | Path,
+    *,
+    model_id: str | None,
+    revision: str | None,
+    allow_unmeasured: bool,
+) -> CudaNvfp4Planner:
     require_model_supported(model_id, model_dir)
     _require_unmeasured(allow_unmeasured)
     source = Path(model_dir).expanduser().resolve()
@@ -120,12 +188,66 @@ def plan_cuda_nvfp4(
         raise ArtifactError("CUDA planning requires a local Safetensors checkpoint directory")
     if model_id is not None:
         CudaQuantizationPlan.portable_identity(model_id)
+    if _qwen4_cache(source):
+        if model_id not in (None, "Qwen/Qwen4-35B-A3B") or revision not in (None, source.name):
+            raise PlanningError("CUDA source identity differs from the Qwen4 Hub snapshot")
+        revision = source.name
+        if not (source / _INDEX_NAME).is_file():
+            raise ArtifactError("Qwen4 Hub snapshot is missing its source weight index")
     inventory = inspect_model(source, model_id=model_id, revision=revision)
     identity = model_id or inventory.model.model_id
     if identity.startswith(("/", "~", "file:")) or "\\" in identity:
         identity = source.name
-    if inventory.architecture_profile.support_tier == SupportTier.INSPECT_ONLY:
+    config = read_data(source / "config.json")
+    profile = inventory.architecture_profile
+    if profile.support_tier == SupportTier.INSPECT_ONLY:
         raise PlanningError("CUDA conversion requires a registered convertible architecture")
+    qwen4 = profile.adapter_id == cuda_qwen4.ADAPTER_ID
+    if qwen4:
+        # This adapter's CUDA writer has its own closed layout contract.
+        require_model_supported(identity, source, config=config)
+        if identity != "Qwen/Qwen4-35B-A3B" or profile.config_model_type != "qwen4_moe":
+            raise PlanningError("Qwen4 CUDA requires the Qwen/Qwen4-35B-A3B source identity")
+        if not isinstance(config.get("text_config"), dict) or not profile.text_layer_count:
+            raise PlanningError("Qwen4 CUDA requires a declared text model with MoE layers")
+        if any(t.role == TensorRole.OTHER for t in inventory.tensors):
+            raise PlanningError("Qwen4 CUDA source has unclassified tensors")
+        if profile.vision_present and not any(
+            t.role == TensorRole.VISION for t in inventory.tensors
+        ):
+            raise PlanningError("Qwen4 CUDA source is missing the declared vision tower")
+        if profile.mtp_declared and not any(t.role.is_mtp for t in inventory.tensors):
+            raise PlanningError("Qwen4 CUDA source is missing the declared MTP tensors")
+    members = set(inventory.source_files)
+    if qwen4:
+        members.update(cuda_qwen4.source_assets(source))
+    else:
+        members.update(
+            path.name
+            for path in source.iterdir()
+            if any(fnmatch.fnmatchcase(path.name, pattern) for pattern in _ASSET_PATTERNS)
+        )
+        members.update(name for name in _POOLING_ASSETS if (source / name).exists())
+    if (source / _INDEX_NAME).exists():
+        members.add(_INDEX_NAME)
+    dtype_config = config["text_config"] if qwen4 else config
+    original_dtype = dtype_config.get("dtype", dtype_config.get("torch_dtype", "bfloat16"))
+    return CudaNvfp4Planner(
+        source=source,
+        inventory=inventory,
+        model_id=identity,
+        source_files=[_digest(source, name) for name in sorted(members)],
+        activation_dtype="float16" if original_dtype == "float16" else "bfloat16",
+    )
+
+
+def _allocate_nvfp4(
+    source: Path,
+    inventory: Inventory,
+    keep_patterns: list[str] | None,
+    *,
+    embedding_protection: bool,
+) -> tuple[list[CudaTensorAllocation], list[str], int]:
     patterns = sorted(set(keep_patterns or []))
     if embedding_protection:
         config = read_data(source / "config.json")
@@ -160,6 +282,8 @@ def plan_cuda_nvfp4(
                 *(f"{prefix}layers.{index}.mlp.*" for index in (0, 1, layers - 2, layers - 1)),
             }
         )
+    if inventory.architecture_profile.adapter_id == cuda_qwen4.ADAPTER_ID:
+        return cuda_qwen4.allocate_stacks(inventory, read_data(source / "config.json"), patterns)
     allocations: list[CudaTensorAllocation] = []
     for tensor in sorted(inventory.tensors, key=lambda item: item.name):
         eligible = (
@@ -232,28 +356,7 @@ def plan_cuda_nvfp4(
         else storage[item.tensor_name].storage_bytes
         for item in allocations
     )
-    members = set(inventory.source_files)
-    members.update(
-        path.name
-        for path in source.iterdir()
-        if any(fnmatch.fnmatchcase(path.name, pattern) for pattern in _ASSET_PATTERNS)
-    )
-    members.update(name for name in _POOLING_ASSETS if (source / name).exists())
-    if (source / _INDEX_NAME).exists():
-        members.add(_INDEX_NAME)
-    config = read_data(source / "config.json")
-    original_dtype = config.get("dtype", config.get("torch_dtype", "bfloat16"))
-    return CudaQuantizationPlan(
-        activation_dtype="float16" if original_dtype == "float16" else "bfloat16",
-        model_id=identity,
-        revision=inventory.model.revision,
-        model_type=inventory.architecture_profile.config_model_type or "unknown",
-        config_sha256=inventory.config_sha256,
-        source_files=[_digest(source, name) for name in sorted(members)],
-        allocations=allocations,
-        keep_patterns=patterns,
-        estimated_weight_bytes=estimated_bytes,
-    )
+    return allocations, patterns, estimated_bytes
 
 
 def _verify_source(source: Path, plan: SourceBoundPlan) -> None:
@@ -317,6 +420,8 @@ def _quantization_config(plan: CudaQuantizationPlan) -> dict[str, Any]:
         ):
             raise PlanningError("runtime protection pattern overlaps a selected NVFP4 tensor")
         ignored.append("re:" + protected)
+    if plan.model_type == "qwen4_moe":
+        ignored = [cuda_qwen4.runtime_ignore(plan.allocations)]
     return {
         "quant_method": "compressed-tensors",
         "format": "nvfp4-pack-quantized",
@@ -371,6 +476,8 @@ def plan_cuda_nvfp4_w4a4(
     activation_headroom: float = 1.25,
 ) -> CudaW4A4Plan:
     """Require exact weight identity, observed inputs and complete activation coverage."""
+    if weight_plan.model_type == "qwen4_moe":
+        raise PlanningError("Qwen4 routed expert export supports W4A16 only")
     if calibration.weight_plan_sha256 != stable_sha256(weight_plan):
         raise PlanningError("CUDA activation calibration does not bind this weight plan")
     if calibration.source_precision != weight_plan.activation_dtype:
@@ -421,6 +528,46 @@ def convert_cuda_nvfp4_w4a4(
     )
     assert isinstance(result, CudaW4A4PackManifest)
     return result
+
+
+def _packed_weights(
+    item: CudaTensorAllocation,
+    tensor: Any,
+    *,
+    device: str,
+    rows_per_chunk: int,
+    global_scale: float | None,
+    torch: Any,
+) -> Iterator[tuple[str, Any]]:
+    matrices: Iterator[tuple[tuple[str, ...], Any]]
+    if len(item.shape) == 3:
+        # Encode each [gate; up] matrix together to share its inverse global scale.
+        # Down projections have their own inverse global scale for each expert.
+        matrices = zip(
+            cuda_qwen4.expert_projections(item.tensor_name, item.shape[0]), tensor, strict=True
+        )
+    else:
+        matrices = iter([((item.tensor_name.removesuffix(".weight"),), tensor)])
+    for prefixes, matrix in matrices:
+        packed = (
+            quantize_nvfp4_reference(matrix.float().numpy(), global_scale=global_scale)
+            if device == "cpu"
+            else quantize_nvfp4_cuda(
+                matrix, device=device, rows_per_chunk=rows_per_chunk, global_scale=global_scale
+            )
+        )
+        rows = packed.shape[0] // len(prefixes)
+        for part, prefix in enumerate(prefixes):
+            section = slice(part * rows, (part + 1) * rows)
+            yield prefix + ".weight_packed", torch.from_numpy(packed.packed[section])
+            yield (
+                prefix + ".weight_scale",
+                torch.from_numpy(packed.scale_bytes[section]).view(torch.float8_e4m3fn),
+            )
+            yield (
+                prefix + ".weight_global_scale",
+                torch.tensor(packed.global_scale, dtype=torch.float32),
+            )
 
 
 def _convert_cuda_nvfp4(
@@ -501,12 +648,6 @@ def _convert_cuda_nvfp4(
                 group_maxima[group] = max(group_maxima.get(group, 0), maximum)
         del group_tensors
     group_scales = {group: _global_scale(maximum) for group, maximum in group_maxima.items()}
-    suffixes: tuple[str, ...] = (".weight_packed", ".weight_scale", ".weight_global_scale")
-    if calibration is not None:
-        suffixes += (".input_global_scale",)
-    generated = {name.removesuffix(".weight") + suffix for name in selected for suffix in suffixes}
-    if generated & allocations.keys():
-        raise PlanningError("NVFP4 generated tensor names collide with source tensors")
     source_index = read_data(source / _INDEX_NAME) if (source / _INDEX_NAME).exists() else None
     main_names = (
         set(source_index["weight_map"])
@@ -538,42 +679,30 @@ def _convert_cuda_nvfp4(
                     raise PlanningError(f"unexpected or duplicate CUDA source tensor: {name}")
                 visited.add(name)
                 if item.method == "preserve":
-                    transformed[name] = tensor
+                    emitted = {name: tensor}
                 else:
-                    packed = (
-                        quantize_nvfp4_reference(
-                            tensor.float().numpy(),
-                            global_scale=group_scales.get(item.scale_group or ""),
-                        )
-                        if device == "cpu"
-                        else quantize_nvfp4_cuda(
+                    emitted = dict(
+                        _packed_weights(
+                            item,
                             tensor,
                             device=device,
                             rows_per_chunk=rows_per_chunk,
+                            torch=torch,
                             global_scale=group_scales.get(item.scale_group or ""),
                         )
                     )
-                    prefix = name.removesuffix(".weight")
-                    transformed[prefix + ".weight_packed"] = torch.from_numpy(packed.packed)
-                    transformed[prefix + ".weight_scale"] = torch.from_numpy(
-                        packed.scale_bytes
-                    ).view(torch.float8_e4m3fn)
-                    transformed[prefix + ".weight_global_scale"] = torch.tensor(
-                        packed.global_scale, dtype=torch.float32
-                    )
                     if calibration is not None:
-                        transformed[prefix + ".input_global_scale"] = torch.tensor(
-                            input_scales[_w4a4_scale_group(name)], dtype=torch.float32
+                        emitted[name.removesuffix(".weight") + ".input_global_scale"] = (
+                            torch.tensor(input_scales[_w4a4_scale_group(name)], dtype=torch.float32)
                         )
-                output_names = (
-                    [name]
-                    if item.method == "preserve"
-                    else [name.removesuffix(".weight") + suffix for suffix in suffixes]
-                )
+                    if any(key in allocations for key in emitted):
+                        raise PlanningError(
+                            "NVFP4 generated tensor names collide with source tensors"
+                        )
+                transformed.update(emitted)
                 if name in main_names:
-                    for output_name in output_names:
+                    for output_name, saved in emitted.items():
                         weight_map[output_name] = member.path
-                        saved = transformed[output_name]
                         total_size += saved.numel() * saved.element_size()
             if selected.isdisjoint(tensors):
                 # Preserve external MTP and other untouched files byte for byte.

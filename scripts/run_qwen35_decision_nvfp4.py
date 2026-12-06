@@ -28,7 +28,7 @@ SOURCE = {
     "id": "mlx-community/Qwen3.5-0.8B-decision",
     "rev": "36e166ca10c4d16471a231d66cfc22d80039fe34",
 }
-PACK_NAME = cuda_pack_name("Qwen3.5-0.8B-decision", lane="NVFP4-W4A16")
+PACK_NAME = cuda_pack_name("Qwen3.5-0.8B-decision", lane="NVFP4-W4A16", cuda_tag="CUDA")
 JOINT_HEAD = "joint_head.safetensors"
 NOTICE = f"""This directory is a quantized CUDA derivative of {SOURCE["id"]}.
 

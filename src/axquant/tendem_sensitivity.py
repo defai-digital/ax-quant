@@ -8,6 +8,7 @@ import math
 import re
 import statistics
 import time
+from collections import Counter
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
 from http.client import HTTPConnection
@@ -17,7 +18,13 @@ from typing import Annotated, Any, Literal
 from pydantic import Field, StrictInt, TypeAdapter, model_validator
 
 from axquant.artifact_paths import artifact_member_path, artifact_tree_files
-from axquant.cuda import MANIFEST_NAME, PLAN_NAME, plan_cuda_nvfp4
+from axquant.cuda import (
+    MANIFEST_NAME,
+    PLAN_NAME,
+    CudaNvfp4Planner,
+    plan_cuda_nvfp4,
+    prepare_cuda_nvfp4,
+)
 from axquant.errors import ValidationGateError
 from axquant.schema._base import StrictModel
 from axquant.schema.cuda import CudaPackManifest, CudaQuantizationPlan
@@ -78,6 +85,20 @@ def prepare_study(
     layer: int,
 ) -> tuple[Study, CudaQuantizationPlan, CudaQuantizationPlan]:
     """Build a matched baseline and one BF16-preservation ablation."""
+    baseline, arms = prepare_layer_studies(source, drafter, model_id, revision, tap_layers, [layer])
+    study, candidate = arms[0]
+    return study, baseline, candidate
+
+
+def prepare_layer_studies(
+    source: Path,
+    drafter: Path,
+    model_id: str,
+    revision: str,
+    tap_layers: list[int],
+    layers: list[int],
+) -> tuple[CudaQuantizationPlan, list[tuple[Study, CudaQuantizationPlan]]]:
+    """Prepare matched ablations using one baseline and one drafter identity."""
     if not re.fullmatch(r"[0-9a-f]{40}", revision):
         raise ValidationGateError("study requires an immutable 40-hex source revision")
     source_config = read_data(source / "config.json")
@@ -88,15 +109,37 @@ def prepare_study(
     if (
         type(layer_count) is not int
         or not tap_layers
-        or any(not 0 <= index < layer_count for index in [layer, *tap_layers])
+        or not layers
+        or any(not 0 <= index < layer_count for index in [*layers, *tap_layers])
     ):
         raise ValidationGateError("preserved layer and tap layers must be inside the target")
     if tap_layers != sorted(set(tap_layers)):
         raise ValidationGateError("tap layers must be sorted and unique")
+    if len(set(layers)) != len(layers):
+        raise ValidationGateError("preserved layers must be unique")
 
-    baseline = plan_cuda_nvfp4(source, model_id=model_id, revision=revision, allow_unmeasured=True)
+    planner = prepare_cuda_nvfp4(
+        source, model_id=model_id, revision=revision, allow_unmeasured=True
+    )
+    baseline = planner.plan()
     if any(item.dtype != "BF16" for item in baseline.allocations if item.method == "nvfp4"):
         raise ValidationGateError("the CUDA pilot requires BF16 source weights")
+    drafter_sha256 = _drafter_identity(drafter)
+    return baseline, [
+        _prepare_layer(planner, model_id, revision, tap_layers, layer, baseline, drafter_sha256)
+        for layer in layers
+    ]
+
+
+def _prepare_layer(
+    planner: CudaNvfp4Planner,
+    model_id: str,
+    revision: str,
+    tap_layers: list[int],
+    layer: int,
+    baseline: CudaQuantizationPlan,
+    drafter_sha256: str,
+) -> tuple[Study, CudaQuantizationPlan]:
     keep = [
         item.tensor_name
         for item in baseline.allocations
@@ -106,14 +149,7 @@ def prepare_study(
     ]
     if not keep:
         raise ValidationGateError("selected layer has no eligible NVFP4 allocations")
-    candidate = plan_cuda_nvfp4(
-        source, model_id=model_id, revision=revision, keep_patterns=keep, allow_unmeasured=True
-    )
-    if (baseline.config_sha256, baseline.source_files) != (
-        candidate.config_sha256,
-        candidate.source_files,
-    ):
-        raise ValidationGateError("CUDA source changed while preparing the study")
+    candidate = planner.plan(keep)
     preserved = []
     for before, after in zip(baseline.allocations, candidate.allocations, strict=True):
         if before == after:
@@ -136,7 +172,7 @@ def prepare_study(
         source_model_id=model_id,
         source_revision=revision,
         source_sha256=stable_sha256([item.model_dump() for item in baseline.source_files]),
-        drafter_sha256=_drafter_identity(drafter),
+        drafter_sha256=drafter_sha256,
         tap_layers=tap_layers,
         preserved_layer=layer,
         baseline_plan_sha256=stable_sha256(baseline),
@@ -145,7 +181,7 @@ def prepare_study(
         baseline_estimated_weight_bytes=baseline.estimated_weight_bytes,
         candidate_estimated_weight_bytes=candidate.estimated_weight_bytes,
     )
-    return study, baseline, candidate
+    return study, candidate
 
 
 class Capture(StrictModel):
@@ -493,15 +529,108 @@ def _passes(path: Path, capture: Capture) -> dict[tuple[int, int], ServingPass]:
     return runs
 
 
-def serving_report(study: Study, prompts: Path, captures: list[Path]) -> dict[str, Any]:
-    """Compare standard NVFP4 and one ablation, each with its own direct control."""
-    prompt_ids = _prompt_ids(prompts)
+def _matched_serving_runs(
+    prompt_ids: list[list[int]], items: list[tuple[Capture, Path]]
+) -> list[dict[tuple[int, int], ServingPass]]:
     prompt_digests = [stable_sha256(prompt) for prompt in prompt_ids]
-    modes: tuple[Mode, ...] = ("direct", "speculative", "direct", "speculative")
-    items = [_capture(path, study, mode) for path, mode in zip(captures, modes, strict=True)]
     _match_regime(*(capture for capture, _ in items))
     if items[0][0].workload_sha256 != stable_sha256(prompt_ids):
         raise ValidationGateError("serving prompt digest does not match")
+    runs = [_passes(path, capture) for capture, path in items]
+    if any(run.keys() != runs[0].keys() for run in runs[1:]):
+        raise ValidationGateError("serving passes must match by concurrency and repeat")
+    lengths: set[int] = set()
+    for lane in runs:
+        for run in lane.values():
+            if [row.prompt_sha256 for row in run.rows] != prompt_digests:
+                raise ValidationGateError("serving rows must match the frozen prompt sequence")
+            lengths.update(len(row.output_ids) for row in run.rows)
+    if len(lengths) != 1:
+        raise ValidationGateError("all serving lanes need the same fixed generation length")
+    return runs
+
+
+def serving_preflight(
+    study: Study, prompts: Path, direct_dir: Path, speculative_dir: Path
+) -> dict[str, Any]:
+    """Compare outputs within and between routes for one bound target."""
+    items = [_capture(direct_dir, study, "direct"), _capture(speculative_dir, study, "speculative")]
+    direct, speculative = (capture for capture, _ in items)
+    if (
+        direct.target not in ("baseline", "candidate")
+        or direct.target != speculative.target
+        or direct.target_sha256 != speculative.target_sha256
+    ):
+        raise ValidationGateError("preflight needs one target and its own direct control")
+    direct_runs, speculative_runs = _matched_serving_runs(_prompt_ids(prompts), items)
+    return {
+        "schema_version": "axquant.tendem-serving-preflight.v1",
+        "target": direct.target,
+        "captures": [capture.model_dump(mode="json") for capture, _ in items],
+        **_repeat_diagnostics(direct_runs, speculative_runs),
+    }
+
+
+def _repeat_diagnostics(
+    direct: dict[tuple[int, int], ServingPass],
+    speculative: dict[tuple[int, int], ServingPass],
+) -> dict[str, Any]:
+    def differing_requests(first: ServingPass, second: ServingPass) -> list[dict[str, int]]:
+        differences = []
+        for index, (left, right) in enumerate(zip(first.rows, second.rows, strict=True)):
+            if left.output_ids != right.output_ids:
+                offset = next(
+                    offset
+                    for offset, (a, b) in enumerate(
+                        zip(left.output_ids, right.output_ids, strict=True)
+                    )
+                    if a != b
+                )
+                differences.append({"prompt_index": index, "first_differing_token": offset})
+        return differences
+
+    first_by_concurrency: dict[int, int] = {}
+    series = []
+    for key in sorted(direct):
+        concurrency, repeat = key
+        first = (concurrency, first_by_concurrency.setdefault(concurrency, repeat))
+        series.append(
+            {
+                "concurrency": concurrency,
+                "repeat": repeat,
+                "reference_repeat": first[1],
+                "requests": len(direct[key].rows),
+                "output_tokens_per_request": len(direct[key].rows[0].output_ids),
+                "direct_drift": differing_requests(direct[first], direct[key]),
+                "speculative_drift": differing_requests(speculative[first], speculative[key]),
+                "direct_vs_speculative": differing_requests(direct[key], speculative[key]),
+            }
+        )
+    repeated = min(Counter(concurrency for concurrency, _ in direct).values()) >= 2
+    return {
+        "eligible": repeated
+        and not any(
+            row["direct_drift"] or row["speculative_drift"] or row["direct_vs_speculative"]
+            for row in series
+        ),
+        "repeated": repeated,
+        "passes": series,
+    }
+
+
+def serving_report(study: Study, prompts: Path, captures: list[Path]) -> dict[str, Any]:
+    """Compare standard NVFP4 and one ablation, each with its own direct control."""
+    report, _ = serving_comparison(study, prompts, captures)
+    return report
+
+
+def serving_comparison(
+    study: Study, prompts: Path, captures: list[Path]
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Return the serving report and repeat diagnostics for both arms."""
+    prompt_ids = _prompt_ids(prompts)
+    modes: tuple[Mode, ...] = ("direct", "speculative", "direct", "speculative")
+    items = [_capture(path, study, mode) for path, mode in zip(captures, modes, strict=True)]
     reference, ref_spec, candidate, cand_spec = (item[0] for item in items)
     if (
         (reference.target, ref_spec.target, candidate.target, cand_spec.target)
@@ -513,9 +642,7 @@ def serving_report(study: Study, prompts: Path, captures: list[Path]) -> dict[st
         raise ValidationGateError(
             "serving needs a distinct target and its own direct control per arm"
         )
-    runs = [_passes(path, capture) for capture, path in items]
-    if any(run.keys() != runs[0].keys() for run in runs[1:]):
-        raise ValidationGateError("serving passes must match by concurrency and repeat")
+    runs = _matched_serving_runs(prompt_ids, items)
 
     def summarize(direct: ServingPass, spec: ServingPass) -> dict[str, Any]:
         latencies = sorted(row.wall_s for row in spec.rows)
@@ -533,24 +660,24 @@ def serving_report(study: Study, prompts: Path, captures: list[Path]) -> dict[st
     series = []
     for concurrency, repeat in sorted(runs[0]):
         matched = [run[(concurrency, repeat)] for run in runs]
-        if any([row.prompt_sha256 for row in run.rows] != prompt_digests for run in matched):
-            raise ValidationGateError("serving rows must match the frozen prompt sequence")
-        lengths = {len(row.output_ids) for run in matched for row in run.rows}
-        if len(lengths) != 1:
-            raise ValidationGateError("all serving lanes need the same fixed generation length")
         series.append(
             {
                 "concurrency": concurrency,
                 "repeat": repeat,
                 "requests": len(prompt_ids),
-                "output_tokens_per_request": next(iter(lengths)),
+                "output_tokens_per_request": len(matched[0].rows[0].output_ids),
                 "baseline": summarize(matched[0], matched[1]),
                 "candidate": summarize(matched[2], matched[3]),
             }
         )
-    return {
+    report = {
         "schema_version": "axquant.tendem-serving-report.v1",
         "scope": "serving_development_evidence",
         "captures": [capture.model_dump(mode="json") for capture, _ in items],
         "passes": series,
     }
+    diagnostics = {
+        "baseline": _repeat_diagnostics(runs[0], runs[1]),
+        "candidate": _repeat_diagnostics(runs[2], runs[3]),
+    }
+    return report, diagnostics

@@ -114,10 +114,13 @@ def _write_pack(
     return directory
 
 
-def test_flash_next_pack_with_raw_delta_norms_and_mlx_conv_is_declared(tmp_path: Path) -> None:
+@pytest.mark.parametrize("model_type", ["qwen4_exp", "qwen4_moe"])
+def test_qwen4_pack_with_raw_delta_norms_and_mlx_conv_is_declared(
+    tmp_path: Path, model_type: str
+) -> None:
     pack = _write_pack(tmp_path / "pack")
 
-    assert verified_weight_layout(pack, "qwen4_exp") == _LAYOUT
+    assert verified_weight_layout(pack, model_type) == _LAYOUT
 
 
 def test_other_families_are_never_declared(tmp_path: Path) -> None:

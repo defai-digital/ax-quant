@@ -126,3 +126,103 @@ among the supplied paths. It is an offline upper bound on path coverage for
 those candidates. Serving acceptance and end-to-end latency require separate
 runs. These results support development comparisons. Planner promotion and
 certification have their own evidence requirements.
+
+## Screen a fixed set of layers
+
+Start with the five actual feature taps and two nearby GDN layers. Verify
+the tap IDs in the drafter config and the GDN layer IDs in the source config.
+Use one GPU, a fixed drafter and a route known to reproduce direct output
+under the chosen launch flags. Record the driver, exact engine revision,
+backend and flags in `regime.json`. Keep search prompts separate from the
+holdout prompts used to confirm the result.
+
+AX Engine–SGLang's `verified` profile requires a qualified checkpoint format.
+Both `verified` and `AX_NVFP4_VERIFY_PARITY=1` require ModelOpt NVFP4 on the
+RTX PRO 6000 development stack. For a compressed-tensors W4A16 pack, use a
+separately registered development route supported by the runtime. Collect
+both direct controls and check exact output agreement on the actual packs
+and prompts before accepting a candidate.
+
+Put the screening conditions in `gates.json`. The values below are example
+conditions. Select thresholds for the deployment before measuring.
+
+```json
+{
+  "concurrency": 1,
+  "output_tokens": 128,
+  "repeats": 3,
+  "min_relative_throughput_gain": 0.03,
+  "max_p95_seconds": 12.0,
+  "max_peak_vram_bytes": 91268055040,
+  "quality_noninferiority_margin": 0.03
+}
+```
+
+Define the independent task evaluation in `quality-protocol.json`, including
+dataset revisions, scoring, generation settings, and the method for the
+one-sided confidence bound. The quality comparison is candidate direct
+against the matching original BF16 direct reference. Use natural stop
+conditions for this quality run.
+
+```bash
+python scripts/profile_tendem_sensitivity.py prepare-grid \
+  --source /path/to/27b-bf16 --drafter /path/to/tendem \
+  --model-id Qwen/Qwen3.8-27B --revision SOURCE_COMMIT_SHA \
+  --tap-layers 5 19 33 47 61 --preserve-layers 5 18 19 33 46 47 61 \
+  --prompts search-prompts.json --regime regime.json --gates gates.json \
+  --quality-protocol quality-protocol.json --output grid --allow-unmeasured
+```
+
+Convert `grid/baseline-plan.json` once. Collect and bind baseline direct and
+speculative captures using any registered layer's `study.json`. Run the
+preflight on the registered workload before converting the candidates.
+
+```bash
+python scripts/profile_tendem_sensitivity.py preflight-serving \
+  --study grid/layer-19/study.json --prompts search-prompts.json \
+  --direct captures/baseline-direct --speculative captures/baseline-spec \
+  --output baseline-preflight.json
+```
+
+Use the registered number of repeats. Preflight requires at least two repeats
+per concurrency. It writes the first differing token offset for each prompt
+that changes between paired routes or between repeats of the same route.
+Indexes start at zero. It exits with status 1 when the comparison fails and
+status 2 when the captures are invalid.
+
+Convert each `grid/layer-N/candidate-plan.json` separately. Collect and bind
+a matched set of four launches per candidate, using that candidate's
+`grid/layer-N/study.json`. Put the captures in `grid/layer-N/captures/` as
+`baseline-direct`, `baseline-spec`, `candidate-direct`, and
+`candidate-spec`. Follow the serving procedure above for each set, with
+the registered concurrency, output length and repeat count. Alternate
+launch order between sets to balance warm caches and thermal effects.
+
+Create `grid/layer-N/assessment.json` from the observed speculative peak
+VRAM and the independent quality comparison. Use the following fields.
+Retain the underlying memory samples and scored outputs with the study.
+
+| Field | Value |
+| --- | --- |
+| `schema_version` | `axquant.tendem-grid-assessment.v1` |
+| `speculative_capture_sha256` | Canonical AX Quant digest of `captures/candidate-spec/capture.json`, using `axquant.serde.stable_sha256(read_data(path))` |
+| `quality_protocol_sha256` | File SHA-256 of the registered quality protocol |
+| `bf16_source_sha256` | `source_sha256` from the candidate's `study.json` |
+| `peak_vram_bytes` | Highest observed device memory usage across the candidate's speculative runs, in bytes |
+| `quality_lower_bound_delta` | One-sided lower confidence bound on candidate direct minus BF16 direct pass rate, as a fraction |
+
+```bash
+python scripts/profile_tendem_sensitivity.py rank-grid \
+  --grid-dir grid --prompts search-prompts.json --output ranking.json
+```
+
+Ranking recomputes throughput, output identity and repeat stability from the
+captured tokens.
+It ranks eligible candidates by the median paired throughput gain over
+their baseline and applies the P95 limit to every candidate pass. The
+assessment supplies operator-recorded memory and quality evidence. A
+`null` shortlist means every candidate failed at least one gate.
+Repeat the shortlisted plan and baseline on the untouched holdout before
+using the result. Consider Optuna TPE for combining layers once this screen
+identifies useful groups. Compare TPE with simple search under the same GPU
+time budget.

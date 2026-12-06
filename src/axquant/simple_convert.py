@@ -21,7 +21,7 @@ Best practices encoded here
 Pros of a simple path (why ship it)
 -----------------------------------
 - Matches user expectation set by OptiQ: one command → MLX checkpoint.
-- Lowers first-run friction for convertible Qwen/MiniCPM families.
+- Lowers first-run friction for supported dense model families.
 - Still reuses fail-closed convert, plan predicate, and atomic staging.
 
 Cons / risks (why keep the second door)

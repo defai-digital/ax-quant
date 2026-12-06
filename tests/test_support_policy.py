@@ -134,6 +134,7 @@ def test_convertible_adapters_match_conversion_host_smoke_coverage() -> None:
         "qwen35-dense-v1",
         "qwen38-dense-v1",
         "qwen4-exp-v1",
+        "qwen4-moe-v1",
         "qwen35-moe-v1",
         "qwen3-next-v1",
         "qwen3-dense-v1",
@@ -144,9 +145,6 @@ def test_convertible_adapters_match_conversion_host_smoke_coverage() -> None:
         "deepseek-ocr2-v1",
         "unlimited-ocr-v1",
         "unlimited-ocr2-v1",  # CUDA storage-only; no MLX smoke claim.
-        "muse-glimmer-v1",
-        "minicpm5-dense-v1",
-        "minicpm-v47-v1",
         "gemma4-dense-v1",
         "embedding-gemma2-v1",
         "mistral-devstral-dense-v1",

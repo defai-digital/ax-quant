@@ -31,7 +31,7 @@ SOURCE = {
     "rev": "d3ead4dba61c09aac60a261a96ad1df3e705febb",
 }
 LANE = "NVFP4-W4A16"
-PACK_NAME = cuda_pack_name("Hy-MT2-30B-A3B", lane=LANE)
+PACK_NAME = cuda_pack_name("Hy-MT2-30B-A3B", lane=LANE, cuda_tag="CUDA")
 LICENSE_NAME = "LICENSE.txt"
 
 

@@ -334,10 +334,7 @@ class DenseFamilyAdapter:
                 "precision; artifacts are development evidence until certified."
             )
         if not supported:
-            notes.append(
-                f"The {self.spec.product_family} family is inventory-only until its "
-                "tier-promotion evidence exists (AXQ-017)."
-            )
+            notes.append(f"The {self.spec.product_family} family is inventory-only (AXQ-017).")
         return ArchitectureProfile(
             adapter_id=self.adapter_id,
             product_family=self.spec.product_family,
@@ -396,6 +393,15 @@ _QWEN4_EXP_GRAMMAR = (
         members=(r"gate_proj", r"up_proj", r"down_proj", r"gate_up_proj"),
     ),
 )
+
+_QWEN4_ROLE_PATTERNS = (
+    (".ple.", TensorRole.EMBEDDING),
+    ("ngram_embedding", TensorRole.EMBEDDING),
+    ("hyper_connection", TensorRole.NORM),
+    ("shared_expert", TensorRole.MLP),
+    ("pos_embed", TensorRole.VISION),
+)
+
 
 DENSE_FAMILY_SPECS: tuple[DenseFamilySpec, ...] = (
     DenseFamilySpec(
@@ -529,7 +535,7 @@ DENSE_FAMILY_SPECS: tuple[DenseFamilySpec, ...] = (
         product_family="muse-glimmer",
         model_types=("muse_glimmer",),
         reference_pattern=r"muse[._-]?glimmer",
-        support_tier=SupportTier.CONVERTIBLE,
+        support_tier=SupportTier.INSPECT_ONLY,
         text_config_key="text_config",
         extra_role_patterns=(
             # Attention output gate is not an MLP gate_proj.
@@ -540,7 +546,7 @@ DENSE_FAMILY_SPECS: tuple[DenseFamilySpec, ...] = (
             ("perception_emb_norm", TensorRole.VISION),
         ),
         notes=(
-            "Muse-Glimmer-30B language decoder converts through MLX-VLM (muse_glimmer).",
+            "Muse Glimmer is retained for checkpoint inspection.",
             "Vision tower / adapter / projection stay BF16-protected; agentic/OCR "
             "quality claims require measured eval — development evidence only.",
             "Requires mlx-vlm with models.muse_glimmer.",
@@ -636,15 +642,7 @@ DENSE_FAMILY_SPECS: tuple[DenseFamilySpec, ...] = (
         support_tier=SupportTier.CONVERTIBLE,
         text_config_key="text_config",
         allow_moe=True,
-        extra_role_patterns=(
-            # Hashed n-gram PLE table + projections (51B). key/value_proj and
-            # conv1d would otherwise classify as attention.
-            (".ple.", TensorRole.EMBEDDING),
-            ("ngram_embedding", TensorRole.EMBEDDING),
-            ("hyper_connection", TensorRole.NORM),
-            ("shared_expert", TensorRole.MLP),
-            ("pos_embed", TensorRole.VISION),
-        ),
+        extra_role_patterns=_QWEN4_ROLE_PATTERNS,
         role_grammar=_QWEN4_EXP_GRAMMAR,
         notes=(
             "Qwen3.8-Flash-Next (model_type=qwen4_exp) converts through MLX-VLM.",
@@ -652,6 +650,18 @@ DENSE_FAMILY_SPECS: tuple[DenseFamilySpec, ...] = (
             "Gated-residual mixers stay BF16 (norm). Requires mlx-vlm with models.qwen4_exp.",
             "Development evidence only; not the Qwen 3.6 cert track and not Super-class 2.4T.",
         ),
+    ),
+    DenseFamilySpec(
+        adapter_id="qwen4-moe-v1",
+        product_family="qwen4-moe",
+        model_types=("qwen4_moe",),
+        reference_pattern=r"(?:^|[/\\])(?:models--Qwen--)?Qwen4-35B-A3B(?:[/\\]|$)",
+        support_tier=SupportTier.CONVERTIBLE,
+        text_config_key="text_config",
+        allow_moe=True,
+        extra_role_patterns=((".ple.norm", TensorRole.NORM), *_QWEN4_ROLE_PATTERNS),
+        role_grammar=_QWEN4_EXP_GRAMMAR,
+        notes=("Qwen4-35B-A3B with vision, PLE, gated residuals and a native MTP head.",),
     ),
     DenseFamilySpec(
         adapter_id="gemma4-dense-v1",
@@ -723,12 +733,10 @@ DENSE_FAMILY_SPECS: tuple[DenseFamilySpec, ...] = (
         # scoped to MiniCPM5-named checkpoints.
         model_types=("minicpm5", "llama"),
         reference_pattern=r"minicpm[._-]?5",
-        # AXQ-017 promotion (2026-08-01): real-checkpoint evidence on
-        # openbmb/MiniCPM5-1B@4e9de7a0778dc1c362e983e6858f0e77542cbdca — full
-        # 219-tensor classification, a complete one-command development
-        # conversion, and passing runtime smokes. Recorded in the expansion
-        # implementation plan's E5 log.
-        support_tier=SupportTier.CONVERTIBLE,
+        # Withdrawn to inspect-only by owner direction (2026-12-01, AXQ-073).
+        # The earlier AXQ-017 convertible promotion is historical; do not restore
+        # it without a later explicit owner decision.
+        support_tier=SupportTier.INSPECT_ONLY,
     ),
     DenseFamilySpec(
         adapter_id="mistral-devstral-dense-v1",

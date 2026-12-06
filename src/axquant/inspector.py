@@ -12,6 +12,7 @@ from safetensors import safe_open
 
 from axquant.architectures import adapter_for
 from axquant.errors import ArtifactError
+from axquant.model_support import model_support_withdrawal_reason
 from axquant.mtp_sidecar import EXTERNAL_MTP_SIDECAR_FILENAMES
 from axquant.schema import (
     ArchitectureProfile,
@@ -454,6 +455,15 @@ def inspect_model(
             config_model_type=(str(config["model_type"]) if config.get("model_type") else None)
         )
     )
+    if withdrawal := model_support_withdrawal_reason(model_reference, model_dir, config=config):
+        architecture_profile = architecture_profile.model_copy(
+            update={
+                "support_level": ArchitectureSupportLevel.INVENTORY_ONLY,
+                "support_tier": SupportTier.INSPECT_ONLY,
+                "optimization_scope": OptimizationScope.INVENTORY_ONLY,
+                "notes": list(dict.fromkeys([*architecture_profile.notes, withdrawal])),
+            }
+        )
     quantized_source = bool(config.get("quantization") or config.get("quantization_config"))
     native_quantization = _native_quantization(model_dir)
     mtp_bits = _mtp_runtime_bits(model_dir)

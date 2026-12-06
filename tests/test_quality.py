@@ -82,17 +82,7 @@ def _quality_dataset(path: Path) -> None:
     path.write_text("\n".join(json.dumps(task) for task in tasks), encoding="utf-8")
 
 
-def test_select_quality_backend_uses_mlx_vlm_for_muse_glimmer(tmp_path: Path) -> None:
-    pack = tmp_path / "glimmer"
-    pack.mkdir()
-    (pack / "config.json").write_text(json.dumps({"model_type": "muse_glimmer"}), encoding="utf-8")
-    backend = select_quality_backend(
-        ModelIdentity(
-            model_id="AutomatosX/AX-Muse-Glimmer-30B-MLX-AXQ-4bit",
-            local_path=str(pack),
-        )
-    )
-    assert isinstance(backend, MlxVlmQualityBackend)
+def test_select_quality_backend_uses_mlx_vlm_for_supported_vision_models(tmp_path: Path) -> None:
     assert isinstance(
         select_quality_backend(ModelIdentity(model_id="local/qwen")), MlxQualityBackend
     )
@@ -117,20 +107,35 @@ def test_select_quality_backend_uses_mlx_vlm_for_muse_glimmer(tmp_path: Path) ->
         ),
         MlxVlmQualityBackend,
     )
-    minicpm = tmp_path / "minicpm-v47"
-    minicpm.mkdir()
-    (minicpm / "config.json").write_text(
-        json.dumps({"model_type": "minicpmv4_7"}), encoding="utf-8"
-    )
-    assert isinstance(
-        select_quality_backend(
-            ModelIdentity(
-                model_id="AutomatosX/AX-MiniCPM-V-4.7-35B-A3B-MLX-AXQ-MXFP4",
-                local_path=str(minicpm),
-            )
-        ),
-        MlxVlmQualityBackend,
-    )
+
+
+@pytest.mark.parametrize(
+    ("model_type", "model_id"),
+    [
+        ("qwen4_moe", "Qwen/Qwen4-35B-A3B"),
+        ("qwen4_exp", "Qwen/Qwen3.8-Flash-Next"),
+    ],
+)
+def test_select_quality_backend_uses_mlx_vlm_for_qwen4(
+    tmp_path: Path, model_type: str, model_id: str
+) -> None:
+    (tmp_path / "config.json").write_text(json.dumps({"model_type": model_type}), encoding="utf-8")
+    backend = select_quality_backend(ModelIdentity(model_id=model_id, local_path=str(tmp_path)))
+    assert isinstance(backend, MlxVlmQualityBackend)
+
+
+@pytest.mark.parametrize(
+    "model_id",
+    [
+        "Qwen/Qwen4-35B-A3B",
+        "AutomatosX/AX-Qwen4-35B-A3B-MLX-AXQ-MXFP4-MTP",
+        "Qwen/Qwen3.8-Flash-Next",
+        "AutomatosX/AX-Qwen3.8-Flash-Next-MLX-AXQ-MXFP4-MTP",
+    ],
+)
+def test_select_quality_backend_uses_mlx_vlm_for_qwen4_hub_ids(model_id: str) -> None:
+    backend = select_quality_backend(ModelIdentity(model_id=model_id))
+    assert isinstance(backend, MlxVlmQualityBackend)
 
 
 def test_mlx_vlm_backend_unwraps_logits_and_generation_text(

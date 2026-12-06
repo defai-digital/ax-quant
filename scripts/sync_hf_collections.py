@@ -18,7 +18,12 @@ from dataclasses import dataclass
 from huggingface_hub import HfApi
 from huggingface_hub.errors import HfHubHTTPError
 
-from axquant.model_support import require_model_supported
+from axquant.model_support import (
+    is_retired_six_bit_pack,
+    model_support_withdrawal_reason,
+    require_model_supported,
+)
+from axquant.naming import CUDA_LANES
 
 NAMESPACE = "AutomatosX"
 CATALOG_TITLE = "MLX"
@@ -27,7 +32,6 @@ KNOWN_SLUGS: dict[str, str] = {
     "6-bit": "AutomatosX/6-bit-6adc1885130a725e8595678b",
     "AX BI": "AutomatosX/ax-bi-6ad54be40f8f1d5415a8d15a",
     "AX Work": "AutomatosX/ax-work-6ad54c25c37f597f21344945",
-    "AX DocLayout": "AutomatosX/ax-doclayout-6acf4438c7708d288bf141d4",
     "AXQ Reference Storage": "AutomatosX/axq-reference-storage-6acf62f074ea7a8736b52eb2",
     "CUDA": "AutomatosX/cuda-6ac1b59d9199d121c6c7e2e3",
     "Clef": "AutomatosX/clef-6acba4d240d3356db83975cb",
@@ -95,10 +99,6 @@ NOTE_CUDA_BOUND = (
 NOTE_DOCLAYOUT_CUDA = (
     "FP32 AXDocLayout source weights with CUDA TF32 inference. "
     "See the model card for runtime requirements and measurements."
-)
-NOTE_DOCLAYOUT_MLX = (
-    "Native MLX Metal mixed-MXFP8 detector. Development bundle; "
-    "see the model card for validation limits."
 )
 NOTE_CUDA = "Native AX Quant CUDA NVFP4 W4A16. Development artifact; not certified."
 NOTE_NVFP4_CPU_REFERENCE = (
@@ -171,6 +171,40 @@ def _ax(name: str, note: str | None = None) -> Item:
     return Item(f"AutomatosX/{name}", note)
 
 
+QWEN4_NVFP4_DFLASH2 = _ax(
+    "AX-Qwen4-35B-A3B-DFlash2-AXQ-NVFP4-W4A16",
+    "NVFP4 W4A16 target with a pinned external DFlash2 drafter. "
+    "Direct and assisted greedy token IDs matched on two of three RTX PRO 6000 test prompts.",
+)
+
+# Public repositories deliberately kept out of every collection. The live-org
+# drift check accepts them; any other uncollected public repository still fails.
+UNCOLLECTED_PUBLIC: frozenset[str] = frozenset(
+    {
+        # Plain CUDA target; collections list the DFlash2 NVFP4 pack built on it.
+        "AutomatosX/AX-Qwen4-35B-A3B-AXQ-NVFP4-W4A16",
+        # Runtime patch and launcher companion; carries no weights.
+        "AutomatosX/AX-Qwen4-35B-A3B-MLX-DFlash2-Runtime",
+    }
+)
+
+# Public repositories whose collection is curated by another product (AX Tendem owns
+# its collection). This script neither adds nor removes them in any collection.
+CURATED_ELSEWHERE: frozenset[str] = frozenset(
+    {
+        "AutomatosX/AX-Qwen3.8-27B-Tendem-DFlash2",
+        "AutomatosX/AX-Qwen3.8-27B-Tendem-DFlash2-NVFP4",
+    }
+)
+# Repositories transferred out of the namespace that stay listed under their new owner.
+TRANSFERRED_OUT: frozenset[str] = frozenset(
+    {
+        "defai-digital/AXDocLayout-M-v1.2-CUDA-TF32",
+        "defai-digital/AXDocLayout-M-v1.3-CUDA-TF32",
+    }
+)
+
+
 COLLECTIONS: tuple[Spec, ...] = (
     Spec(
         title="Certified AXQ",
@@ -196,7 +230,7 @@ COLLECTIONS: tuple[Spec, ...] = (
             "MLX AXQ MXFP4 development checkpoints; reference-only storage is listed separately."
         ),
         items=(
-            _ax("AX-Qwen3.6-35B-A3B-MLX-AXQ-MXFP4-MTP", NOTE_AXQ_DEV),
+            _ax("AX-Qwen4-35B-A3B-MLX-AXQ-MXFP4-MTP", NOTE_AXQ_DEV),
             _ax("AX-Qwen3.5-9B-MLX-AXQ-MXFP4-MTP", NOTE_AXQ_DEV),
             _ax("AX-Qwen3.8-27B-MLX-AXQ-MXFP4-MTP", NOTE_AXQ_DEV),
             _ax("AX-Swift-1.5-Qwen3.8-27B-MLX-AXQ-MXFP4-MTP", NOTE_SWIFT),
@@ -228,7 +262,7 @@ COLLECTIONS: tuple[Spec, ...] = (
             "protected tensors keep their declared precision."
         ),
         items=(
-            _ax("AX-Qwen3.6-35B-A3B-MLX-AXQ-MXFP8-MTP", NOTE_AXQ_DEV),
+            _ax("AX-Qwen4-35B-A3B-MLX-AXQ-MXFP8-MTP", NOTE_AXQ_DEV),
             _ax("AX-Qwen3.5-9B-MLX-AXQ-MXFP8-MTP", NOTE_AXQ_DEV),
             _ax("AX-DeepSeek-OCR-2-MLX-AXQ-MXFP8", NOTE_AXQ_DEV),
             _ax("AX-Unlimited-OCR-3B-MoE-MLX-AXQ-MXFP8", NOTE_AXQ_DEV),
@@ -262,6 +296,7 @@ COLLECTIONS: tuple[Spec, ...] = (
             "CUDA runtime evidence is model-specific."
         ),
         items=(
+            QWEN4_NVFP4_DFLASH2,
             _ax("AX-Qwen3.8-27B-CUDA-AXQ-NVFP4-W4A16-MTP", NOTE_CUDA_BOUND),
             _ax("AX-Qwen3.5-9B-CUDA-AXQ-NVFP4-W4A16-MTP", NOTE_CUDA_BOUND),
             _ax("AX-Muse-Glimmer-30B-CUDA-AXQ-NVFP4-W4A16", NOTE_CUDA_BOUND),
@@ -284,20 +319,18 @@ COLLECTIONS: tuple[Spec, ...] = (
             _ax("AX-DeepSeek-OCR-2-CUDA-AXQ-NVFP4-W4A16", NOTE_CUDA),
             _ax("AX-Unlimited-OCR-3B-MoE-CUDA-AXQ-NVFP4-W4A16", NOTE_CUDA),
             _ax("AX-Unlimited-OCR-2-CUDA-AXQ-NVFP4-W4A16", NOTE_NVFP4_CPU_REFERENCE),
-            _ax("AX-Nemotron-3-Super-120B-A12B-CUDA-AXQ-NVFP4-MTP", NOTE_CUDA),
-            _ax("AX-Nemotron-3.5-Lightning-30B-A3B-CUDA-AXQ-NVFP4-MTP", NOTE_CUDA),
         ),
     ),
     Spec(
         title="MTP",
         description="AXQ packs with packaged MTP sidecars. -MTP ships assets; speed needs Tier 2.",
         items=(
+            _ax("AX-Qwen4-35B-A3B-MLX-AXQ-MXFP4-MTP", NOTE_AXQ_DEV),
+            _ax("AX-Qwen4-35B-A3B-MLX-AXQ-MXFP8-MTP", NOTE_AXQ_DEV),
             _ax("AX-Qwen3.8-Flash-Next-MLX-AXQ-6bit-MTP", NOTE_AXQ_AFFINE6),
             _ax("AX-Swift-1.5-Qwen3.8-27B-MLX-AXQ-6bit-MTP", NOTE_SWIFT),
             _ax("AX-Tiel-Coder-35B-A3B-MLX-AXQ-6bit-MTP", NOTE_AXQ_AFFINE6),
             _ax("AX-Cyber-Tiel-Coder-35B-A3B-MLX-AXQ-6bit-MTP", NOTE_AXQ_AFFINE6),
-            _ax("AX-Qwen3.6-35B-A3B-MLX-AXQ-MXFP4-MTP", NOTE_AXQ_DEV),
-            _ax("AX-Qwen3.6-35B-A3B-MLX-AXQ-MXFP8-MTP", NOTE_AXQ_DEV),
             _ax("AX-Qwen3.5-9B-MLX-AXQ-MXFP4-MTP", NOTE_AXQ_DEV),
             _ax("AX-Qwen3.5-9B-MLX-AXQ-MXFP8-MTP", NOTE_AXQ_DEV),
             _ax("AX-Qwen3.8-27B-CUDA-AXQ-NVFP4-W4A16-MTP", NOTE_CUDA_BOUND),
@@ -327,8 +360,9 @@ COLLECTIONS: tuple[Spec, ...] = (
             "TF32 sources. Runtime evidence is model-specific."
         ),
         items=(
-            _ax("AXDocLayout-M-v1.3-CUDA-TF32", NOTE_DOCLAYOUT_CUDA),
-            _ax("AXDocLayout-M-v1.2-CUDA-TF32", NOTE_DOCLAYOUT_CUDA),
+            QWEN4_NVFP4_DFLASH2,
+            Item("defai-digital/AXDocLayout-M-v1.3-CUDA-TF32", NOTE_DOCLAYOUT_CUDA),
+            Item("defai-digital/AXDocLayout-M-v1.2-CUDA-TF32", NOTE_DOCLAYOUT_CUDA),
             _ax("AX-MiniCPM-V-4.7-35B-A3B-CUDA-AXQ-NVFP4-W4A16", NOTE_NVFP4_CPU_REFERENCE),
             _ax("AX-Qwen3.8-27B-CUDA-AXQ-NVFP4-W4A16-MTP", NOTE_CUDA_BOUND),
             _ax("AX-Qwen3.5-9B-CUDA-AXQ-NVFP4-W4A16-MTP", NOTE_CUDA_BOUND),
@@ -342,8 +376,6 @@ COLLECTIONS: tuple[Spec, ...] = (
             _ax("AX-Unlimited-OCR-3B-MoE-CUDA-AXQ-NVFP4-W4A16", NOTE_CUDA),
             _ax("AX-Unlimited-OCR-2-CUDA-AXQ-NVFP4-W4A16", NOTE_NVFP4_CPU_REFERENCE),
             _ax("AX-DeepSeek-OCR-2-CUDA-AXQ-NVFP4-W4A16", NOTE_CUDA),
-            _ax("AX-Nemotron-3-Super-120B-A12B-CUDA-AXQ-NVFP4-MTP", NOTE_CUDA),
-            _ax("AX-Nemotron-3.5-Lightning-30B-A3B-CUDA-AXQ-NVFP4-MTP", NOTE_CUDA),
             _ax("AX-DeepSeek-OCR-2-CUDA-AXQ-NVFP4-W4A4", NOTE_CUDA_W4A4),
             _ax("AX-Qwen3-VL-4B-Instruct-CUDA-AXQ-NVFP4-W4A4", NOTE_CUDA_W4A4),
             _ax("AX-Qwen3-VL-8B-Instruct-CUDA-AXQ-NVFP4-W4A4", NOTE_CUDA_W4A4),
@@ -368,19 +400,6 @@ COLLECTIONS: tuple[Spec, ...] = (
         ),
     ),
     Spec(
-        title="AX DocLayout",
-        description=(
-            "AXDocLayout v1.2/v1.3 FP32 CUDA TF32 sources and native MLX MXFP8 bundles. "
-            "See model cards for runtime and validation scope."
-        ),
-        items=(
-            _ax("AXDocLayout-M-v1.3-CUDA-TF32", NOTE_DOCLAYOUT_CUDA),
-            _ax("AXDocLayout-M-v1.3-MLX-AXQ-MXFP8", NOTE_DOCLAYOUT_MLX),
-            _ax("AXDocLayout-M-v1.2-CUDA-TF32", NOTE_DOCLAYOUT_CUDA),
-            _ax("AXDocLayout-M-v1.2-MLX-AXQ-MXFP8", NOTE_DOCLAYOUT_MLX),
-        ),
-    ),
-    Spec(
         title="Muse Glimmer",
         description=(
             "Muse Glimmer NVFP4 W4A16 development conversion. "
@@ -391,12 +410,10 @@ COLLECTIONS: tuple[Spec, ...] = (
     Spec(
         title="AX BI",
         description=(
-            "AX BI selected AXQ Qwen and Nemotron MLX MXFP4/MXFP8 packs with protected MTP. "
+            "AX BI selected AXQ Qwen MLX MXFP4/MXFP8 packs with protected MTP. "
             "Development artifacts; see individual model cards."
         ),
         items=(
-            _ax("AX-Qwen3.6-35B-A3B-MLX-AXQ-MXFP4-MTP", NOTE_AXQ_DEV),
-            _ax("AX-Qwen3.6-35B-A3B-MLX-AXQ-MXFP8-MTP", NOTE_AXQ_DEV),
             _ax("AX-Qwen3.5-9B-MLX-AXQ-MXFP4-MTP", NOTE_AXQ_DEV),
             _ax("AX-Qwen3.5-9B-MLX-AXQ-MXFP8-MTP", NOTE_AXQ_DEV),
             _ax("AX-Qwen3.8-27B-MLX-AXQ-MXFP4-MTP", NOTE_AXQ_DEV),
@@ -408,12 +425,10 @@ COLLECTIONS: tuple[Spec, ...] = (
     Spec(
         title="AX Work",
         description=(
-            "AX Work selected AXQ Qwen and Nemotron MLX MXFP4/MXFP8 packs with protected MTP. "
+            "AX Work selected AXQ Qwen MLX MXFP4/MXFP8 packs with protected MTP. "
             "Development artifacts; see individual model cards."
         ),
         items=(
-            _ax("AX-Qwen3.6-35B-A3B-MLX-AXQ-MXFP4-MTP", NOTE_AXQ_DEV),
-            _ax("AX-Qwen3.6-35B-A3B-MLX-AXQ-MXFP8-MTP", NOTE_AXQ_DEV),
             _ax("AX-Qwen3.5-9B-MLX-AXQ-MXFP4-MTP", NOTE_AXQ_DEV),
             _ax("AX-Qwen3.5-9B-MLX-AXQ-MXFP8-MTP", NOTE_AXQ_DEV),
             _ax("AX-Qwen3.8-27B-MLX-AXQ-MXFP4-MTP", NOTE_AXQ_DEV),
@@ -424,12 +439,13 @@ COLLECTIONS: tuple[Spec, ...] = (
     ),
     Spec(
         title="Qwen",
-        description="Qwen3.8, Qwen3.6, Qwen3.5, VL, embeddings, and image reference storage.",
+        description="Qwen4 and Qwen3 families, VL, embeddings, and image reference storage.",
         items=(
+            QWEN4_NVFP4_DFLASH2,
+            _ax("AX-Qwen4-35B-A3B-MLX-AXQ-MXFP4-MTP", NOTE_AXQ_DEV),
+            _ax("AX-Qwen4-35B-A3B-MLX-AXQ-MXFP8-MTP", NOTE_AXQ_DEV),
             _ax("AX-Qwen3.8-Flash-Next-MLX-AXQ-6bit-MTP", NOTE_AXQ_AFFINE6),
             _ax("AX-Swift-1.5-Qwen3.8-27B-MLX-AXQ-6bit-MTP", NOTE_SWIFT),
-            _ax("AX-Qwen3.6-35B-A3B-MLX-AXQ-MXFP4-MTP", NOTE_AXQ_DEV),
-            _ax("AX-Qwen3.6-35B-A3B-MLX-AXQ-MXFP8-MTP", NOTE_AXQ_DEV),
             _ax("AX-Qwen3.5-9B-MLX-AXQ-MXFP4-MTP", NOTE_AXQ_DEV),
             _ax("AX-Qwen3.5-9B-MLX-AXQ-MXFP8-MTP", NOTE_AXQ_DEV),
             _ax("AX-Image-2.1-Turbo-AXQ-NVFP4", NOTE_REFERENCE),
@@ -491,14 +507,12 @@ COLLECTIONS: tuple[Spec, ...] = (
     Spec(
         title="Nemotron",
         description=(
-            "Nemotron-3-Embed 1B/8B retrieval and Super-120B/Lightning-30B MTP AXQ packs: "
-            "MLX MXFP4/MXFP8 and CUDA NVFP4. Not certified."
+            "Nemotron-3-Embed 1B/8B retrieval AXQ packs: MLX MXFP4/MXFP8 and CUDA NVFP4. "
+            "Not certified."
         ),
         items=(
             _ax("AX-Nemotron-3-Embed-1B-CUDA-AXQ-NVFP4-W4A4", NOTE_CUDA_EMBED),
             _ax("AX-Nemotron-3-Embed-8B-CUDA-AXQ-NVFP4-W4A4", NOTE_CUDA_EMBED),
-            _ax("AX-Nemotron-3-Super-120B-A12B-CUDA-AXQ-NVFP4-MTP", NOTE_CUDA),
-            _ax("AX-Nemotron-3.5-Lightning-30B-A3B-CUDA-AXQ-NVFP4-MTP", NOTE_CUDA),
             _ax("AX-Nemotron-3-Embed-1B-MLX-AXQ-MXFP4", NOTE_AXQ_EMBED),
             _ax("AX-Nemotron-3-Embed-1B-MLX-AXQ-MXFP8", NOTE_AXQ_EMBED),
             _ax("AX-Nemotron-3-Embed-8B-MLX-AXQ-MXFP4", NOTE_AXQ_EMBED),
@@ -543,7 +557,7 @@ COLLECTIONS: tuple[Spec, ...] = (
     Spec(
         title="AX Code",
         description=(
-            "AX coding packs: Tiel, Cyber-Tiel, Swift-1.5 Qwen3.8-27B, and Flash Next. "
+            "AX coding packs: Tiel, Cyber-Tiel, and Flash Next. "
             "MLX affine6/MXFP4/MXFP8 with preserved MTP; not certified."
         ),
         existing_slug="AutomatosX/ax-code-6acc130b7b0e3f051d0a1ef8",
@@ -660,14 +674,12 @@ COLLECTIONS: tuple[Spec, ...] = (
             "Native NVIDIA checkpoints are listed in the CUDA collection."
         ),
         items=(
+            _ax("AX-Qwen4-35B-A3B-MLX-AXQ-MXFP4-MTP", NOTE_AXQ_DEV),
+            _ax("AX-Qwen4-35B-A3B-MLX-AXQ-MXFP8-MTP", NOTE_AXQ_DEV),
             _ax("AX-Qwen3.8-Flash-Next-MLX-AXQ-6bit-MTP", NOTE_AXQ_AFFINE6),
             _ax("AX-Swift-1.5-Qwen3.8-27B-MLX-AXQ-6bit-MTP", NOTE_SWIFT),
             _ax("AX-Tiel-Coder-35B-A3B-MLX-AXQ-6bit-MTP", NOTE_AXQ_AFFINE6),
             _ax("AX-Cyber-Tiel-Coder-35B-A3B-MLX-AXQ-6bit-MTP", NOTE_AXQ_AFFINE6),
-            _ax("AXDocLayout-M-v1.3-MLX-AXQ-MXFP8", NOTE_DOCLAYOUT_MLX),
-            _ax("AXDocLayout-M-v1.2-MLX-AXQ-MXFP8", NOTE_DOCLAYOUT_MLX),
-            _ax("AX-Qwen3.6-35B-A3B-MLX-AXQ-MXFP4-MTP", NOTE_AXQ_DEV),
-            _ax("AX-Qwen3.6-35B-A3B-MLX-AXQ-MXFP8-MTP", NOTE_AXQ_DEV),
             _ax("AX-Qwen3.5-9B-MLX-AXQ-MXFP4-MTP", NOTE_AXQ_DEV),
             _ax("AX-Qwen3.5-9B-MLX-AXQ-MXFP8-MTP", NOTE_AXQ_DEV),
             _ax("AX-Qwen3.8-27B-MLX-AXQ-MXFP4-MTP", NOTE_AXQ_DEV),
@@ -787,7 +799,7 @@ def _with_affine6_models(specs: tuple[Spec, ...]) -> tuple[Spec, ...]:
             "vision; model-specific image smoke evidence. Not certified."
         ),
         "AX Code": (
-            "Coding-source AXQ packs including Tiel, Cyber, Swift, Flash Next and "
+            "Coding-source AXQ packs including Tiel, Cyber, Flash Next and "
             "Qwen3-Coder-Next. Check per-model runtime and MTP evidence."
         ),
     }
@@ -865,23 +877,38 @@ REMOVED_FROM_HUB: frozenset[str] = frozenset(
 )
 
 
+# Deleted from the Hub and queued for a rebuilt upload (republish queue 2026-11-25).
+# Remove an entry here when its repository is live again, and restore the Nemotron
+# Super-120B/Lightning-30B wording in the Nemotron, AX BI and AX Work descriptions.
+AWAITING_REPUBLISH: frozenset[str] = frozenset(
+    {
+        "AutomatosX/AX-Nemotron-3-Super-120B-A12B-MLX-AXQ-MXFP4-MTP",
+        "AutomatosX/AX-Nemotron-3-Super-120B-A12B-MLX-AXQ-MXFP8-MTP",
+        "AutomatosX/AX-Nemotron-3.5-Lightning-30B-A3B-MLX-AXQ-MXFP4-MTP",
+        "AutomatosX/AX-Nemotron-3.5-Lightning-30B-A3B-MLX-AXQ-MXFP8-MTP",
+        "AutomatosX/AX-Qwen3.5-9B-MLX-AXQ-MXFP8-MTP",
+    }
+)
+
+
 def _without_removed(specs: tuple[Spec, ...]) -> tuple[Spec, ...]:
     output = []
     for spec in specs:
-        items = tuple(item for item in spec.items if item.repo not in REMOVED_FROM_HUB)
+        items = tuple(
+            item
+            for item in spec.items
+            if item.repo not in REMOVED_FROM_HUB
+            and item.repo not in AWAITING_REPUBLISH
+            and not is_retired_six_bit_pack(item.repo)
+            and model_support_withdrawal_reason(item.repo) is None
+        )
         if spec.items and not items:
             # Emptied by the removal; collections that were already empty stay.
             continue
-        description = spec.description
-        if spec.title == "6-bit":
-            description = (
-                "Remaining MLX affine6 packs, kept until MXFP4-attn8 replacements pass "
-                "(AXQ-069). New 6-bit packs are not published. Not certified."
-            )
         output.append(
             Spec(
                 title=spec.title,
-                description=description,
+                description=spec.description,
                 items=items,
                 existing_slug=spec.existing_slug,
             )
@@ -890,6 +917,15 @@ def _without_removed(specs: tuple[Spec, ...]) -> tuple[Spec, ...]:
 
 
 COLLECTIONS = _without_removed(COLLECTIONS)
+
+
+def _is_cuda_pack(repo: str) -> bool:
+    leaf = repo.rsplit("/", 1)[-1]
+    if "-MLX-" in leaf:
+        return False
+    return "-CUDA-" in leaf or any(
+        leaf.removesuffix("-MTP").endswith(f"-AXQ-{lane}") for lane in CUDA_LANES
+    )
 
 
 def _validate() -> None:
@@ -901,6 +937,8 @@ def _validate() -> None:
         seen: set[str] = set()
         for item in spec.items:
             require_model_supported(item.repo)
+            if is_retired_six_bit_pack(item.repo):
+                raise SystemExit(f"6-bit pack is retired: {item.repo}")
             if item.repo in seen:
                 raise SystemExit(f"duplicate {item.repo} in {spec.title!r}")
             seen.add(item.repo)
@@ -921,12 +959,24 @@ def _validate() -> None:
     }
     if catalog & cuda or reference & (catalog | cuda):
         raise SystemExit("MLX, CUDA, and reference catalogs must not overlap")
-    if any("-MLX-" in repo or "-CUDA-" in repo for repo in reference):
+    if any("-MLX-" in repo or _is_cuda_pack(repo) for repo in reference):
         raise SystemExit("Reference catalog contains a runtime-specific checkpoint")
     if any("-MLX-" not in repo for repo in catalog):
         raise SystemExit("MLX catalog contains a non-MLX checkpoint")
-    if any("-CUDA-" not in repo for repo in cuda):
+    if any(not _is_cuda_pack(repo) for repo in cuda):
         raise SystemExit("CUDA catalog contains a non-CUDA checkpoint")
+    listed = {item.repo for spec in COLLECTIONS for item in spec.items}
+    foreign = sorted(repo for repo in listed if not repo.startswith(f"{NAMESPACE}/"))
+    if set(foreign) - TRANSFERRED_OUT:
+        raise SystemExit(f"non-{NAMESPACE} repositories need TRANSFERRED_OUT: {foreign}")
+    managed_elsewhere = sorted(CURATED_ELSEWHERE & listed)
+    if managed_elsewhere:
+        raise SystemExit(f"repositories curated elsewhere are listed: {managed_elsewhere}")
+    listed_uncollected = sorted(UNCOLLECTED_PUBLIC & (family | catalog))
+    if listed_uncollected:
+        raise SystemExit(
+            f"uncollected repositories are listed in a collection: {listed_uncollected}"
+        )
     missing_from_catalog = sorted(family - catalog - cuda - reference)
     if missing_from_catalog:
         raise SystemExit(f"runtime catalogs missing: {missing_from_catalog}")
@@ -1002,7 +1052,7 @@ def _sync_items(api: HfApi, slug: str, spec: Spec) -> None:
     desired_set = set(desired)
 
     for extra in collection.items:
-        if extra.item_id not in desired_set:
+        if extra.item_id not in desired_set and extra.item_id not in CURATED_ELSEWHERE:
             print(f"  remove {extra.item_id}")
             _retry(
                 lambda item=extra: api.delete_collection_item(
@@ -1062,11 +1112,17 @@ def sync(*, apply: bool) -> int:
     if me.get("name") != NAMESPACE and NAMESPACE not in orgs:
         raise SystemExit(f"token cannot write {NAMESPACE} collections")
     live = {model.id for model in api.list_models(author=NAMESPACE, limit=None)}
-    if live != complete_repos:
+    owned = {repo for repo in complete_repos if repo.startswith(f"{NAMESPACE}/")}
+    missing = live - owned - UNCOLLECTED_PUBLIC - CURATED_ELSEWHERE
+    extra = owned - live
+    if missing or extra:
         raise SystemExit(
-            "catalog drifted from the live org: "
-            f"missing={sorted(live - complete_repos)} extra={sorted(complete_repos - live)}"
+            f"catalog drifted from the live org: missing={sorted(missing)} extra={sorted(extra)}"
         )
+    for repo in sorted(complete_repos - owned):
+        info = _retry(lambda repo=repo: api.model_info(repo))
+        if info.id != repo or info.private:
+            raise SystemExit(f"transferred repository is not public at its listed id: {repo}")
     slugs: list[str] = []
     for spec in COLLECTIONS:
         slug = _ensure_collection(api, spec)

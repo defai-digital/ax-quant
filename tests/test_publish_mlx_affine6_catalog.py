@@ -137,44 +137,13 @@ def test_reject_legacy_packing_and_false_mtp(
         campaign.validate_pack(job, tmp_path)
 
 
-def test_unrelated_private_repository_cannot_be_overwritten(
-    tmp_path: Path,
-    job: dict[str, Any],
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    import huggingface_hub
-
-    class FakeApi:
-        def whoami(self) -> dict:
-            return {"name": "AutomatosX"}
-
-        def model_info(self, repo: str) -> SimpleNamespace:
-            return SimpleNamespace(private=True)
-
-        def upload_large_folder(self, **kwargs: Any) -> None:
-            pytest.fail("Existing unrelated private repo must never be uploaded")
-
-    monkeypatch.setattr(huggingface_hub, "HfApi", FakeApi)
-    monkeypatch.setattr(campaign, "validate_pack", lambda *args: SimpleNamespace())
-    monkeypatch.setattr(campaign, "payload_digest", lambda *args: "current")
-    monkeypatch.setattr(
-        campaign,
-        "verify_files",
-        lambda *args: {
-            "axquant_manifest.json": {"sha256": "manifest"},
-        },
-    )
-    (tmp_path / "axquant_manifest.json").write_text("{}")
-    with pytest.raises(ValueError, match="unrelated existing"):
+def test_historical_affine6_publication_is_refused(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="6-bit model publication is retired"):
         campaign.publish(
-            job,
+            {"repo_id": "AutomatosX/AX-Example-MLX-AXQ-6bit"},
             tmp_path,
             tmp_path,
-            {
-                "passed": True,
-                "task": "embedding",
-                "payload_sha256": "current",
-            },
+            {},
         )
 
 
