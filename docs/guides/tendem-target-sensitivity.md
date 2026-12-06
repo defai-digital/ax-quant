@@ -254,6 +254,16 @@ direct target scores at identical token prefixes and grade generated answers.
 Then measure both public DFlash2 and Tendem against the same target table.
 [Reconstruction study and method](https://github.com/defai-digital/ax-tendem/blob/v0.3.57/backends/sglang/benchmarks/qwen4_35b/stable/README.md#ple-table-reconstruction-on-reached-prefixes)
 
+On the same NVFP4-expert target, four RTX PRO 6000 launches scored 30
+identical prefixes from eight development requests. Relative to the BF16
+PLE table, unit-scale FP8 preserved the next-token choice on 28/30 and
+row-scaled INT8 preserved it on 26/30. The BF16 repeat reproduced all
+queried scores. The mean top-32-plus-tail total variation was 0.06638
+for FP8 and 0.08525 for INT8. Each compressed format had lower mean
+variation on four of the eight requests. Use pinned BF16 as the fidelity
+reference when comparing joint target and drafter changes.
+[CUDA scores and method](https://github.com/defai-digital/ax-tendem/blob/v0.3.60/backends/sglang/benchmarks/qwen4_35b/stable/README.md#target-predictions-at-identical-prefixes)
+
 For paired width-eight top-32 teacher captures, run
 `scripts/compare_qwen4_draft_teachers.py --tendem TENDEM --bf16 BF16_CAPTURE --nvfp4 NVFP4_CAPTURE --calibration CALIBRATION`
 in the Tendem replay environment. A match requires the entire committed
