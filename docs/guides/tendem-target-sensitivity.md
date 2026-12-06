@@ -253,3 +253,15 @@ with 2.663% for unit-scale FP8. Before choosing a serving format, compare
 direct target scores at identical token prefixes and grade generated answers.
 Then measure both public DFlash2 and Tendem against the same target table.
 [Reconstruction study and method](https://github.com/defai-digital/ax-tendem/blob/v0.3.57/backends/sglang/benchmarks/qwen4_35b/stable/README.md#ple-table-reconstruction-on-reached-prefixes)
+
+For paired width-eight top-32 teacher captures, run
+`scripts/compare_qwen4_draft_teachers.py --tendem TENDEM --bf16 BF16_CAPTURE --nvfp4 NVFP4_CAPTURE --calibration CALIBRATION`
+in the Tendem replay environment. A match requires the entire committed
+prefix through the anchor plus all seven proposed IDs. In the 24-request
+mixed-domain development split, 40 blocks from 13 requests matched.
+Of the 210 positions actually reached by both targets, the two teachers
+selected the same next token on 204. The mean full-vocabulary total
+variation lay between 0.03300 and 0.03305, using the mass on shared top-32
+IDs to bound the contribution of the rest. These are conditional results
+on overlapping trajectories. Retain the deployment target's labels for
+precision-specific adaptation.
