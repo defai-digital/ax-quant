@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from axquant.errors import ArtifactError
+
 
 def artifact_tree_symlinks(directory: Path) -> list[str]:
     """Return every symlink below an artifact root without following it."""
@@ -64,4 +66,25 @@ def artifact_member_path(directory: Path, value: str) -> Path:
         resolved.relative_to(root)
     except ValueError as exc:
         raise ValueError(f"artifact path escapes its root: {value}") from exc
+    return path
+
+
+def resolve_request_path(base: Path, value: str) -> Path:
+    """Resolve a declared path against ``base``.
+
+    Absolute paths and ``~`` are honored. Relative paths join ``base``.
+    The result follows ``Path.resolve`` and may be a symlink or leave ``base``.
+    Contained artifact members use ``artifact_member_path`` instead.
+    """
+
+    path = Path(value).expanduser()
+    return path.resolve() if path.is_absolute() else (base / path).resolve()
+
+
+def require_request_file(base: Path, value: str, label: str) -> Path:
+    """Return ``resolve_request_path`` when it names an existing file."""
+
+    path = resolve_request_path(base, value)
+    if not path.is_file():
+        raise ArtifactError(f"{label} does not exist: {path}")
     return path

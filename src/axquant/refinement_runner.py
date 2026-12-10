@@ -5,6 +5,7 @@ import subprocess
 from collections.abc import Callable, Sequence
 from pathlib import Path
 
+from axquant.artifact_paths import require_request_file, resolve_request_path
 from axquant.calibration import calibration_manifest_matches
 from axquant.errors import ArtifactError, RefinementError
 from axquant.revisions import is_immutable_revision
@@ -33,20 +34,8 @@ def _run(command: Sequence[str]) -> subprocess.CompletedProcess[str]:
     )
 
 
-def _resolved(base: Path, value: str) -> Path:
-    path = Path(value).expanduser()
-    return path.resolve() if path.is_absolute() else (base / path).resolve()
-
-
-def _required_file(base: Path, value: str, label: str) -> Path:
-    path = _resolved(base, value)
-    if not path.is_file():
-        raise ArtifactError(f"{label} does not exist: {path}")
-    return path
-
-
 def _required_directory(base: Path, value: str, label: str) -> Path:
-    path = _resolved(base, value)
+    path = resolve_request_path(base, value)
     if not path.is_dir():
         raise ArtifactError(f"{label} does not exist: {path}")
     return path
@@ -267,7 +256,7 @@ def _command_steps(
                     executable,
                     "refine-measure",
                     "--refinement",
-                    str(_resolved(output, request.refinement_file)),
+                    str(resolve_request_path(output, request.refinement_file)),
                     "--candidate-id",
                     candidate_id,
                     "--artifact-manifest",
@@ -294,7 +283,7 @@ def _command_steps(
                     request.axquant_executable,
                     "refine-select",
                     "--refinement",
-                    str(_resolved(output, request.refinement_file)),
+                    str(resolve_request_path(output, request.refinement_file)),
                     "--measurements",
                     str(measurements),
                     "--output",
@@ -328,19 +317,19 @@ def prepare_refinement_execution(
     request_source = Path(request_path).expanduser().resolve()
     request = load_model(request_source, RefinementExecutionRequest)
     base = request_source.parent
-    refinement_path = _required_file(base, request.refinement_file, "refinement result")
+    refinement_path = require_request_file(base, request.refinement_file, "refinement result")
     source_model = _required_directory(base, request.source_model, "source model")
-    mtp_sidecar = _required_file(base, request.mtp_sidecar, "MTP sidecar")
-    calibration = _required_file(base, request.calibration_manifest, "calibration manifest")
-    quality_dataset = _required_file(base, request.quality_dataset, "quality dataset")
-    reference_quality = _required_file(base, request.reference_quality, "reference quality")
-    reference_evaluation = _required_file(
+    mtp_sidecar = require_request_file(base, request.mtp_sidecar, "MTP sidecar")
+    calibration = require_request_file(base, request.calibration_manifest, "calibration manifest")
+    quality_dataset = require_request_file(base, request.quality_dataset, "quality dataset")
+    reference_quality = require_request_file(base, request.reference_quality, "reference quality")
+    reference_evaluation = require_request_file(
         base,
         request.reference_evaluation,
         "reference evaluation",
     )
-    benchmark_prompts = _required_file(base, request.benchmark_prompts, "benchmark prompts")
-    size_reference = _required_file(base, request.size_reference, "size reference")
+    benchmark_prompts = require_request_file(base, request.benchmark_prompts, "benchmark prompts")
+    size_reference = require_request_file(base, request.size_reference, "size reference")
     refinement = load_refinement_result(refinement_path)
     calibration_manifest = load_model(calibration, CalibrationManifest)
     if refinement.selected_plan.profile != request.profile:

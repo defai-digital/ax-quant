@@ -3,7 +3,6 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-import re
 import shutil
 import subprocess
 import sys
@@ -11,6 +10,8 @@ from collections.abc import Iterable
 from pathlib import Path
 
 from axquant.artifact_paths import artifact_member_path
+from axquant.dataset_overlap import NORMALIZATION_ALGORITHM as _DATASET_NORMALIZATION
+from axquant.dataset_overlap import normalized_text, token_similarity
 from axquant.errors import ArtifactError, BenchmarkError
 from axquant.sandbox_policy import SANDBOX_POLICY_CONTRACT as _SANDBOX_POLICY_CONTRACT
 from axquant.sandbox_policy import SANDBOX_PROFILE_SHA256 as _SANDBOX_PROFILE_SHA256
@@ -30,10 +31,9 @@ CODING_SUITE_ID = "axquant-qwen3-next-coding-v2"
 CODING_SUITE_VERSION = "2026.08.14.2"
 SANDBOX_POLICY_CONTRACT = _SANDBOX_POLICY_CONTRACT
 SANDBOX_PROFILE_SHA256 = _SANDBOX_PROFILE_SHA256
-# Shared with campaign-overlap (axquant-token-5gram-v2): ASCII word runs stay
-# whole tokens; every other letter (CJK, accented Latin, Kana, Hangul) is a
-# single-character token so unspaced scripts still produce shingles.
-NORMALIZATION_ALGORITHM = "axquant-token-5gram-v2"
+# Same id and tokenizer as campaign overlap. The schema literal stays the
+# wire contract; this binding keeps the module attribute on one definition.
+NORMALIZATION_ALGORITHM = _DATASET_NORMALIZATION
 NEAR_DUPLICATE_THRESHOLD = 0.85
 _CATEGORY_COUNTS = {
     "python": 24,
@@ -593,30 +593,6 @@ def reference_coding_payloads() -> list[CodingTaskPayload]:
     ]
 
 
-# ASCII word runs stay whole tokens; every other letter becomes a
-# single-character token (same pattern as dataset_overlap.NORMALIZATION_ALGORITHM).
-_TOKEN_RE = re.compile(r"[a-z0-9_]+|[^\W\d_]")
-
-
-def _normalized_tokens(value: str) -> list[str]:
-    return _TOKEN_RE.findall(value.casefold())
-
-
-def _fingerprint(value: str) -> set[tuple[str, ...]]:
-    tokens = _normalized_tokens(value)
-    if len(tokens) < 5:
-        return {tuple(tokens)} if tokens else set()
-    return {tuple(tokens[index : index + 5]) for index in range(len(tokens) - 4)}
-
-
-def _similarity(left: str, right: str) -> float:
-    left_fingerprint = _fingerprint(left)
-    right_fingerprint = _fingerprint(right)
-    if not left_fingerprint or not right_fingerprint:
-        return float(left_fingerprint == right_fingerprint)
-    return len(left_fingerprint & right_fingerprint) / len(left_fingerprint | right_fingerprint)
-
-
 def _calibration_records(path: Path) -> list[tuple[str, str]]:
     records: list[tuple[str, str]] = []
     try:
@@ -650,11 +626,11 @@ def build_overlap_report(
     matches: list[CodingOverlapMatch] = []
     for payload in payloads:
         task_text = f"{payload.prompt}\n{payload.reference or ''}"
-        task_normalized = " ".join(_normalized_tokens(task_text))
+        task_normalized = normalized_text(task_text)
         for calibration_id, calibration_text in _calibration_records(calibration):
-            calibration_normalized = " ".join(_normalized_tokens(calibration_text))
+            calibration_normalized = normalized_text(calibration_text)
             exact = task_normalized == calibration_normalized
-            similarity = 1.0 if exact else _similarity(task_text, calibration_text)
+            similarity = 1.0 if exact else token_similarity(task_text, calibration_text)
             if exact or similarity >= similarity_threshold:
                 matches.append(
                     CodingOverlapMatch(
@@ -689,11 +665,11 @@ def build_general_overlap_report(
     matches: list[CodingOverlapMatch] = []
     for task in tasks:
         task_text = f"{task.prompt}\n{task.reference or ''}\n{task.perplexity_text or ''}"
-        task_normalized = " ".join(_normalized_tokens(task_text))
+        task_normalized = normalized_text(task_text)
         for calibration_id, calibration_text in _calibration_records(calibration):
-            calibration_normalized = " ".join(_normalized_tokens(calibration_text))
+            calibration_normalized = normalized_text(calibration_text)
             exact = task_normalized == calibration_normalized
-            similarity = 1.0 if exact else _similarity(task_text, calibration_text)
+            similarity = 1.0 if exact else token_similarity(task_text, calibration_text)
             if exact or similarity >= similarity_threshold:
                 matches.append(
                     CodingOverlapMatch(
@@ -723,15 +699,15 @@ def coding_general_overlap_issues(
     issues: list[str] = []
     for coding_task in coding_payloads:
         coding_text = f"{coding_task.prompt}\n{coding_task.reference or ''}"
-        coding_normalized = " ".join(_normalized_tokens(coding_text))
+        coding_normalized = normalized_text(coding_text)
         for general_task in general_tasks:
             general_text = (
                 f"{general_task.prompt}\n{general_task.reference or ''}\n"
                 f"{general_task.perplexity_text or ''}"
             )
-            general_normalized = " ".join(_normalized_tokens(general_text))
+            general_normalized = normalized_text(general_text)
             exact = coding_normalized == general_normalized
-            similarity = 1.0 if exact else _similarity(coding_text, general_text)
+            similarity = 1.0 if exact else token_similarity(coding_text, general_text)
             if exact or similarity >= similarity_threshold:
                 issues.append(
                     "coding/general holdout overlap: "

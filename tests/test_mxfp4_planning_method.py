@@ -41,6 +41,7 @@ from axquant.schema import (
     TensorRole,
     TensorSpec,
 )
+from axquant.schema.enums import require_mxfp4_layout
 from axquant.schema.loading import (
     load_plan_request,
     load_quantization_plan,
@@ -63,6 +64,16 @@ def _allocation(method: QuantMethod = QuantMethod.MXFP4, *, bits: int = 4, group
         metrics=MetricVector(output_kl=0.1),
         reason="mxfp4 validation fixture",
     )
+
+
+def test_require_mxfp4_layout_keeps_caller_message() -> None:
+    require_mxfp4_layout(QuantMethod.MXFP4, 4, 32, message="unused")
+    require_mxfp4_layout(QuantMethod.AFFINE, 8, 64, message="unused")
+    require_mxfp4_layout(None, None, None, message="unused")
+    with pytest.raises(ValueError, match=r"^caller text$"):
+        require_mxfp4_layout(QuantMethod.MXFP4, None, 32, message="caller text")
+    with pytest.raises(ValueError, match=r"^caller text$"):
+        require_mxfp4_layout(QuantMethod.MXFP4, 4, 64, message="caller text")
 
 
 def test_allocation_mxfp4_requires_4bit_group32() -> None:

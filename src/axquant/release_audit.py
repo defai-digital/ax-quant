@@ -15,6 +15,8 @@ from axquant.artifact_paths import (
     artifact_member_path,
     artifact_tree_files,
     artifact_tree_symlinks,
+    require_request_file,
+    resolve_request_path,
 )
 from axquant.calibration import calibration_manifest_matches
 from axquant.capture_binding import (
@@ -137,31 +139,19 @@ _BENCHMARK_CONTROL_FIELDS = (
 )
 
 
-def _resolved(base: Path, value: str) -> Path:
-    path = Path(value).expanduser()
-    return path.resolve() if path.is_absolute() else (base / path).resolve()
-
-
-def _required_file(base: Path, value: str, label: str) -> Path:
-    path = _resolved(base, value)
-    if not path.is_file():
-        raise ArtifactError(f"{label} does not exist: {path}")
-    return path
-
-
 def _required_directory(base: Path, value: str, label: str) -> Path:
     supplied = Path(value).expanduser()
     supplied = supplied if supplied.is_absolute() else base / supplied
     if supplied.is_symlink():
         raise ArtifactError(f"{label} root is a symlink: {supplied}")
-    path = _resolved(base, value)
+    path = resolve_request_path(base, value)
     if not path.is_dir():
         raise ArtifactError(f"{label} does not exist: {path}")
     return path
 
 
 def _bound_file(base: Path, value: str, expected_sha256: str, label: str) -> Path:
-    path = _required_file(base, value, label)
+    path = require_request_file(base, value, label)
     if file_sha256(path) != expected_sha256:
         raise ArtifactError(f"{label} checksum does not match its index: {path}")
     return path
@@ -682,7 +672,7 @@ def _hardware_evidence_issues(
     issues: list[str] = []
     for entry in registry.entries:
         for file_field, sha_field in _HARDWARE_EVIDENCE_FIELDS:
-            path = _resolved(registry_path.parent, str(getattr(entry, file_field)))
+            path = resolve_request_path(registry_path.parent, str(getattr(entry, file_field)))
             if not path.is_file() or file_sha256(path) != getattr(entry, sha_field):
                 issues.append(f"hardware evidence checksum mismatch: {entry.entry_id}/{file_field}")
     return issues
@@ -799,29 +789,29 @@ def _compatibility_request_issues(
 
     request_keys: set[tuple[Path, ProfileName]] = set()
     for candidate in request.candidates:
-        artifact = _resolved(base, candidate.artifact_directory)
+        artifact = resolve_request_path(base, candidate.artifact_directory)
         try:
-            manifest_path = _required_file(
+            manifest_path = require_request_file(
                 artifact,
                 "axquant_manifest.json",
                 "compatibility artifact manifest",
             )
-            plan_path = _required_file(
+            plan_path = require_request_file(
                 artifact,
                 "axquant_plan.json",
                 "compatibility artifact plan",
             )
-            ax_engine_path = _required_file(
+            ax_engine_path = require_request_file(
                 base,
                 candidate.ax_engine_check,
                 "compatibility AX Engine check",
             )
-            mlx_lm_path = _required_file(
+            mlx_lm_path = require_request_file(
                 base,
                 candidate.mlx_lm_check,
                 "compatibility MLX-LM check",
             )
-            validation_path = _required_file(
+            validation_path = require_request_file(
                 base,
                 candidate.validation_report,
                 "compatibility validation",
@@ -926,7 +916,7 @@ def _registry_measurements(
     registry_path: Path,
     registry: HardwareProfileRegistry,
 ) -> tuple[RefinementMeasurementSet | None, list[str]]:
-    path = _resolved(registry_path.parent, registry.measurement_set_file)
+    path = resolve_request_path(registry_path.parent, registry.measurement_set_file)
     if not path.is_file():
         return None, [f"hardware measurement set is missing: {path}"]
     if file_sha256(path) != registry.measurement_set_file_sha256:
@@ -1445,41 +1435,44 @@ def build_release_audit(request_path: str | Path) -> ReleaseAudit:
     base = request_source.parent
     artifact = _required_directory(base, request.artifact_directory, "release artifact")
     paths = {
-        "feasibility": _required_file(base, request.feasibility_report, "feasibility report"),
-        "sensitivity": _required_file(base, request.sensitivity_report, "sensitivity report"),
-        "refinement": _required_file(base, request.refinement_result, "refinement result"),
-        "validation": _required_file(
+        "feasibility": require_request_file(base, request.feasibility_report, "feasibility report"),
+        "sensitivity": require_request_file(base, request.sensitivity_report, "sensitivity report"),
+        "refinement": require_request_file(base, request.refinement_result, "refinement result"),
+        "validation": require_request_file(
             base, request.release_validation_index, "release validation index"
         ),
-        "hardware": _required_file(base, request.hardware_registry, "hardware registry"),
-        "pareto": _required_file(base, request.pareto_report, "Pareto report"),
-        "compatibility": _required_file(base, request.compatibility_matrix, "compatibility matrix"),
-        "compatibility_request": _required_file(
+        "hardware": require_request_file(base, request.hardware_registry, "hardware registry"),
+        "pareto": require_request_file(base, request.pareto_report, "Pareto report"),
+        "compatibility": require_request_file(
+            base, request.compatibility_matrix, "compatibility matrix"
+        ),
+        "compatibility_request": require_request_file(
             base,
             request.compatibility_request,
             "compatibility request",
         ),
-        "recipe": _required_file(base, request.reproduction_recipe, "reproduction recipe"),
-        "reproduction": _required_file(
+        "recipe": require_request_file(base, request.reproduction_recipe, "reproduction recipe"),
+        "reproduction": require_request_file(
             base, request.reproduction_verification, "reproduction verification"
         ),
-        "ax_engine": _required_file(base, request.ax_engine_check, "AX Engine check"),
-        "mlx_lm": _required_file(base, request.mlx_lm_check, "MLX-LM check"),
-        "wheel": _required_file(base, request.toolkit_wheel, "toolkit wheel"),
+        "ax_engine": require_request_file(base, request.ax_engine_check, "AX Engine check"),
+        "mlx_lm": require_request_file(base, request.mlx_lm_check, "MLX-LM check"),
+        "wheel": require_request_file(base, request.toolkit_wheel, "toolkit wheel"),
     }
     sensitivity_lineage_paths = [
-        _required_file(base, value, "sensitivity lineage report")
+        require_request_file(base, value, "sensitivity lineage report")
         for value in request.sensitivity_lineage
     ]
     release_exception_paths = [
-        _required_file(base, value, "release exception") for value in request.release_exceptions
+        require_request_file(base, value, "release exception")
+        for value in request.release_exceptions
     ]
     release_exception_evidence_paths = {
-        name: _required_file(base, value, f"release exception evidence {name}")
+        name: require_request_file(base, value, f"release exception evidence {name}")
         for name, value in request.release_exception_evidence.items()
     }
-    manifest_path = _required_file(artifact, "axquant_manifest.json", "artifact manifest")
-    plan_path = _required_file(artifact, "axquant_plan.json", "artifact plan")
+    manifest_path = require_request_file(artifact, "axquant_manifest.json", "artifact manifest")
+    plan_path = require_request_file(artifact, "axquant_plan.json", "artifact plan")
     manifest = load_artifact_manifest(manifest_path)
     plan = load_quantization_plan(plan_path)
     feasibility = load_model(paths["feasibility"], FeasibilityReport)
@@ -1644,7 +1637,7 @@ def build_release_audit(request_path: str | Path) -> ReleaseAudit:
         ):
             m2_issues.append(f"{profile.value} MTP speed gate failed")
     for profile, (_validation, benchmark) in validation_evidence.items():
-        benchmark_path = _resolved(
+        benchmark_path = resolve_request_path(
             paths["validation"].parent,
             validation_entries_by_profile[profile].benchmark_index_file,
         )

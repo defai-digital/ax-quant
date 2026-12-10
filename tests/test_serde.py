@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 from datetime import UTC, datetime
 from pathlib import Path
@@ -8,7 +9,14 @@ import pytest
 
 from axquant.errors import ArtifactError
 from axquant.schema import Inventory, ModelIdentity, TensorRole, TensorSpec
-from axquant.serde import load_model, read_data, stable_sha256, write_data
+from axquant.serde import (
+    file_range_sha256,
+    json_object_without_duplicate_keys,
+    load_model,
+    read_data,
+    stable_sha256,
+    write_data,
+)
 
 
 def _tensor() -> TensorSpec:
@@ -113,3 +121,78 @@ def test_read_data_rejects_non_finite_raw_values(
 
     with pytest.raises(ArtifactError, match="non-finite"):
         read_data(path)
+
+
+def test_file_range_sha256_matches_slice_and_empty_range(tmp_path: Path) -> None:
+    payload = bytes(range(256)) * 4
+    path = tmp_path / "blob.bin"
+    path.write_bytes(payload)
+    assert (
+        file_range_sha256(path, 10, 50, chunk_bytes=7) == hashlib.sha256(payload[10:60]).hexdigest()
+    )
+    assert file_range_sha256(path, 0, 0) == hashlib.sha256(b"").hexdigest()
+
+
+def test_file_range_sha256_rejects_short_and_invalid_ranges(tmp_path: Path) -> None:
+    path = tmp_path / "blob.bin"
+    path.write_bytes(b"abc")
+    with pytest.raises(ArtifactError, match="unexpected end of file"):
+        file_range_sha256(path, 1, 10, label="tensor.weight")
+    with pytest.raises(ArtifactError, match="invalid file hash range"):
+        file_range_sha256(path, -1, 1)
+
+
+def test_file_range_sha256_propagates_missing_file(tmp_path: Path) -> None:
+    with pytest.raises(FileNotFoundError):
+        file_range_sha256(tmp_path / "missing.bin", 0, 1)
+
+
+def test_file_range_sha256_boundaries_and_chunk_size(tmp_path: Path) -> None:
+    payload = bytes(range(256)) * 3
+    path = tmp_path / "blob.bin"
+    path.write_bytes(payload)
+    expected = hashlib.sha256(payload[20:80]).hexdigest()
+    assert file_range_sha256(path, 20, 60, chunk_bytes=1) == expected
+    assert file_range_sha256(path, 20, 60) == expected
+    assert file_range_sha256(path, len(payload) - 4, 4) == hashlib.sha256(payload[-4:]).hexdigest()
+    empty = hashlib.sha256(b"").hexdigest()
+    assert file_range_sha256(path, len(payload) + 5, 0) == empty
+    with pytest.raises(ArtifactError, match="unexpected end of file"):
+        file_range_sha256(path, len(payload), 1)
+    with pytest.raises(ArtifactError, match="invalid file hash range"):
+        file_range_sha256(path, 0, -1)
+    with pytest.raises(ArtifactError, match="invalid file hash range"):
+        file_range_sha256(path, 0, 1, chunk_bytes=0)
+    with pytest.raises(ArtifactError, match="invalid file hash range"):
+        file_range_sha256(tmp_path / "missing.bin", -1, 1)
+    with pytest.raises(ArtifactError, match="unexpected end of file hashing") as caught:
+        file_range_sha256(path, 0, len(payload) + 1)
+    assert " for " not in str(caught.value)
+    with pytest.raises(ArtifactError, match=r"for tensor\.weight"):
+        file_range_sha256(path, 0, len(payload) + 1, label="tensor.weight")
+    with pytest.raises(ArtifactError, match="truncated tensor data for down_proj") as caller:
+        file_range_sha256(
+            path,
+            0,
+            len(payload) + 1,
+            short_read_message="truncated tensor data for down_proj",
+        )
+    assert "unexpected end of file" not in str(caller.value)
+
+
+def test_json_object_without_duplicate_keys_keeps_order_and_message() -> None:
+    loaded = json.loads(
+        '{"b": 1, "a": {"z": 3, "y": 4}}',
+        object_pairs_hook=lambda pairs: json_object_without_duplicate_keys(
+            pairs, message="duplicate JSON key"
+        ),
+    )
+    assert list(loaded) == ["b", "a"]
+    assert list(loaded["a"]) == ["z", "y"]
+    with pytest.raises(ArtifactError, match="duplicate JSON object key: a"):
+        json.loads(
+            '{"a": 1, "a": 2}',
+            object_pairs_hook=lambda pairs: json_object_without_duplicate_keys(
+                pairs, message="duplicate JSON object key"
+            ),
+        )

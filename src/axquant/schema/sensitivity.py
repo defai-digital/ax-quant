@@ -12,6 +12,7 @@ from axquant.schema.enums import (
     EvidenceKind,
     ProfileName,
     QuantMethod,
+    require_mxfp4_layout,
 )
 from axquant.schema.inventory import ArchitectureProfile, ModelIdentity, TensorSpec
 
@@ -50,12 +51,14 @@ class CandidateMeasurement(StrictModel):
 
     @model_validator(mode="after")
     def bf16_has_no_group(self) -> CandidateMeasurement:
-        if self.method == QuantMethod.MXFP4 and (
-            self.bits != MXFP4_BITS or self.group_size != MXFP4_GROUP_SIZE
-        ):
-            raise ValueError(
+        require_mxfp4_layout(
+            self.method,
+            self.bits,
+            self.group_size,
+            message=(
                 f"mxfp4 candidates require {MXFP4_BITS}-bit with group size {MXFP4_GROUP_SIZE}"
-            )
+            ),
+        )
         if self.bits == 16 and self.method != QuantMethod.BF16:
             raise ValueError("16-bit candidates must use the bf16 method")
         if self.method == QuantMethod.BF16 and self.bits != 16:

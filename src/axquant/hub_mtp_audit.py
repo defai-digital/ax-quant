@@ -30,7 +30,7 @@ from axquant.ngram_layout import (
     NGRAM_TABLE_FILENAME,
 )
 from axquant.schema.artifacts import NemotronMtpSidecarManifest
-from axquant.serde import stable_sha256
+from axquant.serde import json_object_without_duplicate_keys, stable_sha256
 
 _IMMUTABLE_REVISION = re.compile(r"^[0-9a-f]{40}$")
 _MAX_SAFETENSORS_HEADER_BYTES = 64 * 1024 * 1024
@@ -425,12 +425,9 @@ def _audit_nemotron(snapshot: MtpHubRepositorySnapshot, issues: list[str]) -> Mt
 
 
 def _json_object_without_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
-    result: dict[str, Any] = {}
-    for key, value in pairs:
-        if key in result:
-            raise ArtifactError(f"duplicate JSON key in remote document: {key}")
-        result[key] = value
-    return result
+    return json_object_without_duplicate_keys(
+        pairs, message="duplicate JSON key in remote document"
+    )
 
 
 def _read_json_document(repo_id: str, revision: str, name: str) -> Mapping[str, Any]:

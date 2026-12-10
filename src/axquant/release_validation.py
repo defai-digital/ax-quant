@@ -3,6 +3,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from axquant.artifact_paths import resolve_request_path
 from axquant.errors import ArtifactError
 from axquant.identity import model_identity_key, same_model_identity
 from axquant.revisions import is_immutable_revision
@@ -26,11 +27,6 @@ _REQUIRED_BENCHMARK_KINDS = {
 }
 
 
-def _resolved(base: Path, value: str) -> Path:
-    path = Path(value).expanduser()
-    return path.resolve() if path.is_absolute() else (base / path).resolve()
-
-
 def build_release_validation_index(
     request_path: str | Path,
 ) -> ReleaseValidationIndex:
@@ -40,8 +36,8 @@ def build_release_validation_index(
     issues: list[str] = []
 
     for requested in sorted(request.entries, key=lambda entry: entry.profile.value):
-        validation_path = _resolved(request_source.parent, requested.validation_file)
-        benchmark_path = _resolved(request_source.parent, requested.benchmark_index_file)
+        validation_path = resolve_request_path(request_source.parent, requested.validation_file)
+        benchmark_path = resolve_request_path(request_source.parent, requested.benchmark_index_file)
         validation = load_model(validation_path, ValidationReport)
         benchmark = load_model(benchmark_path, BenchmarkEvidenceIndex)
         if validation.profile != requested.profile:
@@ -75,7 +71,7 @@ def build_release_validation_index(
                     "available benchmark evidence is incomplete"
                 )
                 continue
-            evaluation_path = _resolved(
+            evaluation_path = resolve_request_path(
                 benchmark_path.parent,
                 evidence.evaluation_file,
             )

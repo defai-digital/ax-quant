@@ -46,6 +46,21 @@ MXFP4_BITS = 4
 MXFP4_GROUP_SIZE = 32
 
 
+def require_mxfp4_layout(
+    method: QuantMethod | None,
+    bits: int | None,
+    group_size: int | None,
+    *,
+    message: str,
+) -> None:
+    """Reject MXFP4 unless bits and group size are the product layout.
+
+    ``message`` stays at the call site so existing validator text is unchanged.
+    """
+    if method == QuantMethod.MXFP4 and (bits != MXFP4_BITS or group_size != MXFP4_GROUP_SIZE):
+        raise ValueError(message)
+
+
 class ScaleStrategy(StrEnum):
     """How scales are formed for a quantized allocation (AXQ-028)."""
 

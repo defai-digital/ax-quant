@@ -6,8 +6,9 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Literal
 
+from axquant.artifact_paths import require_request_file
 from axquant.benchmark import result_to_evaluation_bundle, validate_ab_invariant
-from axquant.errors import ArtifactError, BenchmarkError, RefinementError
+from axquant.errors import BenchmarkError, RefinementError
 from axquant.identity import same_model_identity
 from axquant.refinement import build_complete_candidate_measurement
 from axquant.revisions import is_immutable_revision
@@ -40,18 +41,6 @@ from axquant.schema.loading import (
 from axquant.serde import file_sha256, load_model, stable_sha256
 
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
-
-
-def _resolved(base: Path, value: str) -> Path:
-    path = Path(value).expanduser()
-    return path.resolve() if path.is_absolute() else (base / path).resolve()
-
-
-def _required_file(base: Path, value: str, label: str) -> Path:
-    path = _resolved(base, value)
-    if not path.is_file():
-        raise ArtifactError(f"{label} does not exist: {path}")
-    return path
 
 
 def _required_text(value: str | None, label: str) -> str:
@@ -502,7 +491,7 @@ def build_hardware_profile_registry(
     request_source = Path(request_path).expanduser().resolve()
     request = load_model(request_source, HardwareRegistryRequest)
     base = request_source.parent
-    measurement_path = _required_file(
+    measurement_path = require_request_file(
         base,
         request.measurement_set_file,
         "hardware registry measurement set",
@@ -545,40 +534,40 @@ def build_hardware_profile_registry(
                 f"another candidate"
             )
         paths = {
-            "plan": _required_file(base, candidate_input.plan_file, "candidate plan"),
-            "artifact": _required_file(
+            "plan": require_request_file(base, candidate_input.plan_file, "candidate plan"),
+            "artifact": require_request_file(
                 base,
                 candidate_input.artifact_manifest_file,
                 "candidate artifact manifest",
             ),
-            "sensitivity": _required_file(
+            "sensitivity": require_request_file(
                 base, candidate_input.sensitivity_file, "sensitivity report"
             ),
-            "quality": _required_file(
+            "quality": require_request_file(
                 base,
                 candidate_input.quality_comparison_file,
                 "quality comparison",
             ),
-            "validation": _required_file(
+            "validation": require_request_file(
                 base, candidate_input.validation_file, "validation report"
             ),
-            "direct_evaluation": _required_file(
+            "direct_evaluation": require_request_file(
                 base, candidate_input.direct_evaluation_file, "direct evaluation"
             ),
-            "mtp_evaluation": _required_file(
+            "mtp_evaluation": require_request_file(
                 base, candidate_input.mtp_evaluation_file, "MTP evaluation"
             ),
-            "direct_result": _required_file(
+            "direct_result": require_request_file(
                 base,
                 candidate_input.direct_benchmark_result_file,
                 "direct benchmark result",
             ),
-            "mtp_result": _required_file(
+            "mtp_result": require_request_file(
                 base,
                 candidate_input.mtp_benchmark_result_file,
                 "MTP benchmark result",
             ),
-            "execution": _required_file(
+            "execution": require_request_file(
                 base,
                 candidate_input.quantizer_execution_file,
                 "quantizer execution manifest",

@@ -59,7 +59,13 @@ def read_state(directory: str | Path) -> dict[str, Any]:
         cache_blob = hub_snapshot and path.parent == cache / "blobs"
         if (not path.is_relative_to(root) and not cache_blob) or not path.is_file():
             raise ValueError("Invalid pack file")
-        if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+        # This file is copied into packs as a standalone decoder, so it
+        # cannot call axquant.serde.file_sha256. Chunking matches that helper.
+        hasher = hashlib.sha256()
+        with path.open("rb") as source:
+            while chunk := source.read(8 * 1024 * 1024):
+                hasher.update(chunk)
+        if hasher.hexdigest() != digest:
             raise ValueError(f"Pack digest mismatch: {name}")
     schema_module = (
         "axquant.schema.doclayout" if __package__ == "axquant" else "axq_doclayout_schema"

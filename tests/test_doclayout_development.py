@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -200,3 +201,14 @@ def test_schema_rejects_invalid_layout_and_missing_scale():
             padded_columns=32,
             max_absolute_error=0.1,
         )
+
+
+def test_digest_matches_full_file_bytes(tmp_path: Path) -> None:
+    from axquant.doclayout import digest
+    from axquant.serde import file_sha256
+
+    payload = b"axq-digest" * 4096
+    path = tmp_path / "weights.bin"
+    path.write_bytes(payload)
+    assert digest(path) == hashlib.sha256(payload).hexdigest()
+    assert digest(path) == file_sha256(path)

@@ -5,7 +5,12 @@ from pathlib import Path
 import pytest
 
 from axquant.cli import main
-from axquant.dataset_overlap import build_campaign_overlap_report
+from axquant.dataset_overlap import (
+    NORMALIZATION_ALGORITHM,
+    build_campaign_overlap_report,
+    normalized_text,
+    token_similarity,
+)
 from axquant.errors import ArtifactError, ValidationGateError
 from axquant.schema import CampaignOverlapReport
 from axquant.serde import load_model
@@ -16,6 +21,17 @@ def _jsonl(path: Path, records: list[tuple[str, str]]) -> None:
         "".join(f'{{"id":"{record_id}","text":"{text}"}}\n' for record_id, text in records),
         encoding="utf-8",
     )
+
+
+def test_coding_holdout_uses_campaign_token_similarity() -> None:
+    import axquant.coding_suite as coding
+
+    assert coding.NORMALIZATION_ALGORITHM == NORMALIZATION_ALGORITHM
+    assert coding.normalized_text is normalized_text
+    assert coding.token_similarity is token_similarity
+    cjk = "\u6f22\u5b57\u5206\u7247\u5fc5\u9808\u4e00\u81f4"
+    assert normalized_text(cjk) == " ".join(cjk)
+    assert token_similarity(cjk, cjk) == 1.0
 
 
 def test_campaign_overlap_reports_normalized_exact_match_without_content(

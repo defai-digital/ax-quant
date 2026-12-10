@@ -23,6 +23,7 @@ from axquant.schema.enums import (
     RuntimeSupportLevel,
     SupportTier,
     TensorRole,
+    require_mxfp4_layout,
 )
 from axquant.schema.inventory import ModelIdentity
 from axquant.schema.planning import (
@@ -1412,14 +1413,16 @@ class QuantizerExecutionRecord(StrictModel):
 
     @model_validator(mode="after")
     def mxfp4_requires_4bit_group32(self) -> QuantizerExecutionRecord:
-        if self.method == QuantMethod.MXFP4 and (
-            self.bits != MXFP4_BITS or self.group_size != MXFP4_GROUP_SIZE
-        ):
-            raise ValueError(
+        require_mxfp4_layout(
+            self.method,
+            self.bits,
+            self.group_size,
+            message=(
                 f"mxfp4 quantizer records require {MXFP4_BITS}-bit with group size "
                 f"{MXFP4_GROUP_SIZE}: {self.module_path} is {self.bits}-bit "
                 f"with group size {self.group_size}"
-            )
+            ),
+        )
         return self
 
 
@@ -1670,13 +1673,15 @@ class HardwareKernelCoverage(StrictModel):
 
     @model_validator(mode="after")
     def precision_fields_are_consistent(self) -> HardwareKernelCoverage:
-        if self.method == QuantMethod.MXFP4 and (
-            self.bits != MXFP4_BITS or self.group_size != MXFP4_GROUP_SIZE
-        ):
-            raise ValueError(
+        require_mxfp4_layout(
+            self.method,
+            self.bits,
+            self.group_size,
+            message=(
                 f"mxfp4 hardware coverage requires {MXFP4_BITS}-bit with group size "
                 f"{MXFP4_GROUP_SIZE}"
-            )
+            ),
+        )
         if self.bits == 16:
             if self.method != QuantMethod.BF16 or self.group_size is not None:
                 raise ValueError("16-bit hardware coverage must be ungrouped BF16")

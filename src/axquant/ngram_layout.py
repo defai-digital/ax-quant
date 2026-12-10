@@ -16,7 +16,6 @@ not exactness: the MTPLX Forge baseline of a relaid-out pack stays unverified.
 
 from __future__ import annotations
 
-import contextlib
 import hashlib
 import json
 import math
@@ -33,7 +32,12 @@ from typing import Any
 from axquant.artifact_paths import artifact_member_path, artifact_tree_files
 from axquant.errors import ArtifactError
 from axquant.module_paths import is_ngram_shard_key, mlx_module_aliases
-from axquant.serde import file_sha256
+from axquant.serde import (
+    file_range_sha256,
+    file_sha256,
+    json_object_without_duplicate_keys,
+    write_text,
+)
 
 NGRAM_TABLE_FILENAME = "ngram-table.safetensors"
 NGRAM_RELAYOUT_MANIFEST_FILENAME = "axquant_ngram_relayout_manifest.json"
@@ -169,12 +173,7 @@ class NgramRelayoutReport:
 
 
 def _json_object_without_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
-    result: dict[str, Any] = {}
-    for key, value in pairs:
-        if key in result:
-            raise ArtifactError(f"duplicate JSON object key: {key}")
-        result[key] = value
-    return result
+    return json_object_without_duplicate_keys(pairs, message="duplicate JSON object key")
 
 
 def _read_json_object(path: Path, label: str) -> dict[str, Any]:
@@ -584,24 +583,10 @@ def _ngram_table_entries(
 
 
 def _write_json_atomic(destination: Path, payload: dict[str, Any]) -> None:
-    descriptor, temporary_name = tempfile.mkstemp(
-        prefix=f".{destination.name}.",
-        dir=destination.parent,
-    )
-    temporary = Path(temporary_name)
-    try:
-        with temporary.open("w", encoding="utf-8") as output:
-            json.dump(payload, output, indent=2, sort_keys=True)
-            output.write("\n")
-            output.flush()
-            os.fsync(output.fileno())
-        os.replace(temporary, destination)
-    except BaseException:
-        with contextlib.suppress(OSError):
-            temporary.unlink()
-        raise
-    finally:
-        os.close(descriptor)
+    # Keep ensure_ascii=True. serde.write_data uses ensure_ascii=False and
+    # would change bytes for non-ASCII pack metadata.
+    rendered = json.dumps(payload, indent=2, sort_keys=True) + "\n"
+    write_text(destination, rendered)
 
 
 def _pack_tensor_digests(pack: Path) -> dict[str, str]:
@@ -615,17 +600,13 @@ def _pack_tensor_digests(pack: Path) -> dict[str, str]:
         for name, tensor in layout.tensors.items():
             if name in digests:
                 raise ArtifactError(f"tensor {name} exists in multiple Safetensors files")
-            digest = hashlib.sha256()
-            with path.open("rb") as stream:
-                stream.seek(layout.data_base + tensor.start)
-                remaining = tensor.byte_count
-                while remaining > 0:
-                    chunk = stream.read(min(remaining, _COPY_CHUNK_BYTES))
-                    if not chunk:
-                        raise ArtifactError(f"unexpected end of payload for {name} in {path}")
-                    digest.update(chunk)
-                    remaining -= len(chunk)
-            digests[name] = digest.hexdigest()
+            digests[name] = file_range_sha256(
+                path,
+                layout.data_base + tensor.start,
+                tensor.byte_count,
+                chunk_bytes=_COPY_CHUNK_BYTES,
+                short_read_message=f"unexpected end of payload for {name} in {path}",
+            )
     return digests
 
 
@@ -647,17 +628,13 @@ def _verify_variant(source: Path, plan: _RelayoutPlan, staging: Path) -> None:
             segment = _TensorSlice(
                 name, original.dtype, original.shape, cursor, cursor + original.byte_count
             )
-            digest = hashlib.sha256()
-            with (staging / NGRAM_TABLE_FILENAME).open("rb") as stream:
-                stream.seek(table.data_base + segment.start)
-                remaining = segment.byte_count
-                while remaining:
-                    chunk = stream.read(min(remaining, _COPY_CHUNK_BYTES))
-                    if not chunk:
-                        raise ArtifactError(f"truncated variant tensor {name}")
-                    digest.update(chunk)
-                    remaining -= len(chunk)
-            variant_digests[name] = digest.hexdigest()
+            variant_digests[name] = file_range_sha256(
+                staging / NGRAM_TABLE_FILENAME,
+                table.data_base + segment.start,
+                segment.byte_count,
+                chunk_bytes=_COPY_CHUNK_BYTES,
+                short_read_message=f"truncated variant tensor {name}",
+            )
             cursor = segment.end
         if cursor != tensor.end:
             raise ArtifactError(f"canonical table size mismatch for {canonical}")
@@ -761,17 +738,13 @@ def _source_tensor_digest(plan: _RelayoutPlan, name: str) -> str:
     shard = plan.moved[name]
     layout = plan.shard_layouts[shard]
     tensor = layout.tensors[name]
-    digest = hashlib.sha256()
-    with (plan.source / shard).open("rb") as stream:
-        stream.seek(layout.data_base + tensor.start)
-        remaining = tensor.byte_count
-        while remaining > 0:
-            chunk = stream.read(min(remaining, _COPY_CHUNK_BYTES))
-            if not chunk:
-                raise ArtifactError(f"unexpected end of payload for {name} in {shard}")
-            digest.update(chunk)
-            remaining -= len(chunk)
-    return digest.hexdigest()
+    return file_range_sha256(
+        plan.source / shard,
+        layout.data_base + tensor.start,
+        tensor.byte_count,
+        chunk_bytes=_COPY_CHUNK_BYTES,
+        short_read_message=f"unexpected end of payload for {name} in {shard}",
+    )
 
 
 def _build_variant(plan: _RelayoutPlan, output: Path) -> None:

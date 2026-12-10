@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import contextlib
-import hashlib
 import json
 import math
 import os
@@ -28,7 +27,14 @@ from axquant.schema import (
     PreparedMtpTensorPayload,
     PreparedMtpTransform,
 )
-from axquant.serde import file_sha256, load_model, write_data
+from axquant.serde import (
+    file_range_sha256,
+    file_sha256,
+    json_object_without_duplicate_keys,
+    load_model,
+    write_data,
+    write_text,
+)
 
 # Recognized root-level filenames for an externally-shipped MTP head sidecar,
 # in preference order. Kept as one canonical constant because callers across
@@ -120,12 +126,7 @@ class _SafetensorsLayout:
 
 
 def _json_object_without_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
-    result: dict[str, Any] = {}
-    for key, value in pairs:
-        if key in result:
-            raise ArtifactError(f"duplicate JSON object key: {key}")
-        result[key] = value
-    return result
+    return json_object_without_duplicate_keys(pairs, message="duplicate JSON object key")
 
 
 def _parse_qwen36_layout(path: Path) -> _SafetensorsLayout:
@@ -256,20 +257,16 @@ def _safetensors_tensor_names(path: Path) -> list[str]:
 
 
 def _payload_sha256(path: Path, layout: _SafetensorsLayout, tensor: _TensorSlice) -> str:
-    digest = hashlib.sha256()
-    remaining = tensor.byte_count
     try:
-        with path.open("rb") as source:
-            source.seek(layout.data_base + tensor.start)
-            while remaining:
-                chunk = source.read(min(_COPY_CHUNK_BYTES, remaining))
-                if not chunk:
-                    raise ArtifactError(f"unexpected end of MTP payload for {tensor.name}")
-                digest.update(chunk)
-                remaining -= len(chunk)
+        return file_range_sha256(
+            path,
+            layout.data_base + tensor.start,
+            tensor.byte_count,
+            chunk_bytes=_COPY_CHUNK_BYTES,
+            short_read_message=f"unexpected end of MTP payload for {tensor.name}",
+        )
     except OSError as exc:
         raise ArtifactError(f"cannot hash MTP tensor {tensor.name}: {exc}") from exc
-    return digest.hexdigest()
 
 
 def _binding_matches(path: Path, binding: MtpSidecarFileBinding, label: str) -> None:
@@ -869,13 +866,7 @@ def annotate_qwen_mtp_omlx_compat(directory: str | Path) -> Path:
 
 
 def _atomic_write_json(path: Path, payload: dict[str, Any]) -> None:
-    descriptor, temporary_name = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent)
-    os.close(descriptor)
-    temporary = Path(temporary_name)
-    try:
-        temporary.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-        os.replace(temporary, path)
-    except BaseException:
-        with contextlib.suppress(FileNotFoundError):
-            temporary.unlink()
-        raise
+    # Keep ensure_ascii=True. serde.write_data uses ensure_ascii=False and
+    # would change bytes for non-ASCII runtime contracts.
+    rendered = json.dumps(payload, indent=2, sort_keys=True) + "\n"
+    write_text(path, rendered)

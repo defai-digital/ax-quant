@@ -19,7 +19,7 @@ from axquant.schema.doclayout import (
     DocLayoutManifest,
     DocLayoutRuntimeCompatibility,
 )
-from axquant.serde import write_data
+from axquant.serde import file_sha256, write_data
 
 SOURCES: dict[str, dict[str, str]] = {
     "v1.0": {
@@ -51,7 +51,7 @@ def write_json(path: Path, payload: dict[str, Any]) -> None:
 
 
 def digest(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    return file_sha256(path)
 
 
 def eligible(name: str, weight: Any) -> bool:

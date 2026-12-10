@@ -559,3 +559,20 @@ class TestTokenizerSha256:
         assert first == second
         plain = _FakeTokenizer()
         assert first == _tokenizer_sha256(plain)
+
+
+def test_npz_atomic_write_removes_temp_file_on_interrupt(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import numpy as np
+
+    from axquant.activation_cache import _write_npz_atomic
+
+    def fail_savez(*_args: object, **_kwargs: object) -> None:
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(np, "savez", fail_savez)
+    destination = tmp_path / "cache.npz"
+    with pytest.raises(KeyboardInterrupt):
+        _write_npz_atomic(destination, values=np.array([1], dtype=np.int32))
+    assert list(tmp_path.iterdir()) == []

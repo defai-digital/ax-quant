@@ -1345,7 +1345,7 @@ def _extract_protected_sidecar(
             destination.flush()
             os.fsync(destination.fileno())
         os.replace(temporary_name, output_path)
-    except Exception:
+    except BaseException:
         with contextlib.suppress(FileNotFoundError):
             os.unlink(temporary_name)
         raise

@@ -17,6 +17,7 @@ from axquant.schema.enums import (
     RuntimeName,
     ScaleStrategy,
     TensorRole,
+    require_mxfp4_layout,
 )
 from axquant.schema.inventory import ArchitectureProfile, ModelIdentity
 from axquant.schema.sensitivity import (
@@ -137,12 +138,14 @@ class ManualPrecisionRule(StrictModel):
     def valid_rule(self) -> ManualPrecisionRule:
         if not self.tensor_glob and not self.module_glob and not self.roles:
             raise ValueError("manual precision rules require at least one selector")
-        if self.method == QuantMethod.MXFP4 and (
-            self.bits != MXFP4_BITS or self.group_size != MXFP4_GROUP_SIZE
-        ):
-            raise ValueError(
+        require_mxfp4_layout(
+            self.method,
+            self.bits,
+            self.group_size,
+            message=(
                 f"mxfp4 manual rules require {MXFP4_BITS}-bit with group size {MXFP4_GROUP_SIZE}"
-            )
+            ),
+        )
         if self.bits == 16:
             if self.method != QuantMethod.BF16:
                 raise ValueError("16-bit manual rules must use bf16")
@@ -176,13 +179,15 @@ class ManualPlanRecipe(StrictModel):
 
     @model_validator(mode="after")
     def valid_recipe(self) -> ManualPlanRecipe:
-        if self.default_method == QuantMethod.MXFP4 and (
-            self.default_bits != MXFP4_BITS or self.group_size != MXFP4_GROUP_SIZE
-        ):
-            raise ValueError(
+        require_mxfp4_layout(
+            self.default_method,
+            self.default_bits,
+            self.group_size,
+            message=(
                 f"an mxfp4 manual default requires {MXFP4_BITS}-bit with group size "
                 f"{MXFP4_GROUP_SIZE}"
-            )
+            ),
+        )
         if self.default_bits == 16 and self.default_method != QuantMethod.BF16:
             raise ValueError("a 16-bit manual default must use bf16")
         if self.default_bits < 16 and self.default_method == QuantMethod.BF16:
@@ -514,14 +519,16 @@ class Allocation(StrictModel):
 
     @model_validator(mode="after")
     def mxfp4_requires_4bit_group32(self) -> Allocation:
-        if self.method == QuantMethod.MXFP4 and (
-            self.bits != MXFP4_BITS or self.group_size != MXFP4_GROUP_SIZE
-        ):
-            raise ValueError(
+        require_mxfp4_layout(
+            self.method,
+            self.bits,
+            self.group_size,
+            message=(
                 f"mxfp4 allocations require {MXFP4_BITS}-bit with group size "
                 f"{MXFP4_GROUP_SIZE}: {self.tensor} is {self.bits}-bit "
                 f"with group size {self.group_size}"
-            )
+            ),
+        )
         return self
 
 

@@ -15,7 +15,13 @@ from typing import Literal
 from pydantic import Field, model_validator
 
 from axquant.schema._base import SoftwareVersions, StrictModel, utc_now
-from axquant.schema.enums import MXFP4_BITS, MXFP4_GROUP_SIZE, QuantMethod, RuntimeName
+from axquant.schema.enums import (
+    MXFP4_BITS,
+    MXFP4_GROUP_SIZE,
+    QuantMethod,
+    RuntimeName,
+    require_mxfp4_layout,
+)
 
 
 class KernelLatencyEntry(StrictModel):
@@ -35,12 +41,14 @@ class KernelLatencyEntry(StrictModel):
 
     @model_validator(mode="after")
     def bf16_has_no_group(self) -> KernelLatencyEntry:
-        if self.method == QuantMethod.MXFP4 and (
-            self.bits != MXFP4_BITS or self.group_size != MXFP4_GROUP_SIZE
-        ):
-            raise ValueError(
+        require_mxfp4_layout(
+            self.method,
+            self.bits,
+            self.group_size,
+            message=(
                 f"mxfp4 kernel entries require {MXFP4_BITS}-bit with group size {MXFP4_GROUP_SIZE}"
-            )
+            ),
+        )
         if self.bits == 16 and self.group_size is not None:
             raise ValueError("16-bit kernel entries must not declare a group size")
         if self.bits < 16 and self.group_size is None:

@@ -26,7 +26,7 @@ def _normalized_tokens(value: str) -> list[str]:
     return _TOKEN_RE.findall(value.casefold())
 
 
-def _normalized_text(value: str) -> str:
+def normalized_text(value: str) -> str:
     return " ".join(_normalized_tokens(value))
 
 
@@ -37,7 +37,9 @@ def _fingerprint(value: str) -> set[tuple[str, ...]]:
     return {tuple(tokens[index : index + 5]) for index in range(len(tokens) - 4)}
 
 
-def _similarity(left: str, right: str) -> float:
+def token_similarity(left: str, right: str) -> float:
+    """Jaccard similarity of 5-gram tokens for ``NORMALIZATION_ALGORITHM``."""
+
     left_fingerprint = _fingerprint(left)
     right_fingerprint = _fingerprint(right)
     if not left_fingerprint or not right_fingerprint:
@@ -98,7 +100,7 @@ def _load_records(
                     )
                 seen_ids.add(record_id)
                 text = _record_text(payload, text_fields)
-                normalized = _normalized_text(text)
+                normalized = normalized_text(text)
                 if not normalized:
                     raise ValidationGateError(
                         f"dataset record normalizes to empty text at {path}:{line_number}"
@@ -173,12 +175,12 @@ def build_campaign_overlap_report(
 
     matches: list[CampaignOverlapMatch] = []
     for _source_id, source_text, source_sha in source_records:
-        source_normalized = _normalized_text(source_text)
+        source_normalized = normalized_text(source_text)
         for compared_digest, records in compared_records.items():
             for _compared_id, compared_text, compared_record_sha in records:
-                compared_normalized = _normalized_text(compared_text)
+                compared_normalized = normalized_text(compared_text)
                 exact = source_normalized == compared_normalized
-                similarity = 1.0 if exact else _similarity(source_text, compared_text)
+                similarity = 1.0 if exact else token_similarity(source_text, compared_text)
                 if exact or similarity >= similarity_threshold:
                     matches.append(
                         CampaignOverlapMatch(

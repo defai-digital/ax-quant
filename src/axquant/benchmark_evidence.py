@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from axquant.artifact_paths import resolve_request_path
 from axquant.errors import ArtifactError
 from axquant.identity import same_model_identity
 from axquant.revisions import is_immutable_revision
@@ -57,11 +58,6 @@ _CONTROL_METADATA = (
     "ax_engine_version",
     "quality_dataset_sha256",
 )
-
-
-def _resolved(base: Path, value: str) -> Path:
-    path = Path(value).expanduser()
-    return path.resolve() if path.is_absolute() else (base / path).resolve()
 
 
 def formal_mtp_bundle_issues(
@@ -167,7 +163,7 @@ def build_benchmark_evidence_index(
             raise ArtifactError(
                 f"available benchmark evidence is missing an evaluation file: {kind.value}"
             )
-        evaluation_path = _resolved(request_source.parent, evidence.evaluation_file)
+        evaluation_path = resolve_request_path(request_source.parent, evidence.evaluation_file)
         bundle = load_model(evaluation_path, EvaluationBundle)
         bundles[kind] = bundle
         if bundle.baseline_kind != kind.value:

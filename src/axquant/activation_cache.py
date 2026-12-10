@@ -231,7 +231,7 @@ def _write_npz_atomic(path: Path, *, compressed: bool = False, **arrays: Any) ->
             destination.flush()
             os.fsync(destination.fileno())
         os.replace(temporary_name, path)
-    except Exception:
+    except BaseException:
         with contextlib.suppress(FileNotFoundError):
             os.unlink(temporary_name)
         raise

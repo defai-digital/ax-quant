@@ -20,7 +20,7 @@ import structlog
 
 from axquant.errors import ArtifactError
 from axquant.module_paths import _is_mtp_path
-from axquant.serde import file_sha256
+from axquant.serde import file_sha256, json_object_without_duplicate_keys
 
 log = structlog.get_logger()
 
@@ -46,12 +46,7 @@ _GEMMA4_MULTIMODAL_CONFIG_DROP = (
 
 
 def _json_object_without_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
-    result: dict[str, Any] = {}
-    for key, value in pairs:
-        if key in result:
-            raise ArtifactError(f"duplicate JSON key: {key}")
-        result[key] = value
-    return result
+    return json_object_without_duplicate_keys(pairs, message="duplicate JSON key")
 
 
 def _read_config(model_dir: Path) -> dict[str, Any]:

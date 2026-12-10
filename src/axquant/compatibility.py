@@ -2,7 +2,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from axquant.artifact_paths import artifact_member_path, artifact_tree_symlinks
+from axquant.artifact_paths import (
+    artifact_member_path,
+    artifact_tree_symlinks,
+    resolve_request_path,
+)
 from axquant.errors import ArtifactError, ValidationGateError
 from axquant.inspector import inspect_model
 from axquant.release_exceptions import release_exception_allows_size
@@ -20,11 +24,6 @@ from axquant.schema import (
 )
 from axquant.schema.loading import load_artifact_manifest, load_quantization_plan
 from axquant.serde import file_sha256, load_model, stable_sha256
-
-
-def _resolved(base: Path, value: str) -> Path:
-    path = Path(value).expanduser()
-    return path.resolve() if path.is_absolute() else (base / path).resolve()
 
 
 def _safe_artifact_file(directory: Path, relative_name: str) -> Path:
@@ -126,16 +125,16 @@ def _candidate_entry(
     base: Path,
     candidate: CompatibilityCandidateInput,
 ) -> CheckpointCompatibility:
-    artifact = _resolved(base, candidate.artifact_directory)
+    artifact = resolve_request_path(base, candidate.artifact_directory)
     if not artifact.is_dir():
         raise ArtifactError(f"compatibility artifact directory does not exist: {artifact}")
     manifest_path = artifact / "axquant_manifest.json"
     plan_path = artifact / "axquant_plan.json"
     manifest = load_artifact_manifest(manifest_path)
     plan = load_quantization_plan(plan_path)
-    ax_path = _resolved(base, candidate.ax_engine_check)
-    mlx_path = _resolved(base, candidate.mlx_lm_check)
-    validation_path = _resolved(base, candidate.validation_report)
+    ax_path = resolve_request_path(base, candidate.ax_engine_check)
+    mlx_path = resolve_request_path(base, candidate.mlx_lm_check)
+    validation_path = resolve_request_path(base, candidate.validation_report)
     ax_check = load_model(ax_path, RuntimeCheck)
     mlx_check = load_model(mlx_path, RuntimeCheck)
     validation = load_model(validation_path, ValidationReport)

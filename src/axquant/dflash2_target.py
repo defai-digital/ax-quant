@@ -39,6 +39,7 @@ from axquant.schema.dflash2 import (
     Dflash2SharedTensorPart,
     Dflash2TargetDeclaration,
 )
+from axquant.serde import file_range_sha256
 from axquant.source_binding import path_shaped_model_id
 
 MIRROR_FILE = "dflash2_admitted_targets.json"
@@ -365,17 +366,13 @@ def _stored_tensors(pack_dir: Path) -> dict[str, _StoredTensor]:
 
 
 def _tensor_sha256(tensor: _StoredTensor) -> str:
-    digest = hashlib.sha256()
-    with tensor.file.open("rb") as handle:
-        handle.seek(tensor.start)
-        remaining = tensor.end - tensor.start
-        while remaining > 0:
-            chunk = handle.read(min(_HASH_CHUNK, remaining))
-            if not chunk:
-                raise ArtifactError(f"truncated tensor data for {tensor.name}")
-            digest.update(chunk)
-            remaining -= len(chunk)
-    return digest.hexdigest()
+    return file_range_sha256(
+        tensor.file,
+        tensor.start,
+        tensor.end - tensor.start,
+        chunk_bytes=_HASH_CHUNK,
+        short_read_message=f"truncated tensor data for {tensor.name}",
+    )
 
 
 def _quantization(pack_config: Mapping[str, Any]) -> Mapping[str, Any]:

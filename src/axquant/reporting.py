@@ -8,7 +8,11 @@ from axquant.artifact_evidence_binding import (
     load_artifact_evidence_binding,
     refresh_artifact_evidence_binding,
 )
-from axquant.artifact_paths import artifact_member_path, artifact_tree_files
+from axquant.artifact_paths import (
+    artifact_member_path,
+    artifact_tree_files,
+    resolve_request_path,
+)
 from axquant.calibration import calibration_manifest_matches
 from axquant.capture_binding import activation_capture_evidence_issues
 from axquant.errors import ArtifactError, ValidationGateError
@@ -146,11 +150,6 @@ def _artifact_files(directory: Path) -> list[ArtifactFile]:
     ]
 
 
-def _resolved_evidence_path(base: Path, value: str) -> Path:
-    path = Path(value).expanduser()
-    return path.resolve() if path.is_absolute() else (base / path).resolve()
-
-
 _HARDWARE_EVIDENCE_FIELDS = (
     ("plan_file", "plan_file_sha256", "plan.json"),
     (
@@ -182,7 +181,7 @@ def _hardware_evidence_sources(
     registry_source: Path,
     registry: HardwareProfileRegistry,
 ) -> dict[str, dict[str, Path]]:
-    measurement_path = _resolved_evidence_path(
+    measurement_path = resolve_request_path(
         registry_source.parent,
         registry.measurement_set_file,
     )
@@ -215,7 +214,7 @@ def _hardware_evidence_sources(
             raise ValidationGateError(f"hardware registry measurement differs for {entry.entry_id}")
         entry_sources: dict[str, Path] = {}
         for file_field, sha_field, _destination_name in _HARDWARE_EVIDENCE_FIELDS:
-            path = _resolved_evidence_path(
+            path = resolve_request_path(
                 registry_source.parent,
                 str(getattr(entry, file_field)),
             )
@@ -306,7 +305,7 @@ def _benchmark_evidence_sources(
             continue
         if entry.evaluation_file is None or entry.evaluation_sha256 is None or entry.model is None:
             raise ValidationGateError(f"available benchmark evidence is incomplete: {entry.kind}")
-        source = _resolved_evidence_path(index_source.parent, entry.evaluation_file)
+        source = resolve_request_path(index_source.parent, entry.evaluation_file)
         if not source.is_file() or file_sha256(source) != entry.evaluation_sha256:
             raise ValidationGateError(f"benchmark evidence checksum mismatch: {entry.kind}")
         bundle = load_model(source, EvaluationBundle)
@@ -544,11 +543,11 @@ def prepare_publication(
         ],
     ] = {}
     for entry in validation_index.entries:
-        validation_path = _resolved_evidence_path(
+        validation_path = resolve_request_path(
             validation_index_source.parent,
             entry.validation_file,
         )
-        benchmark_index_source = _resolved_evidence_path(
+        benchmark_index_source = resolve_request_path(
             validation_index_source.parent,
             entry.benchmark_index_file,
         )
@@ -720,7 +719,7 @@ def prepare_publication(
         directory=directory,
         registry=hardware_registry,
         sources=hardware_sources,
-        measurement_source=_resolved_evidence_path(
+        measurement_source=resolve_request_path(
             hardware_registry_source.parent,
             hardware_registry.measurement_set_file,
         ),

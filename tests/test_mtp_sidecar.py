@@ -387,6 +387,19 @@ def test_annotate_mtp_runtime_sidecar_bits_updates_atomically(tmp_path: Path) ->
         annotate_mtp_runtime_sidecar_bits(runtime_path, 3)
 
 
+def test_annotate_mtp_runtime_sidecar_bits_keeps_ascii_json_bytes(tmp_path: Path) -> None:
+    from axquant.mtp_sidecar import annotate_mtp_runtime_sidecar_bits
+
+    runtime_path = tmp_path / "mtplx_runtime.json"
+    note = "\u6e2c\u91cf"
+    runtime_path.write_text(json.dumps({"note": note}, ensure_ascii=False) + "\n", encoding="utf-8")
+    annotate_mtp_runtime_sidecar_bits(runtime_path, 4)
+    expected = json.dumps({"mtp_sidecar_bits": 4, "note": note}, indent=2, sort_keys=True) + "\n"
+    assert runtime_path.read_text(encoding="utf-8") == expected
+    assert "\\u6e2c\\u91cf" in expected
+    assert list(tmp_path.glob(".mtplx_runtime.json.*")) == []
+
+
 def _capability_json_command(tmp_path: Path, name: str, **overrides: object) -> str:
     """Command string for a stub capability probe (quoting-safe via a script).
 

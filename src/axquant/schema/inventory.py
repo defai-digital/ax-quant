@@ -14,6 +14,7 @@ from axquant.schema.enums import (
     QuantMethod,
     SupportTier,
     TensorRole,
+    require_mxfp4_layout,
 )
 
 
@@ -88,14 +89,16 @@ class TensorSpec(StrictModel):
 
     @model_validator(mode="after")
     def mxfp4_current_precision_is_4bit_group32(self) -> TensorSpec:
-        if self.current_method == QuantMethod.MXFP4 and (
-            self.current_bits != MXFP4_BITS or self.current_group_size != MXFP4_GROUP_SIZE
-        ):
-            raise ValueError(
+        require_mxfp4_layout(
+            self.current_method,
+            self.current_bits,
+            self.current_group_size,
+            message=(
                 f"mxfp4 tensors record {MXFP4_BITS}-bit with group size "
                 f"{MXFP4_GROUP_SIZE}: {self.name} records {self.current_bits}-bit "
                 f"with group size {self.current_group_size}"
-            )
+            ),
+        )
         return self
 
 

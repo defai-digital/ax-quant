@@ -29,7 +29,7 @@ from axquant.schema.loading import (
     load_quantization_plan,
     load_sensitivity_report,
 )
-from axquant.serde import stable_sha256, write_data
+from axquant.serde import file_sha256, stable_sha256, write_data
 
 
 class ParameterUpdateScope(StrEnum):
@@ -152,11 +152,7 @@ def _sha256_hex_of_path(path: Path) -> str:
     import hashlib
 
     if path.is_file():
-        digest = hashlib.sha256()
-        with path.open("rb") as handle:
-            for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-                digest.update(chunk)
-        return digest.hexdigest()
+        return file_sha256(path)
     if not path.is_dir():
         raise PlanningError(f"recovery source does not exist: {path}")
     digest = hashlib.sha256()

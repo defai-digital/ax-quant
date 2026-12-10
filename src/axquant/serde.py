@@ -104,6 +104,65 @@ def file_sha256(path: str | Path, chunk_bytes: int = 8 * 1024 * 1024) -> str:
     return digest.hexdigest()
 
 
+def file_range_sha256(
+    path: str | Path,
+    offset: int,
+    byte_count: int,
+    *,
+    chunk_bytes: int = 8 * 1024 * 1024,
+    label: str | None = None,
+    short_read_message: str | None = None,
+) -> str:
+    """SHA-256 of ``byte_count`` bytes starting at ``offset``.
+
+    Chunk size does not change the digest. A short read raises
+    ``ArtifactError``. Pass ``short_read_message`` to keep a caller's
+    existing sentence. Filesystem ``OSError`` propagates so callers can
+    attach their own context.
+    """
+    if offset < 0 or byte_count < 0 or chunk_bytes < 1:
+        raise ArtifactError(
+            f"invalid file hash range for {path}: "
+            f"offset={offset} length={byte_count} chunk={chunk_bytes}"
+        )
+    digest = hashlib.sha256()
+    source_path = Path(path)
+    with source_path.open("rb") as source:
+        source.seek(offset)
+        remaining = byte_count
+        while remaining:
+            chunk = source.read(min(chunk_bytes, remaining))
+            if not chunk:
+                if short_read_message is not None:
+                    raise ArtifactError(short_read_message)
+                context = f" for {label}" if label else ""
+                raise ArtifactError(
+                    f"unexpected end of file hashing {source_path} "
+                    f"at offset {offset} length {byte_count}{context}"
+                )
+            digest.update(chunk)
+            remaining -= len(chunk)
+    return digest.hexdigest()
+
+
+def json_object_without_duplicate_keys(
+    pairs: list[tuple[str, Any]],
+    *,
+    message: str,
+) -> dict[str, Any]:
+    """Build one JSON object for ``json.loads(object_pairs_hook=...)``.
+
+    A repeated key raises ``ArtifactError``. Callers pass ``message`` so
+    existing diagnostics stay byte-for-byte the same.
+    """
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ArtifactError(f"{message}: {key}")
+        result[key] = value
+    return result
+
+
 def write_data(path: str | Path, value: BaseModel | dict[str, Any] | list[Any]) -> None:
     destination = Path(path)
     destination.parent.mkdir(parents=True, exist_ok=True)

@@ -266,6 +266,18 @@ def test_relayout_gates_rerun_against_variant(tmp_path: Path) -> None:
         relayout_ngram_table(output, tmp_path / "variant-2")
 
 
+def test_write_json_atomic_keeps_sorted_ascii_bytes(tmp_path: Path) -> None:
+    from axquant.ngram_layout import _write_json_atomic
+
+    destination = tmp_path / "nested" / "config.json"
+    payload = {"b": 1, "a": "\u6e2c\u91cf"}
+    _write_json_atomic(destination, payload)
+    expected = json.dumps(payload, indent=2, sort_keys=True) + "\n"
+    assert destination.read_text(encoding="utf-8") == expected
+    assert "\\u6e2c\\u91cf" in expected
+    assert list(destination.parent.glob(".config.json.*")) == []
+
+
 def test_is_ngram_shard_key_alias_coverage() -> None:
     assert is_ngram_shard_key(f"{_PLE}.0.weight")
     assert is_ngram_shard_key("model.ngram_embedding.shard_3.weight")
