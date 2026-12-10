@@ -30,7 +30,7 @@ class _FakeTokenizer:
     }
 
     def get_vocab(self) -> dict[str, int]:
-        return {"<pad>": 0, "def": 1, "</s>": 2}
+        return {"<pad>": 0, "def": 1, "</s>": self.eos_token_id}
 
     def encode(
         self,
@@ -78,7 +78,7 @@ class TestCacheKeyDeterminism:
             sequence_length=2048,
             random_seed=0,
         )
-        assert key1 == key2
+        assert key1 == key2 == "d23c8f3d6cdc146231607f8f4810f0d5b1e4f1bdd61615d0d4194a57e9e576e2"
 
     def test_different_seed_different_key(self, model_identity: ModelIdentity) -> None:
         key1 = compute_cache_key(
@@ -386,6 +386,56 @@ class TestTokenizeCalibration:
                 tokenizer=_FakeTokenizer(),
                 calibration_manifest_sha256="a" * 64,
             )
+
+    @pytest.mark.parametrize("has_completion_marker", [True, False], ids=["complete", "resume"])
+    def test_explicit_config_digest_does_not_mask_changed_tokenizer(
+        self,
+        model_identity: ModelIdentity,
+        calibration_dataset: Path,
+        tmp_path: Path,
+        has_completion_marker: bool,
+    ) -> None:
+        import numpy as np
+
+        def tokenize(output_dir: Path, tokenizer: _FakeTokenizer) -> TokenizedCacheManifest:
+            return tokenize_calibration(
+                model=model_identity,
+                dataset_path=calibration_dataset,
+                output_dir=output_dir,
+                profile=ProfileName.AGENT_CODING,
+                sequence_length=32,
+                random_seed=0,
+                config_digest="c" * 64,
+                tokenizer=tokenizer,
+            )
+
+        cache_dir = tmp_path / "cache"
+        original = tokenize(cache_dir, _FakeTokenizer())
+        assert tokenize(cache_dir, _FakeTokenizer()) == original
+        if not has_completion_marker:
+            (cache_dir / "completion.json").unlink()
+            write_data(
+                cache_dir / "tokenized_cache_manifest.json",
+                original.model_copy(update={"complete": False}),
+            )
+
+        def cache_files() -> dict[Path, bytes]:
+            return {path: path.read_bytes() for path in cache_dir.rglob("*") if path.is_file()}
+
+        original_files = cache_files()
+        new_tokenizer = _FakeTokenizer()
+        new_tokenizer.eos_token_id = 99
+        with pytest.raises(CacheError, match="different inputs"):
+            tokenize(cache_dir, new_tokenizer)
+        assert original_files == cache_files()
+        assert is_cache_complete(cache_dir, original) is has_completion_marker
+
+        rebuilt = tokenize(tmp_path / "new-cache", new_tokenizer)
+        assert rebuilt.cache_key_sha256 != original.cache_key_sha256
+        assert rebuilt.tokenizer_sha256 != original.tokenizer_sha256
+        assert rebuilt.shard_sha256 != original.shard_sha256
+        with np.load(tmp_path / "new-cache" / "tokenized" / "shard-0000.npz") as shard:
+            assert np.any(shard["input_ids"] == new_tokenizer.eos_token_id)
 
 
 class TestCacheIntegrity:

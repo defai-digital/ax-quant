@@ -47,6 +47,7 @@ def compute_cache_key(
     random_seed: int,
     tokenizer_revision: str | None = None,
     config_digest: str | None = None,
+    tokenizer_sha256: str | None = None,
     backend_version: str = _BACKEND_VERSION,
     mlx_version: str | None = None,
     mlx_lm_version: str | None = None,
@@ -56,9 +57,9 @@ def compute_cache_key(
 ) -> str:
     """Compute a deterministic cache key from all identity-defining fields.
 
-    The cache key includes: source revision, config digest, tokenizer
-    revision, dataset digest, profile, sequence length, seed, backend
-    version, MLX/MLX-LM versions, and capture-point definition.
+    The cache key includes the source revision, config digest, tokenizer
+    revision, optional tokenizer digest, dataset digest, profile, sequence
+    length, seed, backend version, MLX/MLX-LM versions, and capture points.
     """
     identity = {
         "model_id": model.model_id,
@@ -76,6 +77,8 @@ def compute_cache_key(
         "calibration_evaluation_separation_attested": separation_attested,
         "domains": list(domains),
     }
+    if tokenizer_sha256 is not None:
+        identity["tokenizer_sha256"] = tokenizer_sha256
     return stable_sha256(identity)
 
 
@@ -306,6 +309,10 @@ def tokenize_calibration(
     This function requires MLX-LM for tokenization.  If MLX-LM is not
     available, it raises BackendUnavailableError.
 
+    An explicit config_digest is bound alongside the tokenizer digest.
+    Older explicit-config caches remain readable but require a new output
+    directory for tokenization.
+
     Cache structure:
         calibration-cache/
           tokenized_cache_manifest.json
@@ -365,7 +372,9 @@ def tokenize_calibration(
         sequence_length=sequence_length,
         random_seed=random_seed,
         tokenizer_revision=tokenizer_revision or model.revision,
+        # The default key already binds the tokenizer through config_digest.
         config_digest=config_digest or tokenizer_sha,
+        tokenizer_sha256=tokenizer_sha if config_digest else None,
         mlx_version=versions.mlx,
         mlx_lm_version=versions.mlx_lm,
         separation_attested=separation_attested,
