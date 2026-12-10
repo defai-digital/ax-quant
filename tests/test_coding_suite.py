@@ -305,6 +305,45 @@ def test_overlap_report_fails_on_exact_normalized_content(tmp_path: Path) -> Non
     assert report.matches[0].exact
 
 
+@pytest.mark.parametrize("command", ["prepare-coding-suite", "prepare-general-overlap"])
+@pytest.mark.parametrize("invalid_record", ["null", "[]", '{"id": 7, "text": "Invalid id."}'])
+def test_overlap_cli_rejects_invalid_calibration_record(
+    tmp_path: Path, command: str, invalid_record: str
+) -> None:
+    calibration = _calibration(tmp_path / "calibration.jsonl")
+    with calibration.open("a", encoding="utf-8") as stream:
+        stream.write(f"\n{invalid_record}\n")
+
+    if command == "prepare-coding-suite":
+        suite = tmp_path / "suite"
+        output = suite / "coding-overlap-report.json"
+        output_args = ["--output-dir", str(suite)]
+    else:
+        task = QualityTask(
+            task_id="general-example",
+            category="general",
+            prompt="Name a primary color.",
+            checks=[QualityCheck(kind="contains", value="red")],
+        )
+        general = tmp_path / "general.jsonl"
+        write_text(general, task.model_dump_json() + "\n")
+        output = tmp_path / "general-overlap-report.json"
+        output_args = ["--general-dataset", str(general), "--output", str(output)]
+
+    result = subprocess.run(
+        [sys.executable, "-m", "axquant", command, "--calibration", str(calibration), *output_args],
+        capture_output=True,
+        check=False,
+        text=True,
+        timeout=10,
+    )
+    assert result.returncode == 2
+    assert f"invalid calibration overlap record at {calibration.resolve()}:3" in result.stderr
+    assert "BenchmarkError" in result.stderr
+    assert "Traceback" not in result.stderr
+    assert not output.exists()
+
+
 def test_general_overlap_treats_distinct_cjk_as_non_duplicates(tmp_path: Path) -> None:
     """v2 tokenization: pure CJK strings must not collapse to empty and match."""
     general_task = QualityTask(

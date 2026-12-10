@@ -601,6 +601,10 @@ def _calibration_records(path: Path) -> list[tuple[str, str]]:
                 if not line.strip():
                     continue
                 payload = json.loads(line)
+                if not isinstance(payload, dict):
+                    raise BenchmarkError(
+                        f"invalid calibration overlap record at {path}:{line_number}"
+                    )
                 record_id = payload.get("id")
                 text = payload.get("text")
                 if not isinstance(record_id, str) or not isinstance(text, str):
