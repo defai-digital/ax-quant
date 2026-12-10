@@ -51,7 +51,7 @@ environment. To use a source checkout, substitute `'.[cuda]'` in the
 install command. [Install](../../README.md#install)
 
 ```bash
-python -m pip install 'ax-quant[cuda] @ https://github.com/defai-digital/ax-quant/releases/download/v3.2.1/ax_quant-3.2.1-py3-none-any.whl'
+python -m pip install 'ax-quant[cuda] @ https://github.com/defai-digital/ax-quant/releases/download/v3.2.2/ax_quant-3.2.2-py3-none-any.whl'
 ax-quant quantize-cuda /path/to/source-bf16 \
   --device cuda:0 --q-mode nvfp4 --allow-unmeasured \
   --output /path/to/output-nvfp4
